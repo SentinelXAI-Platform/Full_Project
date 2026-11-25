@@ -1,0 +1,24 @@
+# Runtime secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+
+# Python environments and generated files
+.verification-venv/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+
+# Local runtime/diagnostic artifacts
+.hackerai/
+**/nuclei_*.jsonl*
+**/nuclei_diag_*.jsonl
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+
+# Preserve old nested Git metadata outside the new repository history
+.git-metadata-backup/
