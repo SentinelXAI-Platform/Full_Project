@@ -52,6 +52,21 @@ def test_deep_crawl_stays_in_scope_and_captures_form_without_submission(monkeypa
     assert result.data["scope_adjacent"] == ["https://outside.test/no"]
 
 
+def test_local_lab_policy_excludes_public_osint_collectors() -> None:
+    import app.tools  # noqa: F401
+    from app.agents.nodes import _local_policy_specs
+    from app.safety.authorization import normalize_target
+    from app.tools.base import ToolContext
+    from app.tools.registry import specs_for_profile
+
+    ctx = ToolContext(target=normalize_target("http://localhost:3000"), scan_id="local")
+    allowed, skipped = _local_policy_specs(specs_for_profile("web"), ctx)
+    names = {item.name for item in allowed}
+    assert "origin_discovery_scan" in skipped
+    assert "origin_discovery_scan" not in names
+    assert "deep_web_crawl" in names
+
+
 def test_multi_role_matrix_flags_lower_role_access(monkeypatch) -> None:
     from app.agents import authenticated
     from app.contracts import default_discovery_input

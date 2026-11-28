@@ -8,6 +8,7 @@ trigger banner grabs) before validating the evidence into findings.
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import ipaddress
 from typing import Any
 
 from app.agents.state import AssessmentState, new_state
@@ -21,6 +22,14 @@ from app.tools.registry import alternatives, capabilities, get as get_spec, is_a
 
 MAX_ADAPT_ITERATIONS = 3
 MAX_TOOLS_PER_RUN = 40
+
+# These sources only make public-Internet requests. They do not describe a
+# loopback/private lab target and can make local demonstrations slow or noisy.
+_LOCAL_EXTERNAL_TOOLS = {
+    "dns_recon", "dns_nslookup", "dnsrecon", "reverse_dns",
+    "whois_lookup", "passive_subdomains", "theharvester", "historical_urls",
+    "subdomain_takeover", "email_auth", "origin_discovery_scan",
+}
 
 _ADMIN_PORTS = {22, 23, 3389, 5900, 512, 513, 514}
 _DATASTORE_PORTS = {3306, 5432, 6379, 27017, 11211, 9200, 9300, 9042, 1433, 1521}
@@ -92,6 +101,24 @@ def _context(state: AssessmentState, profile: str) -> ToolContext:
     return ToolContext(target=target, scan_id=state.get("scan_id", ""), options=options)
 
 
+def _is_local_lab_target(ctx: ToolContext) -> bool:
+    """True for loopback/private targets where public OSINT is meaningless."""
+    if ctx.target.host.casefold() in {"localhost", "host.docker.internal"}:
+        return True
+    try:
+        address = ipaddress.ip_address(ctx.target.host)
+        return address.is_loopback or address.is_private
+    except ValueError:
+        return False
+
+
+def _local_policy_specs(specs: list, ctx: ToolContext) -> tuple[list, list[str]]:
+    if not _is_local_lab_target(ctx):
+        return specs, []
+    skipped = sorted(spec.name for spec in specs if spec.name in _LOCAL_EXTERNAL_TOOLS)
+    return [spec for spec in specs if spec.name not in _LOCAL_EXTERNAL_TOOLS], skipped
+
+
 def _best_per_capability(specs: list) -> list[str]:
     """Highest-priority tool of each capability, in registry order.
 
@@ -121,6 +148,7 @@ def plan_node(state: AssessmentState) -> dict:
     profile = state.get("profile", "safe")
     ctx = _context(state, profile)
     eligible = [spec for spec in specs_for_profile(profile) if is_available(spec, ctx)]
+    eligible, local_skipped = _local_policy_specs(eligible, ctx)
     allowed = [spec.name for spec in sorted(eligible, key=lambda s: (s.order, s.name))]
     deterministic = _best_per_capability(eligible)
 
@@ -152,7 +180,9 @@ def plan_node(state: AssessmentState) -> dict:
         "tool_plan": planned,
         "executed": [],
         "iterations": 0,
-        "events": [f"{author} selected the '{profile}' profile: {', '.join(planned) or 'no tools'}."],
+        "events": ([
+            "Local-target policy skipped public Internet collectors: " + ", ".join(local_skipped) + "."
+        ] if local_skipped else []) + [f"{author} selected the '{profile}' profile: {', '.join(planned) or 'no tools'}."],
     }
 
 
@@ -332,7 +362,10 @@ def adapt_node(state: AssessmentState) -> dict:
     services = state.get("services", [])
     events: list[str] = []
     ctx = _context({**state, "services": services}, profile)
-    allowed = {spec.name for spec in specs_for_profile(profile)}
+    profile_specs, local_skipped = _local_policy_specs(specs_for_profile(profile), ctx)
+    allowed = {spec.name for spec in profile_specs}
+    if local_skipped:
+        events.append("Local-target policy kept public Internet collectors disabled.")
 
     def add(tool_name: str, reason: str) -> None:
         if tool_name not in plan and tool_name not in executed:
