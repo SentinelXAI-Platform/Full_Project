@@ -1,0 +1,73 @@
+{
+  "timestamp_gmt3": "2026-11-22 21:02:58 GMT+3",
+  "overall_matching_accuracy": 0.7594,
+  "matched_count": 1,
+  "unmatched_count": 0,
+  "execution_mode": "DETERMINISTIC_FALLBACK",
+  "memory_proposals": [
+    {
+      "proposal_id": "PROP-2026-001",
+      "source_finding_id": "FND-101",
+      "matched_historical_case_id": "MEM-2026-001",
+      "match_decision": "REUSE_VERIFIED_FIX",
+      "similarity_confidence": 0.7594,
+      "version_compatible": true,
+      "applicability_conditions": "Applies to Node.js / Express / MySQL (>=4.17.0 <4.19.2) on endpoint /api/v1/auth/login; finding version 4.18.2: Version 4.18.2 satisfies constraint '>=4.17.0 <4.19.2'.",
+      "reviewed_proof_method": "Time-based blind boolean payload in username field confirmed via 5-second delay.",
+      "historical_solution_reused": "Replaced raw string concatenation with parameterized prepared statements using mysql2 pool.execute() and added Zod input validation middleware.",
+      "repair_context": "Matched historical case MEM-2026-001; current retest: Verified",
+      "redacted_evidence": "POST /api/v1/auth/login username=admin' AND SLEEP(5)-- token=[REDACTED] from [REDACTED_IP]",
+      "reasoning_trace": "Hybrid similarity match with MEM-2026-001 (75.9% confidence, CWE match=True, decision=REUSE_VERIFIED_FIX). Fallback reason: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download",
+      "execution_mode": "DETERMINISTIC_FALLBACK",
+      "agent_tool_trace": [
+        {
+          "step": 1,
+          "tool_name": "search_memory_db",
+          "arguments": {
+            "cwe_id": "CWE-89",
+            "technology": "Node.js / Express / MySQL",
+            "query_text": "SQL Injection in User Login Route",
+            "cve_id": "CVE-2024-1234"
+          },
+          "result_summary": "{\"candidates_count\": 2, \"top_score\": 0.7594, \"top_cwe_conflict\": false}"
+        },
+        {
+          "step": 2,
+          "tool_name": "get_historical_case_details",
+          "arguments": {
+            "case_id": "MEM-2026-001"
+          },
+          "result_summary": "{\"case_id\": \"MEM-2026-001\", \"cwe_id\": \"CWE-89\"}"
+        },
+        {
+          "step": 3,
+          "tool_name": "check_version_applicability",
+          "arguments": {
+            "finding_version": "4.18.2",
+            "version_pattern": ">=4.17.0 <4.19.2"
+          },
+          "result_summary": "{\"compatible\": true, \"finding_version\": \"4.18.2\", \"version_pattern\": \">=4.17.0 <4.19.2\", \"reason\": \"Version 4.18.2 satisfies constraint '>=4.17.0 <4.19.2'.\"}"
+        },
+        {
+          "step": 4,
+          "tool_name": "submit_memory_proposal",
+          "arguments": {
+            "match_decision": "REUSE_VERIFIED_FIX",
+            "matched_historical_case_id": "MEM-2026-001"
+          },
+          "result_summary": "{\"accepted\": true, \"mode\": \"DETERMINISTIC_FALLBACK\"}"
+        }
+      ]
+    }
+  ],
+  "review_requirements": [
+    {
+      "item_id": "PROP-2026-001",
+      "reason_for_review": "Mandatory human-in-the-loop review before promoting PROP-2026-001 (decision=REUSE_VERIFIED_FIX, matched MEM-2026-001, confidence 75.9%, version_compatible=True). Automatic promotion and model retraining are strictly disabled.",
+      "review_priority": "STANDARD",
+      "auto_promotion_blocked": true,
+      "model_retraining_blocked": true,
+      "required_reviewer_role": "Bakry (Reporting & Memory Owner)"
+    }
+  ]
+}
