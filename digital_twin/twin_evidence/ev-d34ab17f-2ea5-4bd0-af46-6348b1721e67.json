@@ -1,0 +1,13 @@
+{
+  "evidence_id": "ev-d34ab17f-2ea5-4bd0-af46-6348b1721e67",
+  "workspace_id": "ui-workspace",
+  "run_id": "ui-run",
+  "task_id": "web-sim-1794783822523",
+  "environment_id": "twin-1350c2ba-f98c-4f81-b70d-6239c24d096a",
+  "environment_kind": "TWIN",
+  "agent_role": "discovery",
+  "command": "python3 -c \"import urllib.request; print(urllib.request.urlopen('http://10.250.1.20:8080/__twin_manifest__').read().decode())\"",
+  "exit_code": 0,
+  "output": "{\n  \"twin_mode\": \"blackbox_url\",\n  \"original_target\": \"https://ibrahim06.dev\",\n  \"captured_at\": \"2026-11-15T23:02:58.573932+00:00\",\n  \"excluded_keywords\": [\n    \"/logout\",\n    \"/login\",\n    \"/signin\",\n    \"/signup\",\n    \"/register\",\n    \"/admin\",\n    \"/dashboard\",\n    \"/wp-admin\",\n    \"/wp-login\",\n    \"/delete\",\n    \"/remove\",\n    \"/reset\",\n    \"/auth\",\n    \"/callback\"\n  ],\n  \"discovered_paths\": [\n    \"/\"\n  ],\n  \"captured_assets_count\": 1,\n  \"discovered_forms\": [\n    {\n      \"action\": \"\",\n      \"method\": \"GET\",\n      \"inputs\": [\n        {\n          \"name\": \"\",\n          \"type\": \"text\"\n        },\n        {\n          \"name\": \"\",\n          \"type\": \"email\"\n        },\n        {\n          \"name\": \"\",\n          \"type\": \"text\"\n        },\n        {\n          \"name\": \"\",\n          \"type\": \"text\"\n        }\n      ],\n      \"found_on\": \"/\"\n    }\n  ]\n}\n",
+  "timestamp": "2026-11-15T23:03:42.984439+00:00"
+}

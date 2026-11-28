@@ -1,0 +1,267 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-12T20:28:23.863425+00:00",
+  "discovery_mode": "live_network_scan",
+  "environment": {
+    "os_platform": "Windows",
+    "hostname": "H",
+    "interface": "Ethernet adapter Ethernet",
+    "local_ip": "192.168.1.12",
+    "local_mac": "40:C2:BA:83:2A:55",
+    "netmask": "255.255.255.0",
+    "subnet_cidr": "192.168.1.0/24",
+    "gateway_ip": "192.168.1.1"
+  },
+  "summary": {
+    "total_nodes": 5,
+    "total_links": 4,
+    "total_open_ports": 8,
+    "high_or_critical_nodes": 0
+  },
+  "nodes": [
+    {
+      "id": "node_1",
+      "ip": "192.168.1.1",
+      "hostname": "csp1.zte.com.cn",
+      "mac": "50:78:B3:BB:43:A4",
+      "vendor": "Generic Network Adapter",
+      "role": "router",
+      "subnet": "192.168.1.0/24",
+      "latency_ms": 2.0,
+      "ttl": 64,
+      "os": {
+        "os_family": "Embedded Linux",
+        "os_Detail": "Embedded Linux Gateway (TTL=64)",
+        "confidence": 82
+      },
+      "firewall_posture": "Moderate (Standard server/workstation exposure)",
+      "open_ports": [
+        {
+          "port": 53,
+          "protocol": "tcp",
+          "service": "dns",
+          "state": "open",
+          "banner": "DNS Service Ready"
+        },
+        {
+          "port": 80,
+          "protocol": "tcp",
+          "service": "http",
+          "state": "open",
+          "banner": "HTTP/1.1 501 Not Implemented (Server: ZTE web server 1.0 ZTE corp 2015.)"
+        },
+        {
+          "port": 443,
+          "protocol": "tcp",
+          "service": "https",
+          "state": "open",
+          "banner": "HTTPS Service Ready"
+        }
+      ],
+      "security": {
+        "risk_score": 0,
+        "risk_level": "MINIMAL",
+        "exposed_ports_count": 3,
+        "vulnerabilities": []
+      },
+      "hops_from_scanner": []
+    },
+    {
+      "id": "node_2",
+      "ip": "192.168.1.10",
+      "hostname": "redmi-note-15",
+      "mac": "BA:F9:D2:D4:57:62",
+      "vendor": "Randomized / Privacy MAC (Mobile or Modern OS)",
+      "role": "workstation",
+      "subnet": "192.168.1.0/24",
+      "latency_ms": 1.0,
+      "ttl": 64,
+      "os": {
+        "os_family": "Linux/Unix",
+        "os_Detail": "Linux / Android / iOS / Unix (TTL=64)",
+        "confidence": 75
+      },
+      "firewall_posture": "Strict / Stealth (All probed TCP ports filtered or closed)",
+      "open_ports": [],
+      "security": {
+        "risk_score": 0,
+        "risk_level": "MINIMAL",
+        "exposed_ports_count": 0,
+        "vulnerabilities": []
+      },
+      "hops_from_scanner": []
+    },
+    {
+      "id": "node_3",
+      "ip": "192.168.1.12",
+      "hostname": "H",
+      "mac": "40:C2:BA:83:2A:55",
+      "vendor": "Generic Network Adapter",
+      "role": "server_or_host",
+      "subnet": "192.168.1.0/24",
+      "latency_ms": 1.0,
+      "ttl": 128,
+      "os": {
+        "os_family": "Network OS",
+        "os_Detail": "Cisco IOS / Embedded Router",
+        "confidence": 92
+      },
+      "firewall_posture": "Moderate (Standard server/workstation exposure)",
+      "open_ports": [
+        {
+          "port": 135,
+          "protocol": "tcp",
+          "service": "msrpc",
+          "state": "open",
+          "banner": "MSRPC Service Ready"
+        },
+        {
+          "port": 139,
+          "protocol": "tcp",
+          "service": "netbios-ssn",
+          "state": "open",
+          "banner": "NETBIOS-SSN Service Ready"
+        },
+        {
+          "port": 445,
+          "protocol": "tcp",
+          "service": "microsoft-ds",
+          "state": "open",
+          "banner": "SMB Service (SMBv1 Disabled \u2014 SMBv2/v3 Only)",
+          "smbv1_enabled": false
+        }
+      ],
+      "security": {
+        "risk_score": 5,
+        "risk_level": "LOW",
+        "exposed_ports_count": 3,
+        "vulnerabilities": [
+          {
+            "risk_id": "SEC-SMB-SURFACE",
+            "port": 445,
+            "service": "microsoft-ds",
+            "banner_observed": "SMB Service (SMBv1 Disabled \u2014 SMBv2/v3 Only)",
+            "severity": "LOW",
+            "verification_status": "PATCHED_SMBV1_DISABLED",
+            "title": "SMB File Sharing Port Open (SMBv1 Disabled \u2014 Safe from EternalBlue)",
+            "cves": [],
+            "description": "Port 445 is listening, but active dialect negotiation confirmed SMBv1 is DISABLED (not vulnerable to CVE-2017-0144 EternalBlue). Ensure strong Windows/Samba passwords."
+          }
+        ]
+      },
+      "hops_from_scanner": []
+    },
+    {
+      "id": "node_4",
+      "ip": "192.168.1.15",
+      "hostname": "192.168.1.15",
+      "mac": "unknown",
+      "vendor": "Unknown Vendor",
+      "role": "server_or_host",
+      "subnet": "192.168.1.0/24",
+      "latency_ms": 1.0,
+      "ttl": 128,
+      "os": {
+        "os_family": "Windows",
+        "os_Detail": "Microsoft Windows Workstation / Server (TTL=128)",
+        "confidence": 94
+      },
+      "firewall_posture": "Hardened (Minimal service exposure)",
+      "open_ports": [
+        {
+          "port": 135,
+          "protocol": "tcp",
+          "service": "msrpc",
+          "state": "open",
+          "banner": "MSRPC Service Ready"
+        },
+        {
+          "port": 445,
+          "protocol": "tcp",
+          "service": "microsoft-ds",
+          "state": "open",
+          "banner": "SMB Service (SMBv1 Disabled \u2014 SMBv2/v3 Only)",
+          "smbv1_enabled": false
+        }
+      ],
+      "security": {
+        "risk_score": 5,
+        "risk_level": "LOW",
+        "exposed_ports_count": 2,
+        "vulnerabilities": [
+          {
+            "risk_id": "SEC-SMB-SURFACE",
+            "port": 445,
+            "service": "microsoft-ds",
+            "banner_observed": "SMB Service (SMBv1 Disabled \u2014 SMBv2/v3 Only)",
+            "severity": "LOW",
+            "verification_status": "PATCHED_SMBV1_DISABLED",
+            "title": "SMB File Sharing Port Open (SMBv1 Disabled \u2014 Safe from EternalBlue)",
+            "cves": [],
+            "description": "Port 445 is listening, but active dialect negotiation confirmed SMBv1 is DISABLED (not vulnerable to CVE-2017-0144 EternalBlue). Ensure strong Windows/Samba passwords."
+          }
+        ]
+      },
+      "hops_from_scanner": []
+    },
+    {
+      "id": "node_5",
+      "ip": "192.168.1.16",
+      "hostname": "galaxy-tab-a-2016",
+      "mac": "70:1F:3C:0B:F8:79",
+      "vendor": "Generic Network Adapter",
+      "role": "workstation",
+      "subnet": "192.168.1.0/24",
+      "latency_ms": 85.0,
+      "ttl": 64,
+      "os": {
+        "os_family": "Linux/Unix",
+        "os_Detail": "Linux / Android / iOS / Unix (TTL=64)",
+        "confidence": 75
+      },
+      "firewall_posture": "Strict / Stealth (All probed TCP ports filtered or closed)",
+      "open_ports": [],
+      "security": {
+        "risk_score": 0,
+        "risk_level": "MINIMAL",
+        "exposed_ports_count": 0,
+        "vulnerabilities": []
+      },
+      "hops_from_scanner": []
+    }
+  ],
+  "links": [
+    {
+      "source": "node_1",
+      "source_ip": "192.168.1.1",
+      "target": "node_2",
+      "target_ip": "192.168.1.10",
+      "latency_ms": 1.0,
+      "link_type": "l2_switched_lan"
+    },
+    {
+      "source": "node_1",
+      "source_ip": "192.168.1.1",
+      "target": "node_3",
+      "target_ip": "192.168.1.12",
+      "latency_ms": 1.0,
+      "link_type": "l2_switched_lan"
+    },
+    {
+      "source": "node_1",
+      "source_ip": "192.168.1.1",
+      "target": "node_4",
+      "target_ip": "192.168.1.15",
+      "latency_ms": 1.0,
+      "link_type": "l2_switched_lan"
+    },
+    {
+      "source": "node_1",
+      "source_ip": "192.168.1.1",
+      "target": "node_5",
+      "target_ip": "192.168.1.16",
+      "latency_ms": 85.0,
+      "link_type": "l2_switched_lan"
+    }
+  ]
+}

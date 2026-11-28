@@ -1,0 +1,13 @@
+{
+  "evidence_id": "ev-3ebfb3fc-21dc-4a07-8079-ef53c46d94e3",
+  "workspace_id": "ui-workspace",
+  "run_id": "ui-run",
+  "task_id": "web-sim-1794944384798",
+  "environment_id": "twin-d9065328-794c-4061-a354-b31184ce06db",
+  "environment_kind": "TWIN",
+  "agent_role": "full_web_audit",
+  "command": "python3 -c \"import urllib.request, json; m = json.loads(urllib.request.urlopen('http://10.250.1.20:8080/__twin_manifest__').read().decode()); r = urllib.request.urlopen('http://10.250.1.20:8080/'); hdrs = dict(r.headers); sec = {k: hdrs.get(k, 'MISSING') for k in ['Content-Security-Policy','Strict-Transport-Security','X-Frame-Options','X-Content-Type-Options']}; print(json.dumps({'target': m.get('original_target'), 'routes': m.get('discovered_paths'), 'forms_count': len(m.get('discovered_forms', [])), 'security_headers': sec}, indent=2))\"",
+  "exit_code": 0,
+  "output": "{\n  \"target\": \"https://www.jeffkoons.com\",\n  \"routes\": [\n    \"/\",\n    \"/artwork\",\n    \"/exhibitions\",\n    \"/biography\",\n    \"/bibliography\",\n    \"/shop\",\n    \"/cart\",\n    \"/home\",\n    \"/artwork/early-works\",\n    \"/artwork/inflatables\",\n    \"/artwork/pre-new\",\n    \"/artwork/the-new\",\n    \"/artwork/equilibrium\",\n    \"/artwork/luxury-and-degradation\",\n    \"/exhibitions/solo-exhibitions-present-2020\"\n  ],\n  \"forms_count\": 0,\n  \"security_headers\": {\n    \"Content-Security-Policy\": \"MISSING\",\n    \"Strict-Transport-Security\": \"MISSING\",\n    \"X-Frame-Options\": \"MISSING\",\n    \"X-Content-Type-Options\": \"MISSING\"\n  }\n}\n",
+  "timestamp": "2026-11-17T19:39:45.849462+00:00"
+}

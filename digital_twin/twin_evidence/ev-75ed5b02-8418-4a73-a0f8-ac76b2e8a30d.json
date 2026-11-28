@@ -1,0 +1,13 @@
+{
+  "evidence_id": "ev-75ed5b02-8418-4a73-a0f8-ac76b2e8a30d",
+  "workspace_id": "ui-workspace",
+  "run_id": "ui-run",
+  "task_id": "net-sim-1795218554790",
+  "environment_id": "twin-cf0e1709-46ac-4df8-8b2d-e8e6a5fbf301",
+  "environment_kind": "TWIN",
+  "agent_role": "network_probe",
+  "command": "ping -c 2 10.250.1.254",
+  "exit_code": 0,
+  "output": "PING 10.250.1.254 (10.250.1.254): 56 data bytes\n64 bytes from 10.250.1.254: seq=0 ttl=64 time=0.558 ms\n64 bytes from 10.250.1.254: seq=1 ttl=64 time=0.315 ms\n\n--- 10.250.1.254 ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.315/0.436/0.558 ms\n",
+  "timestamp": "2026-11-20T23:49:16.361418+00:00"
+}
