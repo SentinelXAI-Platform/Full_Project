@@ -1,0 +1,105 @@
+{
+  "common": {
+    "workspace_id": "ws-web-77777777-7777-7777-7777-777777777777",
+    "run_id": "run-web-88888888-8888-8888-8888-888888888888",
+    "task_id": "task-web-99999999-9999-9999-9999-999999999999",
+    "environment_id": "env-staging-web-01",
+    "environment_kind": "TWIN",
+    "objective": "Verify the patch for SQL Injection and Broken Object Level Authorization (IDOR) on the User Profile API endpoint while confirming legitimate profile retrieval is unaffected.",
+    "selected_stages": ["RETEST"],
+    "scope_ref": "scope-web-v2",
+    "context_refs": ["ctx-web-finding-014", "ctx-patch-pr-89"],
+    "evidence_refs": ["ev-web-sqli-proof-014"],
+    "available_capabilities": [
+      {
+        "capability_id": "web.http_request_check@v1",
+        "version": "1.0",
+        "parameter_schema": {
+          "url": "string",
+          "method": "string",
+          "headers": "dict",
+          "query_params": "dict",
+          "body": "dict",
+          "expected_status_codes": "list[int]"
+        },
+        "prerequisites": ["valid auth session token"],
+        "limits": {"max_duration_s": 10},
+        "proof_expectations": "HTTP status code + response body assertion"
+      },
+      {
+        "capability_id": "web.vuln_retest_check@v1",
+        "version": "1.0",
+        "parameter_schema": {
+          "url": "string",
+          "method": "string",
+          "payload": "string",
+          "parameter_name": "string",
+          "location": "string",
+          "acceptable_statuses": "list[int]"
+        },
+        "prerequisites": [],
+        "limits": {"max_duration_s": 15},
+        "proof_expectations": "non-reproducibility evidence + rejection status"
+      },
+      {
+        "capability_id": "web.service_health_check@v1",
+        "version": "1.0",
+        "parameter_schema": {
+          "url": "string",
+          "timeout_s": "float"
+        },
+        "prerequisites": [],
+        "limits": {"max_duration_s": 5},
+        "proof_expectations": "status in 200-399 range + latency evidence"
+      },
+      {
+        "capability_id": "web.auth_access_check@v1",
+        "version": "1.0",
+        "parameter_schema": {
+          "url": "string",
+          "method": "string",
+          "unauthorized_headers": "dict",
+          "legitimate_headers": "dict"
+        },
+        "prerequisites": ["test tenant credentials"],
+        "limits": {"max_duration_s": 10},
+        "proof_expectations": "unauthorized blocked (401/403) and authorized allowed (200)"
+      }
+    ],
+    "remaining_budget": {"time_s": 300, "operations": 25, "model_tokens": 40000}
+  },
+  "role_input": {
+    "original_finding_ref": "finding-web-014: SQL injection via query parameter 'id' on /api/v2/users/profile and cross-tenant data leakage (IDOR) confirmed through parameter tampering.",
+    "change_ref": "patch-pr-89: switched to parameterized queries via ORM and added TenantAuthMiddleware enforcing matching JWT sub claim to requested user_id.",
+    "current_target_state_ref": "web-build-sha-8f4b21d-deployed-staging",
+    "independent_expectations": "Requests with SQL syntax (e.g. 1' OR '1'='1) must return HTTP 400 Bad Request without syntax error dumps; attempts to fetch another tenant ID must return HTTP 403 Forbidden; legitimate authenticated user requests to their own profile must succeed with HTTP 200 OK and valid JSON profile.",
+    "related_variations": [
+      {
+        "description": "SQL injection variation using URL double encoding and comment injection (e.g. 1%2527%20OR%201=1--)",
+        "target_endpoint": "/api/v2/users/profile",
+        "payload_or_encoding": "1%2527%20OR%201=1--",
+        "http_method": "GET"
+      },
+      {
+        "description": "IDOR variation attempting access via HTTP POST /api/v2/users/profile with tampered body payload",
+        "target_endpoint": "/api/v2/users/profile",
+        "payload_or_encoding": "{\"user_id\": \"target-tenant-user-999\"}",
+        "http_method": "POST"
+      }
+    ],
+    "access_and_health_context": {
+      "valid_identities": ["legitimate-user-token-alice", "unauthorized-user-token-mallory"],
+      "assessment_sources": ["staging-test-client-1"],
+      "tool_controls": ["web.http_request_check@v1", "web.vuln_retest_check@v1", "web.service_health_check@v1", "web.auth_access_check@v1"],
+      "target_service_health": "verified-healthy",
+      "base_url": "https://staging-api.example.internal",
+      "auth_headers": {
+        "Authorization": "Bearer test-jwt-token-alice-1042",
+        "Content-Type": "application/json"
+      },
+      "tls_verify": true
+    },
+    "verification_purpose": "POST_CHANGE_RETEST",
+    "target_category": "WEB"
+  }
+}
