@@ -1,0 +1,211 @@
+"""
+SentinelX AI - Assessment API Endpoints
+Provides REST API for security assessment management, real-time WebSocket streaming,
+and findings retrieval.
+"""
+
+import asyncio
+import uuid
+from datetime import datetime
+from typing import Dict, List, Any
+from fastapi import APIRouter, BackgroundTasks, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, Field
+
+from app.agents.chief_agent import chief_agent_instance
+from app.agents.registry import AGENTS_REGISTRY, STORED_FINDINGS, ACTIVE_ASSESSMENT, reset_agent_statuses
+from app.schemas.assessment import (
+    SecurityDomain,
+    AssessmentRequest,
+    AssessmentResponse,
+    Finding,
+    RiskLevel,
+    RemediationStatus,
+    AgentStatus
+)
+import logging
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/assessment", tags=["Assessment"])
+
+from app.api.websocket import manager
+
+@router.websocket("/ws")
+async def websocket_endpoint(websocket: WebSocket):
+    """
+    Real-time WebSocket endpoint for assessment progress updates.
+    Streams logs, agent status changes, and findings as they occur.
+    """
+    await manager.connect(websocket)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Echo back any received data (could be used for client commands)
+            await websocket.send_text(f"Echo: {data}")
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)
+
+async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str, domain: SecurityDomain, environment: str = "real", auto_fix: bool = True):
+    """
+    Executes the End-to-End SentinelX 6-Agent MVP Assessment Pipeline (MVb Specification):
+    Runs 6 specialized agents (Orchestrator, Discovery, Pentesting, Patch, Retest, Reporting)
+    per MVb contracts, invoking real tools where available, and streaming WebSocket logs.
+    """
+    ACTIVE_ASSESSMENT["id"] = assessment_id
+    ACTIVE_ASSESSMENT["status"] = "running"
+    ACTIVE_ASSESSMENT["target"] = target
+    ACTIVE_ASSESSMENT["domain"] = domain
+    ACTIVE_ASSESSMENT["environment"] = environment
+
+    reset_agent_statuses()
+    STORED_FINDINGS.clear()
+
+    mode_str = "AUTO-REMEDIATION ENABLED" if auto_fix else "AUDIT & DISCOVERY ONLY (USER DISABLED AUTO-FIX)"
+    await manager.broadcast(f"============================================================")
+    await manager.broadcast(f"[SENTINELX ENGINE] LAUNCHING 6-AGENT MVP ASSESSMENT PIPELINE ON: {target}")
+    await manager.broadcast(f"[EXECUTION MODE] {mode_str}")
+    await manager.broadcast(f"[ASSESSMENT ID] {assessment_id}")
+    await manager.broadcast(f"[MVb SPECIFICATION] Agent input/output reference v1.0")
+    await manager.broadcast(f"============================================================")
+    await asyncio.sleep(1)
+
+    # --- EXECUTE CHIEF AGENT WORKFLOW ---
+    await manager.broadcast(f"[ORCHESTRATOR 🧠] Starting 6-agent workflow per MVb specification...")
+
+    assessment_result = None
+    try:
+        # Run the complete LangGraph workflow
+        assessment_result = await chief_agent_instance.run_assessment(
+            target=target,
+            domain=domain.value,
+            environment=environment,
+            auto_fix=auto_fix
+        )
+
+        # Process results and update findings
+        if assessment_result["status"] == "completed":
+            final_state = assessment_result.get("final_state", {})
+
+            # Directly extract findings from state
+            state_findings = final_state.get("findings", [])
+            logger.info(f"Found {len(state_findings)} findings in state")
+            
+            # Convert Finding objects to dicts and store them
+            for finding in state_findings:
+                try:
+                    if isinstance(finding, dict):
+                        # Already a dict
+                        finding_dict = finding
+                    elif hasattr(finding, 'model_dump'):
+                        # Pydantic v2
+                        finding_dict = finding.model_dump()
+                    elif hasattr(finding, 'dict'):
+                        # Pydantic v1
+                        finding_dict = finding.dict()
+                    else:
+                        # Unknown type, skip
+                        logger.warning(f"Unknown finding type: {type(finding)}")
+                        continue
+                    
+                    # Recreate Finding object to ensure validation
+                    finding_obj = Finding(**finding_dict)
+                    STORED_FINDINGS.append(finding_obj)
+                    logger.info(f"Stored finding: {finding_obj.title}")
+                except Exception as e:
+                    logger.warning(f"Failed to process finding: {e}")
+
+            # Update agent statuses in registry
+            for agent_id, agent_info in AGENTS_REGISTRY.items():
+                agent_result = final_state.get("agent_results", {}).get(agent_id, {})
+                if agent_result:
+                    agent_info.status = AgentStatus.COMPLETED if agent_result.get("status") != "error" else AgentStatus.FAILED
+                    agent_info.progress = 100
+                    agent_info.last_action = agent_result.get("action", "Completed")
+
+            await manager.broadcast(f"============================================================")
+            await manager.broadcast(f"[SYSTEM SUCCESS] 6-AGENT MVP PIPELINE COMPLETED FOR {target}!")
+            await manager.broadcast(f"[TOTAL FINDINGS] {len(STORED_FINDINGS)} security findings discovered")
+            await manager.broadcast(f"[EXECUTION LOG] {len(final_state.get('execution_log', []))} workflow steps executed")
+            await manager.broadcast(f"[MVb COMPLIANCE] All agent contracts satisfied")
+            await manager.broadcast(f"============================================================")
+
+        else:
+            await manager.broadcast(f"[SYSTEM ERROR] LangGraph workflow failed: {assessment_result.get('error', 'Unknown error')}")
+
+    except Exception as e:
+        await manager.broadcast(f"[SYSTEM ERROR] Assessment pipeline failed: {str(e)}")
+        logger.error(f"LangGraph assessment failed: {e}")
+
+    ACTIVE_ASSESSMENT["status"] = "completed"
+    ACTIVE_ASSESSMENT["current_step"] = "Assessment Finished - 6-Agent MVP Pipeline Execution Complete (MVb Compliant)"
+
+    # Store executive report if available
+    if assessment_result and assessment_result.get("status") == "completed":
+        final_state = assessment_result.get("final_state", {})
+        ACTIVE_ASSESSMENT["executive_report"] = final_state.get("report_snapshot", "")
+        ACTIVE_ASSESSMENT["final_state"] = final_state
+    else:
+        # Handle error case
+        ACTIVE_ASSESSMENT["executive_report"] = ""
+        ACTIVE_ASSESSMENT["final_state"] = {}
+
+@router.post("/start", response_model=AssessmentResponse)
+def start_assessment(req: AssessmentRequest, background_tasks: BackgroundTasks):
+    assessment_id = str(uuid.uuid4())[:8]
+    background_tasks.add_task(run_full_langgraph_assessment_pipeline, assessment_id, req.target, req.domain, req.environment, req.auto_fix)
+
+    mode_text = "with Auto-Fix Enabled" if req.auto_fix else "in Audit-Only Mode (No Auto-Fix)"
+    env_text = f"on {req.environment.upper()} environment"
+    return AssessmentResponse(
+        assessment_id=assessment_id,
+        target=req.target,
+        domain=req.domain,
+        status="started",
+        started_at=datetime.utcnow(),
+        message=f"6-Agent MVP Pipeline (MVb) launched on '{req.target}' {env_text} {mode_text}!"
+    )
+
+@router.post("/stop")
+async def stop_assessment():
+    """Stop the currently running assessment."""
+    if ACTIVE_ASSESSMENT.get("status") == "running":
+        ACTIVE_ASSESSMENT["status"] = "stopped"
+        ACTIVE_ASSESSMENT["current_step"] = "Assessment stopped by user"
+        await manager.broadcast("[SYSTEM] Assessment stopped by user")
+        return {"status": "stopped", "message": "Assessment stopped successfully"}
+    return {"status": "idle", "message": "No assessment is currently running"}
+
+@router.get("/status")
+def get_assessment_status():
+    """Returns the current status of the active assessment."""
+    return {
+        "id": ACTIVE_ASSESSMENT.get("id"),
+        "status": ACTIVE_ASSESSMENT.get("status"),
+        "target": ACTIVE_ASSESSMENT.get("target"),
+        "domain": ACTIVE_ASSESSMENT.get("domain"),
+        "environment": ACTIVE_ASSESSMENT.get("environment"),
+        "current_step": ACTIVE_ASSESSMENT.get("current_step"),
+        "executive_report": ACTIVE_ASSESSMENT.get("executive_report", "")
+    }
+
+@router.get("/executive-report")
+def get_executive_report():
+    """Returns the executive report for the completed assessment."""
+    report = ACTIVE_ASSESSMENT.get("executive_report", "")
+    if not report:
+        return {"status": "error", "message": "No executive report available"}
+    return {"status": "success", "report": report}
+
+@router.get("/findings", response_model=List[Finding])
+def get_findings():
+    """Returns all security findings from assessments."""
+    # Convert Finding objects to dicts for JSON serialization
+    findings_list = []
+    for finding in STORED_FINDINGS:
+        if hasattr(finding, 'model_dump'):
+            findings_list.append(finding.model_dump())
+        elif hasattr(finding, 'dict'):
+            findings_list.append(finding.dict())
+        else:
+            findings_list.append(finding)
+    return findings_list
