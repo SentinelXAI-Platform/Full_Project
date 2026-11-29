@@ -709,6 +709,7 @@
   }
 
   function syncFleetProgress(msg) {
+    if (!isRunning) return;
     const u = msg.toUpperCase();
     if (u.includes("DISCOVERY") && !u.includes("COMPLETE")) setAgentUI('discovery', 'running', 45);
     if (u.includes("DISCOVERY") && u.includes("COMPLETE")) setAgentUI('discovery', 'done', 100);
