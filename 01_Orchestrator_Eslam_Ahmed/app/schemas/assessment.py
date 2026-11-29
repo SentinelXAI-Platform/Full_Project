@@ -1,5 +1,5 @@
-from pydantic import BaseModel, Field
-from typing import List, Optional, Dict, Any, TypedDict
+from pydantic import BaseModel, Field, field_validator
+from typing import List, Optional, Dict, Any, TypedDict, Union
 from enum import Enum
 from datetime import datetime
 
@@ -66,11 +66,32 @@ class AgentInfo(BaseModel):
     progress: int = 0
 
 class AssessmentRequest(BaseModel):
+    model_config = {"extra": "allow"}
+
     target: str = Field(..., example="testphp.vulnweb.com or 127.0.0.1:8080")
     domain: SecurityDomain = SecurityDomain.WEB_APP
     environment: str = Field(default="real", description="Target environment: real, twin, or both")
     auto_fix: bool = Field(default=True, description="If True, AI Auto-Fixes vulnerabilities. If False, Audit Only.")
     note: Optional[str] = "Standard Security Assessment"
+    discovery_profile: Optional[str] = None
+    scope_options: Optional[Dict[str, Any]] = None
+    auth_config: Optional[Dict[str, Any]] = None
+
+    @field_validator("domain", mode="before")
+    @classmethod
+    def normalize_domain(cls, v: Any) -> SecurityDomain:
+        if isinstance(v, SecurityDomain):
+            return v
+        if not v:
+            return SecurityDomain.WEB_APP
+        s = str(v).lower()
+        if "web" in s or "safe" in s or "full" in s or "app" in s:
+            return SecurityDomain.WEB_APP
+        elif "net" in s:
+            return SecurityDomain.NETWORK
+        elif "sys" in s:
+            return SecurityDomain.SYSTEMS
+        return SecurityDomain.WEB_APP
 
 class AssessmentResponse(BaseModel):
     assessment_id: str

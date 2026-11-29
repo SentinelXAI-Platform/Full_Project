@@ -309,6 +309,24 @@ class ChiefSecurityAgent:
             # Legacy compatibility
             state["findings"] = discovery_result.get("findings", [])
 
+            # Live publish to global registry & active assessment so UI receives immediately
+            try:
+                from app.agents.registry import STORED_FINDINGS, ACTIVE_ASSESSMENT, AGENTS_REGISTRY
+                from app.schemas.assessment import AgentStatus
+                existing_titles = {getattr(f, 'title', None) for f in STORED_FINDINGS}
+                for f in state["findings"]:
+                    t = getattr(f, 'title', None) or (f.get('title') if isinstance(f, dict) else None)
+                    if t and t not in existing_titles:
+                        STORED_FINDINGS.append(f)
+                        existing_titles.add(t)
+                ACTIVE_ASSESSMENT["services"] = state["services"]
+                ACTIVE_ASSESSMENT["assets"] = state["assets"]
+                if "discovery" in AGENTS_REGISTRY:
+                    AGENTS_REGISTRY["discovery"].status = AgentStatus.COMPLETED
+                    AGENTS_REGISTRY["discovery"].progress = 100
+            except Exception as reg_err:
+                logger.warning(f"Failed to update registry in discovery node: {reg_err}")
+
             await manager.broadcast(f"[DISCOVERY 🔍] Inventory complete - {len(state['services'])} services detected")
             current_log = state.get("execution_log", [])
             state["execution_log"] = current_log + [f"Discovery: {len(state['services'])} services discovered"]
@@ -353,6 +371,24 @@ class ChiefSecurityAgent:
 
             # Legacy compatibility
             state["findings"] = state.get("findings", []) + state["finding_proposals"]
+
+            # Live publish to global registry & active assessment so UI receives immediately
+            try:
+                from app.agents.registry import STORED_FINDINGS, ACTIVE_ASSESSMENT, AGENTS_REGISTRY
+                from app.schemas.assessment import AgentStatus
+                existing_titles = {getattr(f, 'title', None) for f in STORED_FINDINGS}
+                for f in state["finding_proposals"]:
+                    t = getattr(f, 'title', None) or (f.get('title') if isinstance(f, dict) else None)
+                    if t and t not in existing_titles:
+                        STORED_FINDINGS.append(f)
+                        existing_titles.add(t)
+                ACTIVE_ASSESSMENT["hypotheses"] = state.get("hypotheses", [])
+                ACTIVE_ASSESSMENT["finding_proposals"] = state.get("finding_proposals", [])
+                if "pentesting" in AGENTS_REGISTRY:
+                    AGENTS_REGISTRY["pentesting"].status = AgentStatus.COMPLETED
+                    AGENTS_REGISTRY["pentesting"].progress = 100
+            except Exception as reg_err:
+                logger.warning(f"Failed to update registry in pentesting node: {reg_err}")
 
             await manager.broadcast(f"[PENTESTING 🔴] Testing complete - {len(state['finding_proposals'])} findings proposed")
             current_log = state.get("execution_log", [])
@@ -404,6 +440,16 @@ class ChiefSecurityAgent:
             state["agent_results"]["patch"] = {"status": "completed", "proposals_count": len(state.get("finding_proposals", []))}
             state["status"] = "DONE"
 
+            try:
+                from app.agents.registry import ACTIVE_ASSESSMENT, AGENTS_REGISTRY
+                from app.schemas.assessment import AgentStatus
+                ACTIVE_ASSESSMENT["patch_proposals"] = state.get("repair_rationale")
+                if "patch" in AGENTS_REGISTRY:
+                    AGENTS_REGISTRY["patch"].status = AgentStatus.COMPLETED
+                    AGENTS_REGISTRY["patch"].progress = 100
+            except Exception:
+                pass
+
         except Exception as e:
             error_msg = f"Patch failed: {str(e)}"
             current_log = state.get("execution_log", [])
@@ -444,6 +490,16 @@ class ChiefSecurityAgent:
             current_log = state.get("execution_log", [])
             state["execution_log"] = current_log + [f"Retest: Verdict {state['verdict']}"]
             state["agent_results"]["retest"] = {"status": "completed", "verdict": state["verdict"]}
+
+            try:
+                from app.agents.registry import ACTIVE_ASSESSMENT, AGENTS_REGISTRY
+                from app.schemas.assessment import AgentStatus
+                ACTIVE_ASSESSMENT["retest_verdict"] = state["verdict"]
+                if "retest" in AGENTS_REGISTRY:
+                    AGENTS_REGISTRY["retest"].status = AgentStatus.COMPLETED
+                    AGENTS_REGISTRY["retest"].progress = 100
+            except Exception:
+                pass
 
             # Contract compliance: set gate and status based on retest outcome
             if state["verdict"] == "FAIL":

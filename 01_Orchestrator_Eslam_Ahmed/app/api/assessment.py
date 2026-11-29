@@ -107,10 +107,12 @@ async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str
                         logger.warning(f"Unknown finding type: {type(finding)}")
                         continue
                     
-                    # Recreate Finding object to ensure validation
+                    # Recreate Finding object to ensure validation and deduplicate
                     finding_obj = Finding(**finding_dict)
-                    STORED_FINDINGS.append(finding_obj)
-                    logger.info(f"Stored finding: {finding_obj.title}")
+                    existing_titles = {f.title for f in STORED_FINDINGS}
+                    if finding_obj.title not in existing_titles:
+                        STORED_FINDINGS.append(finding_obj)
+                        logger.info(f"Stored finding: {finding_obj.title}")
                 except Exception as e:
                     logger.warning(f"Failed to process finding: {e}")
 
@@ -178,6 +180,14 @@ async def stop_assessment():
 @router.get("/status")
 def get_assessment_status():
     """Returns the current status of the active assessment."""
+    agent_statuses = {}
+    for aid, a in AGENTS_REGISTRY.items():
+        agent_statuses[aid] = {
+            "status": a.status.value if hasattr(a.status, 'value') else str(a.status),
+            "progress": a.progress,
+            "last_action": a.last_action
+        }
+
     return {
         "id": ACTIVE_ASSESSMENT.get("id"),
         "status": ACTIVE_ASSESSMENT.get("status"),
@@ -185,7 +195,12 @@ def get_assessment_status():
         "domain": ACTIVE_ASSESSMENT.get("domain"),
         "environment": ACTIVE_ASSESSMENT.get("environment"),
         "current_step": ACTIVE_ASSESSMENT.get("current_step"),
-        "executive_report": ACTIVE_ASSESSMENT.get("executive_report", "")
+        "executive_report": ACTIVE_ASSESSMENT.get("executive_report", ""),
+        "services": ACTIVE_ASSESSMENT.get("services", []),
+        "assets": ACTIVE_ASSESSMENT.get("assets", []),
+        "hypotheses": ACTIVE_ASSESSMENT.get("hypotheses", []),
+        "agent_statuses": agent_statuses,
+        "total_findings": len(STORED_FINDINGS)
     }
 
 @router.get("/executive-report")

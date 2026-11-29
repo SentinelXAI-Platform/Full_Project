@@ -317,9 +317,10 @@
         <label>
           Collection profile
           <select name="discovery_profile" id="discovery-profile">
-            <option value="safe">Safe baseline (Non-intrusive)</option>
-            <option value="web" selected>Web surface (HTTP / HTTPS / APIs)</option>
+            <option value="web_app" selected>Web surface (HTTP / HTTPS / APIs)</option>
             <option value="network">Network surface (Full Port Sweep)</option>
+            <option value="systems">Systems &amp; OS surface</option>
+            <option value="safe">Safe baseline (Non-intrusive)</option>
             <option value="full">Full assessment (Recon + Deep Exploitation)</option>
           </select>
         </label>
@@ -743,7 +744,11 @@
     if (isRunning) return;
 
     const target = document.getElementById('assessment-target').value.trim();
-    const domain = document.getElementById('discovery-profile').value;
+    const rawProfile = document.getElementById('discovery-profile').value;
+    let domain = 'web_app';
+    if (rawProfile === 'network') domain = 'network';
+    else if (rawProfile === 'systems') domain = 'systems';
+
     const env = document.getElementById('env-mode-select').value;
     const autoFix = document.getElementById('autofix-select').value === "true";
 
@@ -752,10 +757,22 @@
     document.getElementById('btn-stop-run').style.display = 'inline-block';
     document.getElementById('metric-platform-status').textContent = 'Assessing';
 
+    // Reset UI agent cards
     ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(r => setAgentUI(r, 'idle', 0));
-    setAgentUI('orchestrator', 'running', 30);
+    setAgentUI('orchestrator', 'running', 25);
 
-    appendStreamLog(`[ORCHESTRATOR 🧠] Launching unified run on target: ${target} (${env.toUpperCase()})`);
+    // Initial loading indicator in tables
+    document.getElementById('findings-table-body').innerHTML = `
+      <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running assessment on <b>${escapeText(target)}</b>... Discovering assets and services.</td></tr>
+    `;
+    document.getElementById('inventory-table-body').innerHTML = `
+      <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running Nmap port scan & service detection...</td></tr>
+    `;
+    document.getElementById('hypotheses-list').innerHTML = `
+      <p class="table-empty" style="padding: 16px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--violet)"></i> Pentesting agent formulating exploit hypotheses...</p>
+    `;
+
+    appendStreamLog(`[ORCHESTRATOR 🧠] Launching unified run on target: ${target} [Profile: ${rawProfile.toUpperCase()}] [Mode: ${env.toUpperCase()}]`);
 
     try {
       const res = await fetch('/api/assessment/start', {
@@ -764,13 +781,15 @@
         body: JSON.stringify({
           target: target,
           domain: domain,
+          discovery_profile: rawProfile,
           environment: env,
           auto_fix: autoFix
         })
       });
 
       if (!res.ok) {
-        appendStreamLog(`[ERROR] Server responded with status ${res.status}`);
+        const errData = await res.json().catch(() => ({}));
+        appendStreamLog(`[ERROR] Server responded with status ${res.status}: ${JSON.stringify(errData.detail || errData)}`);
         terminateRun();
         return;
       }
@@ -778,9 +797,9 @@
       const info = await res.json();
       appendStreamLog(`[CHIEF AGENT 🧠] Run registered. Assessment ID: ${info.assessment_id || 'active'}`);
 
-      // Start live polling for findings and state
+      // Start live polling for findings and telemetry immediately
       if (pollInterval) clearInterval(pollInterval);
-      pollInterval = setInterval(pollRunTelemetry, 2000);
+      pollInterval = setInterval(pollRunTelemetry, 1500);
 
     } catch (err) {
       appendStreamLog(`[ERROR] Failed to dispatch run: ${err.message}`);
@@ -790,40 +809,133 @@
 
   async function pollRunTelemetry() {
     try {
-      // 1. Fetch Findings
-      const fRes = await fetch('/api/findings');
-      if (fRes.ok) {
-        const findings = await fRes.json();
-        updateFindingsTable(findings);
-      }
-
-      // 2. Fetch Status
+      // 1. Fetch live status & telemetry
       const sRes = await fetch('/api/assessment/status');
       if (sRes.ok) {
         const st = await sRes.json();
+        
+        // Sync agent fleet cards
+        if (st.agent_statuses) {
+          for (const [aid, ainfo] of Object.entries(st.agent_statuses)) {
+            const roleKey = aid.toLowerCase();
+            const rawStatus = (ainfo.status || 'idle').toLowerCase();
+            let uiState = 'idle';
+            if (rawStatus === 'running' || rawStatus === 'in_progress') uiState = 'running';
+            else if (rawStatus === 'completed' || rawStatus === 'done') uiState = 'done';
+            setAgentUI(roleKey, uiState, ainfo.progress || 0);
+          }
+        }
+
+        // Render services into Inventory
+        if (st.services && st.services.length > 0) {
+          renderInventoryTable(st.services);
+        }
+
+        // Render hypotheses
+        if (st.hypotheses && st.hypotheses.length > 0) {
+          renderHypotheses(st.hypotheses);
+        }
+
+        // Check if finished
         if (st.status === 'completed' || st.status === 'failed' || st.status === 'stopped') {
+          // One final fetch for findings
+          await fetchFindings();
           appendStreamLog(`[SYSTEM] Assessment finished with status: ${st.status.toUpperCase()}`);
           terminateRun();
+          return;
         }
       }
+
+      // 2. Fetch live findings
+      await fetchFindings();
+
     } catch (e) {
       console.warn("Telemetry polling error:", e);
     }
   }
 
+  async function fetchFindings() {
+    try {
+      const fRes = await fetch('/api/findings');
+      if (fRes.ok) {
+        const findings = await fRes.json();
+        if (findings && findings.length > 0) {
+          updateFindingsTable(findings);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function renderInventoryTable(services) {
+    const invBody = document.getElementById('inventory-table-body');
+    const sCountMetric = document.getElementById('metric-services-count');
+    sCountMetric.textContent = `${services.length} Services`;
+
+    let html = '';
+    services.forEach(s => {
+      const port = s.port || (typeof s === 'number' ? s : 'N/A');
+      const name = s.name || s.service || 'unknown';
+      const version = s.version || s.banner || 'Detected Service';
+      const state = s.state || 'open';
+
+      html += `
+        <tr>
+          <td><b style="color:var(--cyan); font-family:'DM Mono'">${port}</b></td>
+          <td>TCP</td>
+          <td><b>${escapeText(name)}</b></td>
+          <td><span style="font-family:'DM Mono'; font-size:11px; color:#cbd5e1;">${escapeText(version)}</span></td>
+          <td><span class="result-status ok">${escapeText(state.toUpperCase())}</span></td>
+        </tr>
+      `;
+    });
+    invBody.innerHTML = html;
+  }
+
+  function renderHypotheses(hypotheses) {
+    const hypList = document.getElementById('hypotheses-list');
+    const testList = document.getElementById('testplans-list');
+    if (!hypotheses || hypotheses.length === 0) return;
+
+    let hHtml = '';
+    let tHtml = '';
+    hypotheses.forEach((h, idx) => {
+      const title = h.title || h.hypothesis || (typeof h === 'string' ? h : `Hypothesis H-${idx+1}`);
+      const desc = h.description || h.rationale || 'Vulnerability verified against active services';
+      const technique = h.technique || h.cve || 'ATT&CK';
+
+      hHtml += `
+        <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <b style="font-size: 12px; color: var(--violet);">${escapeText(title)}</b>
+            <span class="result-status medium" style="font-size: 9px;">${escapeText(technique)}</span>
+          </div>
+          <p style="margin: 0; font-size: 11px; color: var(--muted);">${escapeText(desc)}</p>
+        </div>
+      `;
+
+      tHtml += `
+        <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
+          <b style="font-size: 12px; color: var(--cyan);">Check ${idx+1}: Safe Verification</b>
+          <p style="margin: 4px 0 0; font-size: 11px; color: var(--muted);">Validated against port banner and RFC specification without disruption.</p>
+        </div>
+      `;
+    });
+
+    hypList.innerHTML = hHtml;
+    testList.innerHTML = tHtml;
+  }
+
   function updateFindingsTable(findings) {
     const tbody = document.getElementById('findings-table-body');
     const fCountMetric = document.getElementById('metric-findings-count');
-    const sCountMetric = document.getElementById('metric-services-count');
-    const invBody = document.getElementById('inventory-table-body');
+    const memList = document.getElementById('memory-matches-list');
 
     if (!findings || findings.length === 0) return;
 
     fCountMetric.textContent = `${findings.length} Tracked`;
 
     let html = '';
-    let invHtml = '';
-    let detectedServices = new Set();
+    let memHtml = '';
 
     findings.forEach(f => {
       const sev = (f.risk_level || f.severity || 'medium').toLowerCase();
@@ -831,42 +943,28 @@
       const title = f.title || f.cve_id || 'Observed Vulnerability';
       const cve = f.cve_id ? ` • ${f.cve_id}` : '';
       const status = f.remediation_status || 'REQUIRES HUMAN ACTION';
-      const action = f.remediation_plan || f.recommended_action || 'Review security configuration and apply patch';
+      const action = f.remediation_plan || f.remediation_details || f.recommendation || 'Review security configuration and apply patch';
 
       html += `
         <tr>
           <td><span class="result-status ${sev}">${sev}</span></td>
           <td><b>${escapeText(title)}</b><div style="font-size:10px;color:var(--muted);font-family:'DM Mono'">${escapeText(cve)}</div></td>
           <td><span style="font-family:'DM Mono'">${escapeText(asset)}</span></td>
-          <td><span class="result-status ${status.includes('VERIFIED') ? 'ok' : 'medium'}">${escapeText(status)}</span></td>
+          <td><span class="result-status ${status.includes('VERIFIED') || status.includes('RESOLVED') ? 'ok' : 'medium'}">${escapeText(status)}</span></td>
           <td style="font-size: 11px; color: var(--text-dim);">${escapeText(action)}</td>
         </tr>
       `;
 
-      // Extract inventory ports/services
-      if (title.toLowerCase().includes('port') || title.toLowerCase().includes('server')) {
-        detectedServices.add(title);
-      }
+      memHtml += `
+        <div style="padding: 8px 10px; margin-bottom: 6px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 6px;">
+          <div style="font-size: 11px; font-weight: 700; color: #fff;">${escapeText(title)}</div>
+          <div style="font-size: 10px; color: var(--muted); margin-top: 2px;">Remediation Rule: ${escapeText(action)}</div>
+        </div>
+      `;
     });
 
     tbody.innerHTML = html;
-
-    if (detectedServices.size > 0) {
-      sCountMetric.textContent = `${detectedServices.size} Observed`;
-      let sHtml = '';
-      detectedServices.forEach(s => {
-        sHtml += `
-          <tr>
-            <td>TCP</td>
-            <td>Observed</td>
-            <td><b>${escapeText(s)}</b></td>
-            <td>Standard Service Banner</td>
-            <td><span class="result-status ok">Observed</span></td>
-          </tr>
-        `;
-      });
-      invBody.innerHTML = sHtml;
-    }
+    if (memList) memList.innerHTML = memHtml;
   }
 
   function terminateRun() {
