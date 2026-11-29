@@ -8,6 +8,11 @@
 
 # Python environments and generated files
 .verification-venv/
+.platform-venv/
+**/.platform-venv/
+**/.venv/
+**/venv/
+**/.pytest_tmp/
 **/__pycache__/
 **/.pytest_cache/
 *.py[cod]

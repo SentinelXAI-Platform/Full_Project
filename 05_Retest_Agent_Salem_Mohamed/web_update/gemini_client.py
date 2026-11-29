@@ -15,6 +15,10 @@ import json
 import os
 import re
 from typing import Any, Dict, Optional
+from dotenv import load_dotenv
+
+load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", "03_Pentesting_Agent_Ibrahim_Mohamed", ".env"))
 
 
 class GeminiCallError(RuntimeError):

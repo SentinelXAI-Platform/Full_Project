@@ -17,6 +17,11 @@ import os
 import re
 from typing import Any, Dict
 
+from dotenv import load_dotenv
+
+load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "03_Pentesting_Agent_Ibrahim_Mohamed", ".env"))
+
 import google.generativeai as genai
 
 
