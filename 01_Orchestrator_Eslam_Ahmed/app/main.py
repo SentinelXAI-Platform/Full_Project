@@ -52,6 +52,15 @@ def serve_dashboard():
         return FileResponse(FRONTEND_PATH)
     return {"error": "Frontend index.html not found"}
 
+@app.post("/discovery/auth/test-session")
+def forward_test_session(
+    target: str = "",
+    auth_config_json: str = "{}",
+    runtime_headers_json: str = "{}",
+):
+    from app.api.assessment import test_discovery_auth_session
+    return test_discovery_auth_session(target, auth_config_json, runtime_headers_json)
+
 @app.get("/api/health")
 def health_check():
     return {"status": "healthy", "service": "SentinelX FastAPI Backend"}

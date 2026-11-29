@@ -8,7 +8,7 @@ import asyncio
 import uuid
 from datetime import datetime
 from typing import Dict, List, Any
-from fastapi import APIRouter, BackgroundTasks, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, BackgroundTasks, WebSocket, WebSocketDisconnect, Form, Body, Request
 from pydantic import BaseModel, Field
 
 from app.agents.chief_agent import chief_agent_instance
@@ -45,11 +45,21 @@ async def websocket_endpoint(websocket: WebSocket):
     except WebSocketDisconnect:
         manager.disconnect(websocket)
 
-async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str, domain: SecurityDomain, environment: str = "real", auto_fix: bool = True):
+async def run_full_langgraph_assessment_pipeline(
+    assessment_id: str,
+    target: str,
+    domain: SecurityDomain,
+    environment: str = "real",
+    auto_fix: bool = True,
+    discovery_profile: str = "web",
+    auth_config: Any = None,
+    runtime_headers: Any = None,
+    auth_sessions: Any = None,
+):
     """
-    Executes the End-to-End SentinelX 6-Agent MVP Assessment Pipeline (MVb Specification):
-    Runs 6 specialized agents (Orchestrator, Discovery, Pentesting, Patch, Retest, Reporting)
-    per MVb contracts, invoking real tools where available, and streaming WebSocket logs.
+    Executes the End-to-End SentinelX 6-Agent MVP Assessment Pipeline:
+    Runs 6 specialized agents (Orchestrator, Discovery, Pentesting, Patch, Retest, Reporting),
+    invoking comprehensive 50-tool Discovery, multi-role authenticated testing, and streaming WebSocket logs.
     """
     ACTIVE_ASSESSMENT["id"] = assessment_id
     ACTIVE_ASSESSMENT["status"] = "running"
@@ -62,10 +72,13 @@ async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str
 
     mode_str = "AUTO-REMEDIATION ENABLED" if auto_fix else "AUDIT & DISCOVERY ONLY (USER DISABLED AUTO-FIX)"
     await manager.broadcast(f"============================================================")
-    await manager.broadcast(f"[SENTINELX ENGINE] LAUNCHING 6-AGENT MVP ASSESSMENT PIPELINE ON: {target}")
-    await manager.broadcast(f"[EXECUTION MODE] {mode_str}")
+    await manager.broadcast(f"[SENTINELX ENGINE] LAUNCHING 6-AGENT ASSESSMENT PIPELINE ON: {target}")
+    await manager.broadcast(f"[EXECUTION MODE] {mode_str} | PROFILE: {discovery_profile.upper()}")
+    if auth_sessions:
+        await manager.broadcast(f"[AUTH DISCOVERY] Multi-Role Cross-Authorization Enabled ({len(auth_sessions)} roles)")
+    elif auth_config:
+        await manager.broadcast(f"[AUTH DISCOVERY] Single Authenticated Session Validation Enabled")
     await manager.broadcast(f"[ASSESSMENT ID] {assessment_id}")
-    await manager.broadcast(f"[MVb SPECIFICATION] Agent input/output reference v1.0")
     await manager.broadcast(f"============================================================")
     await asyncio.sleep(1)
 
@@ -77,9 +90,13 @@ async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str
         # Run the complete LangGraph workflow
         assessment_result = await chief_agent_instance.run_assessment(
             target=target,
-            domain=domain.value,
+            domain=domain.value if hasattr(domain, 'value') else str(domain),
             environment=environment,
-            auto_fix=auto_fix
+            auto_fix=auto_fix,
+            discovery_profile=discovery_profile,
+            auth_config=auth_config,
+            runtime_headers=runtime_headers,
+            auth_sessions=auth_sessions,
         )
 
         # Process results and update findings
@@ -154,7 +171,18 @@ async def run_full_langgraph_assessment_pipeline(assessment_id: str, target: str
 @router.post("/start", response_model=AssessmentResponse)
 def start_assessment(req: AssessmentRequest, background_tasks: BackgroundTasks):
     assessment_id = str(uuid.uuid4())[:8]
-    background_tasks.add_task(run_full_langgraph_assessment_pipeline, assessment_id, req.target, req.domain, req.environment, req.auto_fix)
+    background_tasks.add_task(
+        run_full_langgraph_assessment_pipeline,
+        assessment_id,
+        req.target,
+        req.domain,
+        req.environment,
+        req.auto_fix,
+        req.discovery_profile or "web",
+        req.auth_config,
+        req.runtime_headers,
+        req.auth_sessions,
+    )
 
     mode_text = "with Auto-Fix Enabled" if req.auto_fix else "in Audit-Only Mode (No Auto-Fix)"
     env_text = f"on {req.environment.upper()} environment"
@@ -164,8 +192,49 @@ def start_assessment(req: AssessmentRequest, background_tasks: BackgroundTasks):
         domain=req.domain,
         status="started",
         started_at=datetime.utcnow(),
-        message=f"6-Agent MVP Pipeline (MVb) launched on '{req.target}' {env_text} {mode_text}!"
+        message=f"6-Agent Assessment Pipeline launched on '{req.target}' {env_text} {mode_text}!"
     )
+
+@router.post("/auth/test-session")
+async def test_discovery_auth_session(
+    request: Request
+):
+    """Validate a runtime-only session against a declared protected route (handles JSON or Form)."""
+    import json
+    from uuid import uuid4
+    from fastapi.responses import JSONResponse
+    from app.agents.discovery_runner import validate_discovery_auth_session
+
+    try:
+        content_type = request.headers.get("content-type", "")
+        if "application/json" in content_type:
+            body = await request.json()
+            target = body.get("target", "")
+            auth_type = body.get("auth_type", "bearer")
+            route = body.get("protected_route", "/")
+            header = body.get("header_name", "Authorization")
+            secret = body.get("secret_value", "")
+            auth_config = {"auth_type": auth_type, "protected_route": route, "header_name": header}
+            runtime_headers = {header: f"Bearer {secret}" if auth_type == "bearer" and not secret.startswith("Bearer ") else secret}
+        else:
+            form = await request.form()
+            target = str(form.get("target", ""))
+            auth_config_json = str(form.get("auth_config_json", "{}"))
+            runtime_headers_json = str(form.get("runtime_headers_json", "{}"))
+            auth_config = json.loads(auth_config_json) if auth_config_json else {}
+            runtime_headers = json.loads(runtime_headers_json) if runtime_headers_json else {}
+
+        if not target.strip():
+            return JSONResponse({"validated": False, "detail": "Target is required."}, status_code=400)
+        record = validate_discovery_auth_session(
+            target=target.strip(),
+            auth_config=auth_config,
+            runtime_headers=runtime_headers,
+            run_id=str(uuid4())[:8],
+        )
+        return JSONResponse(record)
+    except Exception as e:
+        return JSONResponse({"validated": False, "classification": "error", "detail": str(e)}, status_code=400)
 
 @router.post("/stop")
 async def stop_assessment():
@@ -198,6 +267,12 @@ def get_assessment_status():
         "executive_report": ACTIVE_ASSESSMENT.get("executive_report", ""),
         "services": ACTIVE_ASSESSMENT.get("services", []),
         "assets": ACTIVE_ASSESSMENT.get("assets", []),
+        "endpoints": ACTIVE_ASSESSMENT.get("endpoints", []),
+        "subdomains": ACTIVE_ASSESSMENT.get("subdomains", []),
+        "technologies": ACTIVE_ASSESSMENT.get("technologies", []),
+        "access_matrix": ACTIVE_ASSESSMENT.get("access_matrix", []),
+        "cross_role_diff": ACTIVE_ASSESSMENT.get("cross_role_diff", []),
+        "takeover_candidates": ACTIVE_ASSESSMENT.get("takeover_candidates", []),
         "hypotheses": ACTIVE_ASSESSMENT.get("hypotheses", []),
         "agent_statuses": agent_statuses,
         "total_findings": len(STORED_FINDINGS)

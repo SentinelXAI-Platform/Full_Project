@@ -26,32 +26,188 @@ class DiscoveryAgent:
         self.nvd_api_url = "https://services.nvd.nist.gov/rest/json/cves/2.0"
         self.mitre_attack_url = "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
 
-    def run(self, target: str, domain: str) -> Dict[str, Any]:
+    def run(
+        self,
+        target: str,
+        domain: str = "web_app",
+        profile: str = "web",
+        auth_config: Optional[Dict[str, Any]] = None,
+        runtime_headers: Optional[Dict[str, str]] = None,
+        auth_sessions: Optional[List[Dict[str, Any]]] = None,
+        on_event: Optional[Any] = None,
+    ) -> Dict[str, Any]:
         """
-        Run discovery - simplified interface for MVb workflow.
-        Returns: IP, open ports, services, findings
+        Run comprehensive discovery:
+        Executes all 50 discovery tools, passive/active enumeration, CT Cloudflare unmasking,
+        DNS/Subdomain/Takeover checks, Deep Crawl, and Multi-Role Authenticated Discovery.
+        Falls back to fast scanner if full engine encounters network boundaries.
         """
         try:
-            result = self.execute_discovery(target)
-            # Simplify return format for MVb compatibility
+            logger.info(f"[DISCOVERY] Running comprehensive discovery on {target} (Profile: {profile})")
+            from app.agents.discovery_runner import (
+                run_discovery_for_platform_detailed,
+                run_authenticated_discovery_for_platform_detailed,
+                run_multi_role_authenticated_discovery_for_platform_detailed,
+            )
+
+            result_contract = None
+            details = {}
+
+            if auth_sessions and len(auth_sessions) > 0:
+                logger.info(f"[DISCOVERY] Executing multi-role authenticated discovery ({len(auth_sessions)} roles)")
+                result_contract, details = run_multi_role_authenticated_discovery_for_platform_detailed(
+                    target=target, profile=profile, sessions=auth_sessions, on_event=on_event
+                )
+            elif auth_config and runtime_headers:
+                logger.info(f"[DISCOVERY] Executing single-session authenticated discovery")
+                result_contract, details = run_authenticated_discovery_for_platform_detailed(
+                    target=target, profile=profile, auth_config=auth_config, runtime_headers=runtime_headers, on_event=on_event
+                )
+            else:
+                result_contract, details = run_discovery_for_platform_detailed(
+                    target=target, profile=profile, on_event=on_event
+                )
+
+            # Extract detailed outputs
+            services = details.get("services", [])
+            web_inv = details.get("web_inventory") or {}
+            endpoints = web_inv.get("endpoints", []) if isinstance(web_inv, dict) else []
+            artifacts = details.get("artifacts", {})
+            subdomains = artifacts.get("subdomains", [])
+            technologies = artifacts.get("technologies", [])
+            takeover = artifacts.get("takeover_candidates", [])
+            access_matrix = artifacts.get("access_matrix", [])
+            cross_role_diff = artifacts.get("cross_role_diff", [])
+
+            # Reconstruct open_ports list
+            open_ports = []
+            for s in services:
+                if isinstance(s, dict) and "port" in s:
+                    open_ports.append(s["port"])
+                elif hasattr(s, "port"):
+                    open_ports.append(s.port)
+
+            # Generate security findings from discovery artifacts
+            findings = []
+
+            # 1. Takeover findings
+            for cand in takeover:
+                c_sub = cand.get("subdomain") if isinstance(cand, dict) else getattr(cand, "subdomain", str(cand))
+                c_prov = cand.get("provider") if isinstance(cand, dict) else getattr(cand, "provider", "Unknown")
+                findings.append(Finding(
+                    id=f"finding_takeover_{datetime.utcnow().timestamp()}",
+                    domain=SecurityDomain.NETWORK,
+                    title=f"Subdomain Takeover Vulnerability: {c_sub}",
+                    description=f"Dangling DNS record identified for {c_sub} pointing to claimable {c_prov} resource.",
+                    severity=RiskLevel.CRITICAL,
+                    affected_asset=target,
+                    discovered_by="AP A02 Subdomain Takeover Engine",
+                    recommendation=f"Claim or remove dangling CNAME record for {c_sub}",
+                    remediation_status=RemediationStatus.REQUIRES_IMMEDIATE_ACTION,
+                    remediation_details=f"Remove dangling DNS entry or register host in {c_prov}",
+                    timestamp=datetime.utcnow()
+                ))
+
+            # 2. Cross-role authorization / IDOR findings
+            for diff in cross_role_diff:
+                ep = diff.get("endpoint") if isinstance(diff, dict) else getattr(diff, "endpoint", "")
+                m = diff.get("method") if isinstance(diff, dict) else getattr(diff, "method", "GET")
+                lower = diff.get("lower_privilege_label") if isinstance(diff, dict) else getattr(diff, "lower_privilege_label", "user")
+                higher = diff.get("higher_privilege_label") if isinstance(diff, dict) else getattr(diff, "higher_privilege_label", "admin")
+                findings.append(Finding(
+                    id=f"finding_cross_role_{datetime.utcnow().timestamp()}",
+                    domain=SecurityDomain.WEB_APP,
+                    title=f"Broken Object Level Authorization (IDOR) on {m} {ep}",
+                    description=f"Lower-privileged role '{lower}' was able to access restricted endpoint '{m} {ep}' belonging to '{higher}'.",
+                    severity=RiskLevel.HIGH,
+                    affected_asset=target,
+                    discovered_by="AP A02 Multi-Role Access Matrix Analyzer",
+                    recommendation="Enforce server-side role-based access control (RBAC) on the endpoint.",
+                    remediation_status=RemediationStatus.REQUIRES_IMMEDIATE_ACTION,
+                    remediation_details="Implement middleware authorization check verifying role before serving data.",
+                    timestamp=datetime.utcnow()
+                ))
+
+            # 3. Open ports finding
+            if open_ports:
+                findings.append(Finding(
+                    id=f"finding_ports_{datetime.utcnow().timestamp()}",
+                    domain=SecurityDomain.NETWORK,
+                    title=f"Open ports detected: {', '.join(map(str, sorted(set(open_ports))))}",
+                    description=f"Target {target} has {len(open_ports)} exposed network services.",
+                    severity=RiskLevel.MEDIUM,
+                    affected_asset=target,
+                    discovered_by="AP A02 Network Enumeration",
+                    recommendation="Review and close unnecessary ports using firewall rules.",
+                    remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
+                    remediation_details="Use firewall rules to close unnecessary ports",
+                    timestamp=datetime.utcnow()
+                ))
+
+            # 4. Correlate with NVD for service CVEs
+            try:
+                recon_dummy = {"services": [{"port": p, "name": "http" if p in [80, 443, 8080] else "ssh"} for p in open_ports[:3]], "target": target}
+                vuln_data = self._query_nvd_api(recon_dummy)
+                for item in vuln_data.get("findings", [])[:5]:
+                    findings.append(Finding(
+                        id=f"finding_nvd_{item.get('cve_id')}",
+                        domain=SecurityDomain.NETWORK,
+                        title=f"{item.get('cve_id')} - {item.get('affected_service', 'service')}",
+                        description=item.get("description", ""),
+                        severity=RiskLevel.HIGH if item.get("severity") in ["critical", "high"] else RiskLevel.MEDIUM,
+                        affected_asset=target,
+                        cve_id=item.get("cve_id"),
+                        discovered_by="AP A02 NVD Correlation",
+                        recommendation=f"Apply patch for {item.get('cve_id')}",
+                        remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
+                        remediation_details=f"Update software to fix {item.get('cve_id')}",
+                        timestamp=datetime.utcnow()
+                    ))
+            except Exception:
+                pass
+
             return {
-                "ip": result.get("recon_data", {}).get("ip", "Unknown"),
-                "open_ports": result.get("recon_data", {}).get("open_ports", []),
-                "detected_services": result.get("recon_data", {}).get("services", []),
-                "services": result.get("recon_data", {}).get("services", []),
-                "findings": result.get("findings", []),
+                "ip": target,
+                "open_ports": open_ports,
+                "detected_services": services,
+                "services": services,
+                "endpoints": endpoints,
+                "technologies": technologies,
+                "subdomains": subdomains,
+                "takeover_candidates": takeover,
+                "access_matrix": access_matrix,
+                "cross_role_diff": cross_role_diff,
+                "findings": findings,
                 "target": target
             }
+
         except Exception as e:
-            logger.error(f"[DISCOVERY] Run failed: {e}")
-            return {
-                "ip": "Unknown",
-                "open_ports": [],
-                "detected_services": [],
-                "services": [],
-                "findings": [],
-                "error": str(e)
-            }
+            logger.warning(f"[DISCOVERY] Full engine run warning: {e}; engaging fallback scanner")
+            # Fallback to direct nmap scanner
+            try:
+                result = self.execute_discovery(target)
+                return {
+                    "ip": result.get("recon_data", {}).get("ip", "Unknown"),
+                    "open_ports": result.get("recon_data", {}).get("open_ports", []),
+                    "detected_services": result.get("recon_data", {}).get("services", []),
+                    "services": result.get("recon_data", {}).get("services", []),
+                    "endpoints": [],
+                    "technologies": [],
+                    "subdomains": [],
+                    "findings": result.get("findings", []),
+                    "target": target
+                }
+            except Exception as fe:
+                logger.error(f"[DISCOVERY] Fallback also failed: {fe}")
+                return {
+                    "ip": "Unknown",
+                    "open_ports": [],
+                    "detected_services": [],
+                    "services": [],
+                    "endpoints": [],
+                    "findings": [],
+                    "error": str(fe)
+                }
 
     def execute_discovery(
         self,

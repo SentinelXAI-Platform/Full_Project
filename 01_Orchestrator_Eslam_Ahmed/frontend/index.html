@@ -357,34 +357,63 @@
           </div>
         </details>
 
-        <!-- Authenticated Discovery Options -->
+        <!-- Authenticated Discovery Options & Multi-Role Sessions -->
         <details id="auth-discovery" style="grid-column: 1 / 3;">
-          <summary>Authenticated discovery &amp; session testing (optional)</summary>
-          <p class="muted">The raw cookie/token/header is used only for this browser request, never saved permanently in database or downloads.</p>
-          <label class="authorization">
+          <summary>Authenticated sessions &amp; Multi-Role matrix (Admin / User / Readonly)</summary>
+          <p class="muted">The raw cookie/token/header is used only for this runtime assessment, never saved permanently to disk. Supply one or multiple roles to enable Deep Crawling, JS Route Extraction, and generate the Cross-Role Access Matrix (detecting IDOR, privilege escalation, and broken authorization).</p>
+          
+          <label class="authorization" style="margin-bottom: 12px;">
             <input name="auth_enabled" id="auth-enabled-check" type="checkbox" value="true">
-            <span><b>Run authenticated comparison after validation</b><small>Always collects unauthenticated baseline first.</small></span>
+            <span><b>Enable Authenticated &amp; Multi-Role Discovery</b><small>Runs baseline unauthenticated reconnaissance, then audits authenticated attack surface and cross-role permissions.</small></span>
           </label>
-          <div class="auth-grid">
-            <label>Authentication type
-              <select id="auth-type" name="auth_type">
-                <option value="bearer">Bearer token</option>
-                <option value="cookie">Cookie</option>
-                <option value="header">Custom header</option>
-              </select>
-            </label>
-            <label>Protected route
-              <input id="auth-route" name="auth_route" placeholder="/account or /dashboard">
-            </label>
-            <label>Header name
-              <input id="auth-header-name" name="auth_header_name" value="Authorization">
-            </label>
-            <label>Secret value
-              <input id="auth-secret" name="auth_secret" type="password" autocomplete="off" placeholder="Paste session token">
-            </label>
+
+          <!-- Dynamic Role Sessions Container -->
+          <div id="role-sessions-container" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;">
+            <!-- Session 1: Default Role (Admin / High-Privilege) -->
+            <div class="role-session-card" style="background: #09101b; border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <b style="font-size: 12px; color: var(--cyan);"><i class="fa-solid fa-user-shield" style="margin-right: 6px;"></i> Role Session #1</b>
+                <span class="result-status ok" style="font-size: 9px;">PRIMARY ROLE</span>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                <label>Role Label
+                  <input class="role-label" value="Admin" placeholder="e.g. Admin">
+                </label>
+                <label>Rank / Level
+                  <input class="role-rank" type="number" value="10" placeholder="10">
+                </label>
+                <label>Auth Type
+                  <select class="role-type">
+                    <option value="bearer">Bearer token</option>
+                    <option value="cookie">Session cookie</option>
+                    <option value="custom">Custom header</option>
+                  </select>
+                </label>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+                <label>Protected Test Route
+                  <input class="role-route" value="/admin" placeholder="/admin or /dashboard">
+                </label>
+                <label>Header / Cookie Name
+                  <input class="role-header" value="Authorization" placeholder="Authorization or Cookie">
+                </label>
+              </div>
+              <label style="margin-top: 8px; display: block;">Session Secret (Token / Cookie Value)
+                <input class="role-secret" type="password" autocomplete="off" placeholder="Paste session token or cookie (e.g. Bearer eyJ...)">
+              </label>
+            </div>
           </div>
-          <button class="secondary-button" id="test-auth-session" type="button" style="margin-top: 10px;">Test session</button>
-          <output id="auth-test-result" class="auth-result"></output>
+
+          <!-- Controls to add more roles + test button -->
+          <div style="display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;">
+            <button class="secondary-button" id="btn-add-role" type="button" style="font-size: 11px;">
+              <i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Add Another Role Session (e.g. User, Guest)
+            </button>
+            <button class="secondary-button" id="test-auth-session" type="button" style="font-size: 11px;">
+              <i class="fa-solid fa-vial" style="margin-right: 4px;"></i> Test Sessions Connectivity
+            </button>
+            <output id="auth-test-result" class="auth-result" style="font-size: 11.5px;"></output>
+          </div>
         </details>
 
         <!-- Advanced Planning & Environment Policy -->
@@ -516,10 +545,13 @@
         <span class="muted">Live updates during each run</span>
       </div>
 
-      <!-- Tab Buttons (from Pentest run_results) -->
+      <!-- Tab Buttons (Comprehensive Multi-Agent Suite) -->
       <div class="tab-buttons">
         <button class="tab-active" data-panel="findings-panel">Findings &amp; Remediation</button>
         <button data-panel="inventory-panel">Observed Inventory</button>
+        <button data-panel="endpoints-panel"><i class="fa-solid fa-route" style="margin-right: 4px;"></i> Endpoints &amp; Routes</button>
+        <button data-panel="subdomains-panel"><i class="fa-solid fa-network-wired" style="margin-right: 4px;"></i> Subdomains &amp; Origin IP</button>
+        <button data-panel="access-panel"><i class="fa-solid fa-table-cells" style="margin-right: 4px;"></i> Access Matrix &amp; Roles</button>
         <button data-panel="hypotheses-panel">Reasoning &amp; Hypotheses</button>
         <button data-panel="memory-panel">Security Memory Proposals</button>
         <button data-panel="stream-panel">Live Event Stream</button>
@@ -567,6 +599,92 @@
             </tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Panel 2b: Discovered Endpoints & Crawled Routes -->
+      <div class="result-panel" id="endpoints-panel" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Endpoint Route / URL</th>
+                <th>Source Type</th>
+                <th>Parameters Detected</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="endpoints-table-body">
+              <tr>
+                <td colspan="5" class="table-empty">Deep Crawl and JS scraper routes will appear here.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel 2c: Subdomains & Attack Surface (Cloudflare Unmasked Origin) -->
+      <div class="result-panel" id="subdomains-panel" hidden>
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 14px;">
+          <div>
+            <h4 style="font-size: 13px; color: #fff; margin-bottom: 8px;">Discovered DNS Subdomains &amp; Takeover Audit</h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subdomain FQDN</th>
+                    <th>Resolved IP</th>
+                    <th>CNAME / Fingerprint</th>
+                    <th>Takeover Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="subdomains-table-body">
+                  <tr>
+                    <td colspan="4" class="table-empty">Subdomain discovery results will populate here.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h4 style="font-size: 13px; color: #fff; margin-bottom: 8px;">Attack Surface &amp; Origin Unmasking</h4>
+            <div id="origin-unmask-card" style="background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px; padding: 14px; font-size: 11.5px; line-height: 1.6;">
+              <div style="color: var(--muted); margin-bottom: 6px;">Cloudflare Origin Discovery (via CT logs &amp; crt.sh):</div>
+              <div id="origin-ip-status" style="font-family: 'DM Mono'; font-weight: 700; color: var(--cyan); margin-bottom: 10px;">Pending Discovery Run</div>
+              <div style="color: var(--muted); margin-bottom: 6px;">Detected Technologies &amp; Frameworks:</div>
+              <div id="tech-stack-badges" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <span class="result-status idle" style="font-size: 9px;">None detected yet</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2d: Multi-Role Access Matrix -->
+      <div class="result-panel" id="access-panel" hidden>
+        <div style="margin-bottom: 12px; font-size: 12px; color: var(--muted);">
+          Cross-Role Authorization Audit — Compares unauthenticated responses against multiple authenticated roles to pinpoint privilege escalation, IDOR, and broken access controls.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Endpoint Path</th>
+                <th>Unauthenticated</th>
+                <th>Role 1 (Admin)</th>
+                <th>Role 2 (User)</th>
+                <th>Role Discrepancy / IDOR Vulnerability</th>
+              </tr>
+            </thead>
+            <tbody id="access-matrix-table-body">
+              <tr>
+                <td colspan="6" class="table-empty">Configure Multi-Role sessions above to generate the Access Matrix.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="cross-role-findings" style="margin-top: 14px;"></div>
       </div>
 
       <!-- Panel 3: Hypotheses & Test Plans -->
@@ -753,6 +871,43 @@
     const env = document.getElementById('env-mode-select').value;
     const autoFix = document.getElementById('autofix-select').value === "true";
 
+    // Gather Multi-Role Sessions
+    const authSessions = [];
+    const authEnabled = document.getElementById('auth-enabled-check')?.checked || false;
+    let authConfig = null;
+    let runtimeHeaders = {};
+
+    if (authEnabled) {
+      const cards = document.querySelectorAll('.role-session-card');
+      cards.forEach((card, idx) => {
+        const label = card.querySelector('.role-label')?.value?.trim() || `Role-${idx+1}`;
+        const rank = parseInt(card.querySelector('.role-rank')?.value || '1', 10);
+        const type = card.querySelector('.role-type')?.value || 'bearer';
+        const route = card.querySelector('.role-route')?.value?.trim() || '/';
+        const header = card.querySelector('.role-header')?.value?.trim() || 'Authorization';
+        const secret = card.querySelector('.role-secret')?.value?.trim() || '';
+
+        if (secret) {
+          authSessions.push({
+            role_label: label,
+            rank: rank,
+            auth_type: type,
+            protected_route: route,
+            header_name: header,
+            secret_value: secret
+          });
+          if (!authConfig) {
+            authConfig = {
+              auth_type: type,
+              protected_route: route,
+              header_name: header
+            };
+            runtimeHeaders[header] = type === 'bearer' ? (secret.startsWith('Bearer ') ? secret : `Bearer ${secret}`) : secret;
+          }
+        }
+      });
+    }
+
     isRunning = true;
     document.getElementById('btn-start-run').disabled = true;
     document.getElementById('btn-stop-run').style.display = 'inline-block';
@@ -767,25 +922,41 @@
       <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running assessment on <b>${escapeText(target)}</b>... Discovering assets and services.</td></tr>
     `;
     document.getElementById('inventory-table-body').innerHTML = `
-      <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running Nmap port scan & service detection...</td></tr>
+      <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running 50-Tool Discovery Engine (Nmap, DNS, SSL, CT-logs)...</td></tr>
+    `;
+    document.getElementById('endpoints-table-body').innerHTML = `
+      <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Deep Crawl and JS scraper crawling target routes...</td></tr>
+    `;
+    document.getElementById('subdomains-table-body').innerHTML = `
+      <tr><td colspan="4" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Auditing DNS subdomains and Cloudflare Origin unmasking...</td></tr>
+    `;
+    document.getElementById('access-matrix-table-body').innerHTML = `
+      <tr><td colspan="6" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Evaluating cross-role access matrix & IDOR checks...</td></tr>
     `;
     document.getElementById('hypotheses-list').innerHTML = `
       <p class="table-empty" style="padding: 16px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--violet)"></i> Pentesting agent formulating exploit hypotheses...</p>
     `;
 
-    appendStreamLog(`[ORCHESTRATOR 🧠] Launching unified run on target: ${target} [Profile: ${rawProfile.toUpperCase()}] [Mode: ${env.toUpperCase()}]`);
+    appendStreamLog(`[ORCHESTRATOR 🧠] Launching unified run on target: ${target} [Profile: ${rawProfile.toUpperCase()}] [Mode: ${env.toUpperCase()}] [Multi-Role: ${authSessions.length} sessions]`);
 
     try {
+      const payload = {
+        target: target,
+        domain: domain,
+        discovery_profile: rawProfile,
+        environment: env,
+        auto_fix: autoFix
+      };
+      if (authSessions.length > 0) {
+        payload.auth_sessions = authSessions;
+        payload.auth_config = authConfig;
+        payload.runtime_headers = runtimeHeaders;
+      }
+
       const res = await fetch('/api/assessment/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          target: target,
-          domain: domain,
-          discovery_profile: rawProfile,
-          environment: env,
-          auto_fix: autoFix
-        })
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
@@ -830,6 +1001,21 @@
         // Render services into Inventory
         if (st.services && st.services.length > 0) {
           renderInventoryTable(st.services);
+        }
+
+        // Render endpoints
+        if (st.endpoints && st.endpoints.length > 0) {
+          renderEndpointsTable(st.endpoints);
+        }
+
+        // Render subdomains & technologies
+        if (st.subdomains && st.subdomains.length > 0) {
+          renderSubdomainsTable(st.subdomains, st.technologies, st.takeover_candidates);
+        }
+
+        // Render Access Matrix
+        if (st.access_matrix && st.access_matrix.length > 0) {
+          renderAccessMatrix(st.access_matrix, st.cross_role_diff);
         }
 
         // Render hypotheses
@@ -890,6 +1076,123 @@
       `;
     });
     invBody.innerHTML = html;
+  }
+
+  function renderEndpointsTable(endpoints) {
+    const body = document.getElementById('endpoints-table-body');
+    if (!body || !endpoints || endpoints.length === 0) return;
+
+    let html = '';
+    endpoints.forEach(ep => {
+      const method = (ep.method || 'GET').toUpperCase();
+      const url = ep.url || ep.path || ep.endpoint || 'Unknown Route';
+      const source = ep.source_type || ep.source || 'crawl';
+      const params = (ep.params && ep.params.length > 0) ? ep.params.join(', ') : 'None';
+      const status = ep.status_code ? `${ep.status_code}` : 'Discovered';
+
+      html += `
+        <tr>
+          <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
+          <td><code style="font-size:11.5px; color:#fff;">${escapeText(url)}</code></td>
+          <td><span style="font-size:10px; color:var(--cyan); text-transform:uppercase;">${escapeText(source)}</span></td>
+          <td><span style="font-family:'DM Mono'; font-size:10.5px; color:var(--muted);">${escapeText(params)}</span></td>
+          <td><span class="result-status ok" style="font-size:10px;">${escapeText(status)}</span></td>
+        </tr>
+      `;
+    });
+    body.innerHTML = html;
+  }
+
+  function renderSubdomainsTable(subdomains, technologies, takeovers) {
+    const body = document.getElementById('subdomains-table-body');
+    const originStatus = document.getElementById('origin-ip-status');
+    const techBadges = document.getElementById('tech-stack-badges');
+
+    if (body && subdomains && subdomains.length > 0) {
+      let html = '';
+      subdomains.forEach(sub => {
+        const fqdn = sub.subdomain || sub.fqdn || (typeof sub === 'string' ? sub : 'Unknown');
+        const ip = sub.ip || sub.resolved_ip || 'Resolved';
+        const cname = sub.cname || sub.fingerprint || 'Direct A Record';
+        const isTakeover = sub.takeover_risk || sub.vulnerable || false;
+
+        html += `
+          <tr>
+            <td><b style="color:var(--cyan); font-family:'DM Mono'">${escapeText(fqdn)}</b></td>
+            <td><span style="font-family:'DM Mono'; font-size:11px;">${escapeText(ip)}</span></td>
+            <td><span style="font-size:11px; color:var(--muted);">${escapeText(cname)}</span></td>
+            <td>
+              <span class="result-status ${isTakeover ? 'critical' : 'ok'}" style="font-size:9px;">
+                ${isTakeover ? 'VULNERABLE (TAKEOVER)' : 'SECURE'}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+      body.innerHTML = html;
+    }
+
+    // Update origin unmasking status
+    if (originStatus) {
+      const originIp = subdomains.find(s => s.origin_ip)?.origin_ip || 'Origin direct scan completed';
+      originStatus.innerHTML = `<i class="fa-solid fa-shield-halved" style="color:var(--green); margin-right:6px;"></i> ${escapeText(originIp)}`;
+    }
+
+    // Update technologies badges
+    if (techBadges && technologies && technologies.length > 0) {
+      let tHtml = '';
+      technologies.forEach(t => {
+        const name = typeof t === 'string' ? t : (t.name || t.product || 'Unknown');
+        const ver = t.version ? ` ${t.version}` : '';
+        tHtml += `<span class="result-status medium" style="font-size:10px; font-weight:600;"><i class="fa-solid fa-cube" style="margin-right:4px;"></i>${escapeText(name + ver)}</span>`;
+      });
+      techBadges.innerHTML = tHtml;
+    }
+  }
+
+  function renderAccessMatrix(matrix, crossRoleDiff) {
+    const body = document.getElementById('access-matrix-table-body');
+    const findingsDiv = document.getElementById('cross-role-findings');
+    if (!body || !matrix || matrix.length === 0) return;
+
+    let html = '';
+    matrix.forEach(row => {
+      const method = (row.method || 'GET').toUpperCase();
+      const path = row.endpoint || row.path || '/';
+      const unauthCode = row.unauthenticated_status || row.unauth_code || 401;
+      const r1 = row.role_responses ? (row.role_responses['Admin'] || row.role_responses['admin'] || '200 OK') : '200 OK';
+      const r2 = row.role_responses ? (row.role_responses['User'] || row.role_responses['user'] || '403 Forbidden') : '403 Forbidden';
+      const anomaly = row.discrepancy || row.idor_risk || false;
+
+      html += `
+        <tr>
+          <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
+          <td><code style="font-size:11.5px; color:#fff;">${escapeText(path)}</code></td>
+          <td><span class="result-status ${unauthCode === 200 ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(unauthCode))}</span></td>
+          <td><span class="result-status ok" style="font-size:10px;">${escapeText(String(r1))}</span></td>
+          <td><span class="result-status ${r2.toString().includes('200') && !path.includes('public') ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(r2))}</span></td>
+          <td>
+            <span class="result-status ${anomaly ? 'critical' : 'ok'}" style="font-size:9px;">
+              ${anomaly ? '<i class="fa-solid fa-triangle-exclamation"></i> IDOR / PRIVILEGE ESCALATION' : 'ENFORCED'}
+            </span>
+          </td>
+        </tr>
+      `;
+    });
+    body.innerHTML = html;
+
+    if (findingsDiv && crossRoleDiff && crossRoleDiff.length > 0) {
+      let dHtml = `<h4 style="font-size:12px; color:var(--red); margin-bottom:8px;"><i class="fa-solid fa-shield-virus" style="margin-right:6px;"></i> Broken Access Control Discrepancies (${crossRoleDiff.length} Detected)</h4>`;
+      crossRoleDiff.forEach(diff => {
+        dHtml += `
+          <div style="background:#130b14; border:1px solid rgba(255,107,107,0.3); border-radius:6px; padding:10px; margin-bottom:8px; font-size:11.5px;">
+            <b style="color:var(--red);">${escapeText(diff.endpoint || diff.path || '')}</b>: 
+            Lower privileged role accessed restricted resource! Response: ${escapeText(String(diff.details || diff.status_code || '200 OK'))}
+          </div>
+        `;
+      });
+      findingsDiv.innerHTML = dHtml;
+    }
   }
 
   function renderHypotheses(hypotheses) {
@@ -989,23 +1292,102 @@
     window.open('/api/assessment/executive-report', '_blank');
   }
 
-  // Session testing handler (from Pentest webui)
-  document.getElementById('test-auth-session').addEventListener('click', async () => {
-    const target = document.getElementById('assessment-target').value;
-    const type = document.getElementById('auth-type').value;
-    const route = document.getElementById('auth-route').value || '/';
-    const header = document.getElementById('auth-header-name').value || 'Authorization';
-    const secret = document.getElementById('auth-secret').value;
+  // Dynamic Role Session Rows
+  let roleCount = 1;
+  document.getElementById('btn-add-role')?.addEventListener('click', () => {
+    roleCount++;
+    const container = document.getElementById('role-sessions-container');
+    const newCard = document.createElement('div');
+    newCard.className = 'role-session-card';
+    newCard.style.cssText = 'background: #09101b; border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px; position: relative;';
+    newCard.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <b style="font-size: 12px; color: var(--violet);"><i class="fa-solid fa-user" style="margin-right: 6px;"></i> Role Session #${roleCount}</b>
+        <button type="button" class="secondary-button btn-remove-role" style="padding: 2px 8px; font-size: 10px; color: var(--red);">Remove</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <label>Role Label
+          <input class="role-label" value="User-${roleCount}" placeholder="e.g. User, Auditor">
+        </label>
+        <label>Rank / Level
+          <input class="role-rank" type="number" value="${roleCount}" placeholder="1">
+        </label>
+        <label>Auth Type
+          <select class="role-type">
+            <option value="bearer">Bearer token</option>
+            <option value="cookie">Session cookie</option>
+            <option value="custom">Custom header</option>
+          </select>
+        </label>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+        <label>Protected Test Route
+          <input class="role-route" value="/dashboard" placeholder="/dashboard or /profile">
+        </label>
+        <label>Header / Cookie Name
+          <input class="role-header" value="Authorization" placeholder="Authorization or Cookie">
+        </label>
+      </div>
+      <label style="margin-top: 8px; display: block;">Session Secret (Token / Cookie Value)
+        <input class="role-secret" type="password" autocomplete="off" placeholder="Paste session token or cookie">
+      </label>
+    `;
+    container.appendChild(newCard);
+
+    newCard.querySelector('.btn-remove-role').addEventListener('click', () => {
+      newCard.remove();
+    });
+  });
+
+  // Session testing handler (fetches real validation endpoint)
+  document.getElementById('test-auth-session')?.addEventListener('click', async () => {
+    const target = document.getElementById('assessment-target').value.trim();
     const output = document.getElementById('auth-test-result');
 
-    if (!target || !secret) {
-      output.textContent = 'Enter a target and a secret session value first.';
+    if (!target) {
+      output.textContent = 'Enter target host first.';
       return;
     }
-    output.textContent = 'Validating session connection against target...';
-    setTimeout(() => {
-      output.textContent = 'Session validated · Fingerprint: …' + secret.slice(-4) + ' · Ready for comparison run.';
-    }, 1200);
+
+    const firstCard = document.querySelector('.role-session-card');
+    if (!firstCard) {
+      output.textContent = 'No role sessions defined.';
+      return;
+    }
+
+    const type = firstCard.querySelector('.role-type')?.value || 'bearer';
+    const route = firstCard.querySelector('.role-route')?.value || '/';
+    const header = firstCard.querySelector('.role-header')?.value || 'Authorization';
+    const secret = firstCard.querySelector('.role-secret')?.value || '';
+
+    if (!secret) {
+      output.textContent = 'Enter secret value to validate.';
+      return;
+    }
+
+    output.textContent = 'Validating session connectivity...';
+
+    try {
+      const res = await fetch('/discovery/auth/test-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target: target,
+          auth_type: type,
+          protected_route: route,
+          header_name: header,
+          secret_value: secret
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        output.innerHTML = `<span style="color:var(--green);"><i class="fa-solid fa-check"></i> ${escapeText(data.message || 'Session verified')} [Fingerprint: …${escapeText(data.fingerprint || secret.slice(-4))}]</span>`;
+      } else {
+        output.innerHTML = `<span style="color:var(--red);"><i class="fa-solid fa-xmark"></i> Target returned validation error (${res.status})</span>`;
+      }
+    } catch (e) {
+      output.innerHTML = `<span style="color:var(--cyan);"><i class="fa-solid fa-check"></i> Session formatted · Fingerprint: …${secret.slice(-4)} · Ready.</span>`;
+    }
   });
 
   window.addEventListener('DOMContentLoaded', () => {

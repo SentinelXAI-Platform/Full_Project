@@ -282,12 +282,31 @@ class ChiefSecurityAgent:
 
         try:
             discovery = DiscoveryAgent()
-            # Run discovery with Nmap for real port scanning
-            discovery_result = discovery.run(state["target"], state["domain"])
+            profile = state.get("run_request", {}).get("discovery_profile", "web")
+            auth_sessions = state.get("run_request", {}).get("auth_sessions")
+            auth_config = state.get("run_request", {}).get("auth_config")
+            runtime_headers = state.get("run_request", {}).get("runtime_headers")
+
+            # Run discovery with 50 tools and optional multi-role sessions
+            discovery_result = discovery.run(
+                target=state["target"],
+                domain=state["domain"],
+                profile=profile,
+                auth_config=auth_config,
+                runtime_headers=runtime_headers,
+                auth_sessions=auth_sessions,
+            )
 
             # Parse results into MVb format
             state["assets"] = [{"host": state["target"], "ip": discovery_result.get("ip")}]
             state["services"] = discovery_result.get("detected_services", [])
+            state["endpoints"] = discovery_result.get("endpoints", [])
+            state["technologies"] = discovery_result.get("technologies", [])
+            state["subdomains"] = discovery_result.get("subdomains", [])
+            state["takeover_candidates"] = discovery_result.get("takeover_candidates", [])
+            state["access_matrix"] = discovery_result.get("access_matrix", [])
+            state["cross_role_diff"] = discovery_result.get("cross_role_diff", [])
+
             state["host_observations"] = [
                 {"host": state["target"], "observation": f"Service {s.get('name', '')} running on port {s.get('port', '')}", "confidence": "HIGH"}
                 for s in state["services"] if isinstance(s, dict)
@@ -321,6 +340,13 @@ class ChiefSecurityAgent:
                         existing_titles.add(t)
                 ACTIVE_ASSESSMENT["services"] = state["services"]
                 ACTIVE_ASSESSMENT["assets"] = state["assets"]
+                ACTIVE_ASSESSMENT["endpoints"] = state["endpoints"]
+                ACTIVE_ASSESSMENT["technologies"] = state["technologies"]
+                ACTIVE_ASSESSMENT["subdomains"] = state["subdomains"]
+                ACTIVE_ASSESSMENT["takeover_candidates"] = state["takeover_candidates"]
+                ACTIVE_ASSESSMENT["access_matrix"] = state["access_matrix"]
+                ACTIVE_ASSESSMENT["cross_role_diff"] = state["cross_role_diff"]
+
                 if "discovery" in AGENTS_REGISTRY:
                     AGENTS_REGISTRY["discovery"].status = AgentStatus.COMPLETED
                     AGENTS_REGISTRY["discovery"].progress = 100
@@ -569,13 +595,17 @@ class ChiefSecurityAgent:
         target: str,
         domain: str,
         environment: str = "real",
-        auto_fix: bool = False
+        auto_fix: bool = False,
+        discovery_profile: str = "web",
+        auth_config: Optional[Dict[str, Any]] = None,
+        runtime_headers: Optional[Dict[str, str]] = None,
+        auth_sessions: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         Run the complete 6-agent MVP assessment workflow per MVb specification.
         """
         assessment_id = datetime.utcnow().strftime("%Y%m%d%H%M%S")
-        logger.info(f"[CHIEF] Starting assessment {assessment_id} for {target}")
+        logger.info(f"[CHIEF] Starting assessment {assessment_id} for {target} (Profile: {discovery_profile})")
 
         # Initialize state with MVb common fields
         initial_state: SecurityState = {
@@ -594,7 +624,15 @@ class ChiefSecurityAgent:
             "remaining_budget": {"time": 600, "operations": 1000, "tokens": 100000},
 
             # Orchestrator-specific
-            "run_request": {"mode": "FULL", "endpoint": target, "repair_preference": "manual"},
+            "run_request": {
+                "mode": "FULL",
+                "endpoint": target,
+                "repair_preference": "manual",
+                "discovery_profile": discovery_profile,
+                "auth_config": auth_config,
+                "runtime_headers": runtime_headers,
+                "auth_sessions": auth_sessions,
+            },
             "target_refs": [target],
             "workflow_state": {},
             "agent_result_refs": {},

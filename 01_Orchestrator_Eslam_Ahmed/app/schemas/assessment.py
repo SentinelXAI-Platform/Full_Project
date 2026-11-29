@@ -73,9 +73,11 @@ class AssessmentRequest(BaseModel):
     environment: str = Field(default="real", description="Target environment: real, twin, or both")
     auto_fix: bool = Field(default=True, description="If True, AI Auto-Fixes vulnerabilities. If False, Audit Only.")
     note: Optional[str] = "Standard Security Assessment"
-    discovery_profile: Optional[str] = None
+    discovery_profile: Optional[str] = "web"
     scope_options: Optional[Dict[str, Any]] = None
     auth_config: Optional[Dict[str, Any]] = None
+    runtime_headers: Optional[Dict[str, str]] = None
+    auth_sessions: Optional[List[Dict[str, Any]]] = None
 
     @field_validator("domain", mode="before")
     @classmethod
