@@ -1,0 +1,843 @@
+{
+  "synthetic_example_only": true,
+  "note": "Fixture source_refs and accepted upstream refs are synthetic. Generated Patch output refs resolve within records.",
+  "records": {
+    "2a6e6642-73d7-4f31-b0c3-ddabea6fde1f": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "2a6e6642-73d7-4f31-b0c3-ddabea6fde1f",
+      "kind": "patch_verification",
+      "payload": {
+        "binding": {
+          "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+          "environment_kind": "TWIN",
+          "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+          "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+          "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+          "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+        },
+        "controls_passed": true,
+        "evidence_refs": [
+          "4adc6292-89de-4834-b7e1-7c25103871d2"
+        ],
+        "independent_expectations": true,
+        "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+        "results": {
+          "30395269-6568-44e6-94a1-6b56be6a71f0": "PASS",
+          "517ab8c2-5875-44d0-ad42-8a724e219fb6": "PASS",
+          "77258ac0-0aa6-457f-9208-962b21024c39": "PASS",
+          "875ad6c5-cece-4757-95f7-871686a01ff2": "PASS"
+        },
+        "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+        "tested_state_digest": "98d2662cf7f050b561a4bc8e408ba6d59500c6ed8b722bd378545509883b3a3e",
+        "verification_environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+        "verification_environment_kind": "TWIN",
+        "verified_at": "2026-10-23T17:39:06.047155Z"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "3a764db5-9b56-482a-a25d-6d2ecb205060": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "3a764db5-9b56-482a-a25d-6d2ecb205060",
+      "kind": "patch_decision_request",
+      "payload": {
+        "binding": {
+          "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+          "environment_kind": "TWIN",
+          "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+          "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+          "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+          "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+        },
+        "options": [
+          "REPORT_ONLY",
+          "APPLY_TWIN"
+        ],
+        "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+        "proposal_ref": "d567d69b-dbee-4e4e-972d-be4578fc7c4e",
+        "question": "Would you like a recommendation report, or to apply this preverified patch proposal?",
+        "result_ref": "15cbcb1c-f767-4961-9480-a2d41b0cd07c",
+        "schema_version": "sx-patch-decision/1.0",
+        "selected_stages": [
+          "PATCH_PREPARE",
+          "PATCH_VERIFY",
+          "PATCH_APPLY"
+        ]
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "4adc6292-89de-4834-b7e1-7c25103871d2": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "4adc6292-89de-4834-b7e1-7c25103871d2",
+      "kind": "web_http_evidence",
+      "payload": {
+        "after_http": [
+          {
+            "body": "{\"healthy\":true}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/health",
+            "status": 200
+          },
+          {
+            "body": "{\"actor\":\"alice\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/whoami",
+            "status": 200
+          },
+          {
+            "body": "{\"owner\":\"alice\",\"record\":\"1\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/records/1",
+            "status": 200
+          },
+          {
+            "body": "{\"owner\":\"bob\",\"record\":\"2\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/records/2",
+            "status": 200
+          },
+          {
+            "body": "<p>&lt;b&gt;control&lt;/b&gt;</p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          },
+          {
+            "body": "<p>&lt;img src=x&gt;</p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          },
+          {
+            "body": "<p>Hello</p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          }
+        ],
+        "baseline": {
+          "COMPATIBILITY": true,
+          "FUNCTIONAL": true,
+          "SECURITY": false,
+          "VARIATION": false
+        },
+        "before_http": [
+          {
+            "body": "{\"healthy\":true}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/health",
+            "status": 200
+          },
+          {
+            "body": "{\"actor\":\"alice\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/whoami",
+            "status": 200
+          },
+          {
+            "body": "{\"owner\":\"alice\",\"record\":\"1\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/records/1",
+            "status": 200
+          },
+          {
+            "body": "{\"owner\":\"bob\",\"record\":\"2\"}",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "method": "GET",
+            "path": "/records/2",
+            "status": 200
+          },
+          {
+            "body": "<p><b>control</b></p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          },
+          {
+            "body": "<p><img src=x></p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          },
+          {
+            "body": "<p>Hello</p>",
+            "headers": {
+              "content-type": "text/html; charset=utf-8"
+            },
+            "method": "GET",
+            "path": "/preview",
+            "status": 200
+          }
+        ],
+        "controls_passed": true,
+        "kind": "WEB_ASGI_HTTP_PREVERIFICATION",
+        "outcomes": {
+          "COMPATIBILITY": true,
+          "FUNCTIONAL": true,
+          "SECURITY": true,
+          "VARIATION": true
+        },
+        "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+        "rollback_verified": true,
+        "verification_environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "d567d69b-dbee-4e4e-972d-be4578fc7c4e": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "d567d69b-dbee-4e4e-972d-be4578fc7c4e",
+      "kind": "patch_proposal",
+      "payload": {
+        "application_plan": [
+          "Resolve current authorization and capability version.",
+          "Verify exact approval when Real; lock resource and compare base_state_digest.",
+          "Persist application intent before dispatch; apply only typed owned-field changes.",
+          "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+        ],
+        "approval_requirement": "TWIN_POLICY_REQUIRED",
+        "asset_id": "2dc609cc-92c9-47ac-a1e8-48aef03c1148",
+        "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+        "binding": {
+          "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+          "environment_kind": "TWIN",
+          "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+          "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+          "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+          "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+        },
+        "checks": [
+          {
+            "check_id": "875ad6c5-cece-4757-95f7-871686a01ff2",
+            "description": "Independent SECURITY HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "SECURITY",
+            "source_ref": "4f970cb3-4a1d-41be-af3e-9e9424ffeede"
+          },
+          {
+            "check_id": "30395269-6568-44e6-94a1-6b56be6a71f0",
+            "description": "Independent VARIATION HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "VARIATION",
+            "source_ref": "fe8f6b88-cc22-4d66-8266-5a89fa589b87"
+          },
+          {
+            "check_id": "517ab8c2-5875-44d0-ad42-8a724e219fb6",
+            "description": "Independent FUNCTIONAL HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "FUNCTIONAL",
+            "source_ref": "eeba7171-3295-4edb-aede-d1ecfbabd4ad"
+          },
+          {
+            "check_id": "77258ac0-0aa6-457f-9208-962b21024c39",
+            "description": "Independent COMPATIBILITY HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "COMPATIBILITY",
+            "source_ref": "6c427710-835b-45af-bd95-166106fa3c60"
+          }
+        ],
+        "draft": {
+          "alternatives": [
+            "Use framework autoescaping for the same HTML text context.",
+            "Serve plain text if HTML formatting is not a required feature."
+          ],
+          "capability_id": "web.xss",
+          "capability_version": "1",
+          "changes": [
+            {
+              "after": "from html import escape\n\ndef render_message(value):\n    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n",
+              "before": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+              "field": "src/render.py"
+            }
+          ],
+          "family": "WEB_XSS",
+          "guidance": [],
+          "limits": [
+            "Bundled reviewed Web source template only; production framework applicability needs review."
+          ],
+          "rationale": "Escape untrusted text at the HTML text boundary; this template is not an attribute or script-context fix.",
+          "research_source_ids": []
+        },
+        "finding_id": "f1595d50-de18-4e20-88a1-276695c17866",
+        "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+        "proposal_id": "12f94899-9ba1-400b-8c4c-44de40fcb0b0",
+        "proposal_version": 1,
+        "recovery_constraints": [
+          "Restore only if no intervening source/build change occurred."
+        ],
+        "resource": "web-lab/app",
+        "rollback_changes": [
+          {
+            "after": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+            "before": "from html import escape\n\ndef render_message(value):\n    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n",
+            "field": "src/render.py"
+          }
+        ],
+        "rollback_plan": [
+          "Check recovery authority and ensure no intervening resource change.",
+          "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+        ],
+        "source_revision": "web-fixture-v1"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "3dad9544-cb5c-4a94-a9e4-7447c28f7229": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "3dad9544-cb5c-4a94-a9e4-7447c28f7229",
+      "kind": "web_patch_proposal",
+      "payload": {
+        "alternatives_and_limits": [
+          "Use framework autoescaping for the same HTML text context.",
+          "Serve plain text if HTML formatting is not a required feature.",
+          "Bundled reviewed Web source template only; production framework applicability needs review."
+        ],
+        "application_plan": [
+          "Resolve current authorization and capability version.",
+          "Verify exact approval when Real; lock resource and compare base_state_digest.",
+          "Persist application intent before dispatch; apply only typed owned-field changes.",
+          "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+        ],
+        "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+        "binding": {
+          "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+          "environment_kind": "TWIN",
+          "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+          "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+          "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+          "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+        },
+        "build_revision": "web-fixture-v1",
+        "component": "web-lab/app",
+        "core_proposal_ref": "d567d69b-dbee-4e4e-972d-be4578fc7c4e",
+        "exact_change_ref": "530fe49a-0b4c-47f0-9e31-b1be5d550525",
+        "finding_refs": [
+          "d7f07cf3-12b2-4cdf-ad85-80f2e2bfc60a"
+        ],
+        "origin": "https://web-twin.invalid",
+        "proposal_id": "12f94899-9ba1-400b-8c4c-44de40fcb0b0",
+        "proposal_version": 1,
+        "repair_rationale": "Escape untrusted text at the HTML text boundary; this template is not an attribute or script-context fix.",
+        "rollback_plan": [
+          "Check recovery authority and ensure no intervening resource change.",
+          "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+        ],
+        "schema_version": "sx-web-proposal/1.0",
+        "target_refs": [
+          "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "2dc609cc-92c9-47ac-a1e8-48aef03c1148"
+        ],
+        "verification_plan": [
+          {
+            "check_id": "875ad6c5-cece-4757-95f7-871686a01ff2",
+            "description": "Independent SECURITY HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "SECURITY",
+            "source_ref": "4f970cb3-4a1d-41be-af3e-9e9424ffeede"
+          },
+          {
+            "check_id": "30395269-6568-44e6-94a1-6b56be6a71f0",
+            "description": "Independent VARIATION HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "VARIATION",
+            "source_ref": "fe8f6b88-cc22-4d66-8266-5a89fa589b87"
+          },
+          {
+            "check_id": "517ab8c2-5875-44d0-ad42-8a724e219fb6",
+            "description": "Independent FUNCTIONAL HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "FUNCTIONAL",
+            "source_ref": "eeba7171-3295-4edb-aede-d1ecfbabd4ad"
+          },
+          {
+            "check_id": "77258ac0-0aa6-457f-9208-962b21024c39",
+            "description": "Independent COMPATIBILITY HTTP checks",
+            "expectation": "Reviewed Web lab route/identity assertions must pass",
+            "kind": "COMPATIBILITY",
+            "source_ref": "6c427710-835b-45af-bd95-166106fa3c60"
+          }
+        ],
+        "verification_result_refs": [
+          "2a6e6642-73d7-4f31-b0c3-ddabea6fde1f"
+        ],
+        "web_context_ref": "5f20c9f8-9f3c-4756-9777-270006041ccf"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "5f20c9f8-9f3c-4756-9777-270006041ccf": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "5f20c9f8-9f3c-4756-9777-270006041ccf",
+      "kind": "web_patch_context",
+      "payload": {
+        "decision_request_ref": "3a764db5-9b56-482a-a25d-6d2ecb205060",
+        "request": {
+          "confirmed_finding_ref": "d7f07cf3-12b2-4cdf-ad85-80f2e2bfc60a",
+          "current_state_ref": "d84ce506-c581-4b4f-bbb7-0c9c7b4383c1",
+          "patch": {
+            "authorization_expires_at": "2026-10-23T18:39:06.029743Z",
+            "available_evidence_refs": [
+              "757f22a1-09c9-406c-9eb5-8888aa068fcb"
+            ],
+            "binding": {
+              "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+              "environment_kind": "TWIN",
+              "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+              "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+              "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+              "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+              "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+            },
+            "capabilities": [
+              {
+                "allowed_fields": [
+                  "src/render.py"
+                ],
+                "capability_id": "web.xss",
+                "family": "WEB_XSS",
+                "reviewed": true,
+                "supports_rollback": true,
+                "version": "1"
+              }
+            ],
+            "checks": [
+              {
+                "check_id": "875ad6c5-cece-4757-95f7-871686a01ff2",
+                "description": "Independent SECURITY HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "SECURITY",
+                "source_ref": "4f970cb3-4a1d-41be-af3e-9e9424ffeede"
+              },
+              {
+                "check_id": "30395269-6568-44e6-94a1-6b56be6a71f0",
+                "description": "Independent VARIATION HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "VARIATION",
+                "source_ref": "fe8f6b88-cc22-4d66-8266-5a89fa589b87"
+              },
+              {
+                "check_id": "517ab8c2-5875-44d0-ad42-8a724e219fb6",
+                "description": "Independent FUNCTIONAL HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "FUNCTIONAL",
+                "source_ref": "eeba7171-3295-4edb-aede-d1ecfbabd4ad"
+              },
+              {
+                "check_id": "77258ac0-0aa6-457f-9208-962b21024c39",
+                "description": "Independent COMPATIBILITY HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "COMPATIBILITY",
+                "source_ref": "6c427710-835b-45af-bd95-166106fa3c60"
+              }
+            ],
+            "context_refs": [
+              "d7f07cf3-12b2-4cdf-ad85-80f2e2bfc60a",
+              "d84ce506-c581-4b4f-bbb7-0c9c7b4383c1",
+              "7fd43744-f676-4fcb-9e62-b1d3ef013d79",
+              "3af6f5e4-b2ba-4ec3-8f4d-df8b4d813189"
+            ],
+            "evidence_fresh_after": "2026-10-23T17:38:06.029743Z",
+            "finding": {
+              "asset_id": "2dc609cc-92c9-47ac-a1e8-48aef03c1148",
+              "confirmed": true,
+              "cve_ids": [],
+              "evidence_refs": [
+                "757f22a1-09c9-406c-9eb5-8888aa068fcb"
+              ],
+              "finding_id": "f1595d50-de18-4e20-88a1-276695c17866",
+              "root_cause": "Escape untrusted text at the HTML text boundary; this template is not an attribute or script-context fix."
+            },
+            "max_attempts": 3,
+            "max_duration_seconds": 120,
+            "max_verifications": 3,
+            "normal_use_rules": [
+              "Alice and Bob may read their own records; admin may read both.",
+              "Preserve literal search, harmless preview text, valid profile updates and approved local redirects.",
+              "HTTPS-only session cookie flow; application embedding is forbidden in this fixture."
+            ],
+            "objective": "Repair confirmed WEB_XSS in the isolated Web lab",
+            "recovery_constraints": [
+              "Restore only if no intervening source/build change occurred."
+            ],
+            "repair_guidance": [
+              "Escape untrusted text at the HTML text boundary; this template is not an attribute or script-context fix."
+            ],
+            "research_mode": "OFF",
+            "research_query": {
+              "cpe_name": null,
+              "cve_ids": [],
+              "domain": "WEB",
+              "ecosystem": null,
+              "keywords": [],
+              "package_name": null,
+              "product": null,
+              "vendor": null,
+              "version": null
+            },
+            "research_source_refs": [],
+            "schema_version": "sx-patch/1.1",
+            "selected_stages": [
+              "PATCH_PREPARE",
+              "PATCH_VERIFY",
+              "PATCH_APPLY"
+            ],
+            "snapshot": {
+              "digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+              "observed_at": "2026-10-23T17:39:06.029743Z",
+              "owned_fields": [
+                "src/render.py"
+              ],
+              "resource": "web-lab/app",
+              "revision": "web-fixture-v1",
+              "values": {
+                "config/headers.json": "{\"X-Content-Type-Options\": \"\", \"X-Frame-Options\": \"\"}\n",
+                "config/session.json": "{\"secure\": false, \"httponly\": false, \"samesite\": \"none\"}\n",
+                "src/access.py": "def can_read(actor, owner):\n    return actor is not None\n",
+                "src/csrf.py": "def allow_write(expected, submitted):\n    return bool(expected)\n",
+                "src/redirect.py": "def destination(value):\n    return value\n",
+                "src/render.py": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+                "src/search.py": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = '\" + name + \"'\").fetchall()\n"
+              }
+            },
+            "verification_environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+            "verification_environment_kind": "TWIN",
+            "verification_environment_ready": true,
+            "verification_requested": true
+          },
+          "recovery_context_ref": "3af6f5e4-b2ba-4ec3-8f4d-df8b4d813189",
+          "required_functionality_ref": "7fd43744-f676-4fcb-9e62-b1d3ef013d79",
+          "schema_version": "sx-patch-web/1.0",
+          "web_context": {
+            "allowed_change_paths": [
+              "src/render.py"
+            ],
+            "build_revision": "web-fixture-v1",
+            "component": "web-lab/app",
+            "endpoints": [
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "ef9a4f44-12a2-418a-81b3-d2074fef07b6",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/records/{id}"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "dead1418-91e2-47c2-98a9-0bccd9658ecc",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/search"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "812db210-5878-4e4c-9f4f-eacb10774060",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/preview"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "1ea05855-5705-41a7-bf8f-503ba902b0f1",
+                "methods": [
+                  "POST"
+                ],
+                "path": "/profile"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "91b4e95c-f181-4ec5-9d80-c344f43dc8a7",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/session"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "adde6067-c332-4074-ac69-50ca8f8579ac",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/health"
+              },
+              {
+                "allowed_roles": [
+                  "alice",
+                  "bob",
+                  "admin"
+                ],
+                "endpoint_id": "c70ff4e5-6a3b-4743-9b26-5dfb36d29e86",
+                "methods": [
+                  "GET"
+                ],
+                "path": "/redirect"
+              }
+            ],
+            "framework": "Starlette controlled ASGI fixture",
+            "framework_version": null,
+            "origin": "https://web-twin.invalid",
+            "roles": [
+              "alice",
+              "bob",
+              "admin"
+            ],
+            "trust_boundary": "HTTP input/controlled role -> server-side policy, SQL or HTML sink",
+            "twin_properties": [
+              "HTML_TEXT",
+              "HTTP_ROUTES"
+            ]
+          }
+        },
+        "result_ref": "15cbcb1c-f767-4961-9480-a2d41b0cd07c",
+        "schema_version": "sx-web-context/1.0"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "5845498d-ba7d-4986-9b71-b2cf45a975e0": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "5845498d-ba7d-4986-9b71-b2cf45a975e0",
+      "kind": "model_call",
+      "payload": {
+        "gateway_call_id": "d5f494ff-8852-4faa-b585-fcd90aa0b93b",
+        "planner": "_PlannerAdapter",
+        "status": "RECORDED",
+        "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "530fe49a-0b4c-47f0-9e31-b1be5d550525": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "530fe49a-0b4c-47f0-9e31-b1be5d550525",
+      "kind": "web_exact_change",
+      "payload": {
+        "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+        "binding": {
+          "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+          "environment_kind": "TWIN",
+          "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+          "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+          "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+          "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+          "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+        },
+        "files": [
+          {
+            "after_sha256": "c2f0118b5c6b24cb871989bb08e74341128f36924f345e7699b67579f69c094f",
+            "before_sha256": "63305e7d72dd6a085acfefe338994cc68095f6122d2c17f237fe82828461decf",
+            "change": {
+              "after": "from html import escape\n\ndef render_message(value):\n    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n",
+              "before": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+              "field": "src/render.py"
+            },
+            "path": "src/render.py",
+            "unified_diff": "--- a/src/render.py\n+++ b/src/render.py\n@@ -1,2 +1,4 @@\n+from html import escape\n+\n def render_message(value):\n-    return \"<p>\" + value + \"</p>\"\n+    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n"
+          }
+        ],
+        "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5"
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    },
+    "15cbcb1c-f767-4961-9480-a2d41b0cd07c": {
+      "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+      "id": "15cbcb1c-f767-4961-9480-a2d41b0cd07c",
+      "kind": "patch_result",
+      "payload": {
+        "coverage_gaps": [],
+        "next_objective": "Request exact application approval and independent post-change retest",
+        "proposals": [
+          {
+            "application_plan": [
+              "Resolve current authorization and capability version.",
+              "Verify exact approval when Real; lock resource and compare base_state_digest.",
+              "Persist application intent before dispatch; apply only typed owned-field changes.",
+              "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+            ],
+            "approval_requirement": "TWIN_POLICY_REQUIRED",
+            "asset_id": "2dc609cc-92c9-47ac-a1e8-48aef03c1148",
+            "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+            "binding": {
+              "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+              "environment_kind": "TWIN",
+              "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+              "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+              "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+              "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+              "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+            },
+            "checks": [
+              {
+                "check_id": "875ad6c5-cece-4757-95f7-871686a01ff2",
+                "description": "Independent SECURITY HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "SECURITY",
+                "source_ref": "4f970cb3-4a1d-41be-af3e-9e9424ffeede"
+              },
+              {
+                "check_id": "30395269-6568-44e6-94a1-6b56be6a71f0",
+                "description": "Independent VARIATION HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "VARIATION",
+                "source_ref": "fe8f6b88-cc22-4d66-8266-5a89fa589b87"
+              },
+              {
+                "check_id": "517ab8c2-5875-44d0-ad42-8a724e219fb6",
+                "description": "Independent FUNCTIONAL HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "FUNCTIONAL",
+                "source_ref": "eeba7171-3295-4edb-aede-d1ecfbabd4ad"
+              },
+              {
+                "check_id": "77258ac0-0aa6-457f-9208-962b21024c39",
+                "description": "Independent COMPATIBILITY HTTP checks",
+                "expectation": "Reviewed Web lab route/identity assertions must pass",
+                "kind": "COMPATIBILITY",
+                "source_ref": "6c427710-835b-45af-bd95-166106fa3c60"
+              }
+            ],
+            "draft": {
+              "alternatives": [
+                "Use framework autoescaping for the same HTML text context.",
+                "Serve plain text if HTML formatting is not a required feature."
+              ],
+              "capability_id": "web.xss",
+              "capability_version": "1",
+              "changes": [
+                {
+                  "after": "from html import escape\n\ndef render_message(value):\n    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n",
+                  "before": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+                  "field": "src/render.py"
+                }
+              ],
+              "family": "WEB_XSS",
+              "guidance": [],
+              "limits": [
+                "Bundled reviewed Web source template only; production framework applicability needs review."
+              ],
+              "rationale": "Escape untrusted text at the HTML text boundary; this template is not an attribute or script-context fix.",
+              "research_source_ids": []
+            },
+            "finding_id": "f1595d50-de18-4e20-88a1-276695c17866",
+            "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+            "proposal_id": "12f94899-9ba1-400b-8c4c-44de40fcb0b0",
+            "proposal_version": 1,
+            "recovery_constraints": [
+              "Restore only if no intervening source/build change occurred."
+            ],
+            "resource": "web-lab/app",
+            "rollback_changes": [
+              {
+                "after": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+                "before": "from html import escape\n\ndef render_message(value):\n    return \"<p>\" + escape(value, quote=True) + \"</p>\"\n",
+                "field": "src/render.py"
+              }
+            ],
+            "rollback_plan": [
+              "Check recovery authority and ensure no intervening resource change.",
+              "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+            ],
+            "source_revision": "web-fixture-v1"
+          }
+        ],
+        "reason": "preverification passed; application and independent post-change retest still required",
+        "required_gate": null,
+        "research": null,
+        "status": "DONE",
+        "verification_results": [
+          {
+            "binding": {
+              "environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+              "environment_kind": "TWIN",
+              "run_id": "0a590f6c-643b-4e94-9e2e-05fe728cf388",
+              "scope_ref": "f0100298-17ad-42ef-8468-8c1b79e6717f",
+              "target_id": "31078098-d0d5-43f9-b37d-3b29c222b96c",
+              "task_id": "183cda57-65bc-40fd-82a1-667f8b0c500a",
+              "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+            },
+            "controls_passed": true,
+            "evidence_refs": [
+              "4adc6292-89de-4834-b7e1-7c25103871d2"
+            ],
+            "independent_expectations": true,
+            "proposal_digest": "a48a825cd4bbd4af5e2eb02e2c502706bb42bfe9307a4023d9ed34f8b39134b5",
+            "results": {
+              "30395269-6568-44e6-94a1-6b56be6a71f0": "PASS",
+              "517ab8c2-5875-44d0-ad42-8a724e219fb6": "PASS",
+              "77258ac0-0aa6-457f-9208-962b21024c39": "PASS",
+              "875ad6c5-cece-4757-95f7-871686a01ff2": "PASS"
+            },
+            "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+            "tested_state_digest": "98d2662cf7f050b561a4bc8e408ba6d59500c6ed8b722bd378545509883b3a3e",
+            "verification_environment_id": "38008687-9ed8-4ea2-973a-944a6ad4c2fb",
+            "verification_environment_kind": "TWIN",
+            "verified_at": "2026-10-23T17:39:06.047155Z"
+          }
+        ]
+      },
+      "workspace_id": "ca374511-60de-4c64-8d40-4673d0c95858"
+    }
+  }
+}

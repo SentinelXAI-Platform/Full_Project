@@ -1,0 +1,22 @@
+{
+  "old_files_changed": [],
+  "existing_file_sha256": {
+    "app/agents/patch/planner.py": "b2c2942e14763a7781e65bd9ce74a4938c0a2bf2c8dece6a5ef82cb4d0f0467e",
+    "app/agents/patch/service.py": "c2a5430acf807a574e852d554ba453f1733812d34cac8bebd244becb460c40c5",
+    "app/agents/patch/research.py": "39d57485fa6849f4ef507d6b20307a878661187608c0f382f507adf4609da10f",
+    "app/agents/patch/__init__.py": "27e5e845bbd80bc8d9f29e477c6912fb7549230cb46d621c48ed906ecb1857fb",
+    "app/agents/patch/application.py": "b2bdcb22b1ef4f8f9688b95b51a0287261984e6645f8f0909efe8503134c42ea",
+    "app/agents/patch/storage.py": "988eda24ae7e01f42b895c99425d031b8cc6e759fda92184be603927eb17b62f",
+    "app/agents/patch/agent.py": "942e1a6105dd29ec9d62e7f64caed6bf472e47bcc1c0fa7a5c3f104e2e89c160",
+    "app/agents/patch/contracts.py": "371a895f1dc807daac9649921580ee91f5bb769a2ebe851b7bf894c09ab2b956",
+    "app/agents/patch/guard.py": "250949a24156c8e07c42e7203e19d02a8f88bbaa25b94db28868d0f6ca64f262",
+    "app/agents/patch/ollama.py": "c32491ad618702ba27d7594216d0045b37e0a463a3a54429a1ed471a5059fbd3",
+    "app/agents/patch/integrity.py": "181178e6ccbea34929a2d2a8e6346c2f77ee56783230d00bf038575fda5e26ed",
+    "app/agents/patch/__main__.py": "b29abcc5a6eeeef43379b4f88927f9c1a834ddbe6e05d909547030f71af169a2",
+    "app/agents/patch/lab.py": "1c37c4de57724067d863bfb019ed27fc87bd3a85b4833375adc200940f6b553f",
+    "tests/agents/test_patch_ollama.py": "7b136ce412f5f9a22c52369e20515af95034837c0304e627246970d82c888588",
+    "tests/agents/test_patch_research.py": "4695b2a5fa77658a5a62d88665ce875987c7d7cfba2358dfe4a3c5809e0d88dc",
+    "tests/agents/test_patch.py": "db075001101ea674993db0719c6ac45f56e1b326e21689f7f4c8ac03957e5399",
+    "tests/agents/test_patch_application.py": "a8259b73144f8ee88ece02f3452e94b635478abb7ac1013e867a8c80166d5ee8"
+  }
+}

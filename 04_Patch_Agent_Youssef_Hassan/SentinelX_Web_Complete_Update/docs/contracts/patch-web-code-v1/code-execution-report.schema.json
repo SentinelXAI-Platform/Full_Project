@@ -1,0 +1,892 @@
+{
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "workspace_id": {
+          "format": "uuid",
+          "title": "Workspace Id",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "task_id": {
+          "format": "uuid",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "target_id": {
+          "format": "uuid",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "format": "uuid",
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "TWIN"
+          ],
+          "title": "Environment Kind",
+          "type": "string"
+        },
+        "scope_ref": {
+          "format": "uuid",
+          "title": "Scope Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "run_id",
+        "task_id",
+        "target_id",
+        "environment_id",
+        "environment_kind",
+        "scope_ref"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "After"
+        }
+      },
+      "required": [
+        "field",
+        "before",
+        "after"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "format": "uuid",
+          "title": "Check Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "SECURITY",
+            "VARIATION",
+            "FUNCTIONAL",
+            "COMPATIBILITY"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "expectation": {
+          "minLength": 1,
+          "title": "Expectation",
+          "type": "string"
+        },
+        "source_ref": {
+          "format": "uuid",
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "kind",
+        "description",
+        "expectation",
+        "source_ref"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Draft": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "title": "Family",
+          "type": "string"
+        },
+        "capability_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capability Id"
+        },
+        "capability_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capability Version"
+        },
+        "changes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "alternatives": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "limits": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limits",
+          "type": "array"
+        },
+        "guidance": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Guidance",
+          "type": "array"
+        },
+        "research_source_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Research Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family",
+        "rationale"
+      ],
+      "title": "Draft",
+      "type": "object"
+    },
+    "ExecutionReport": {
+      "additionalProperties": false,
+      "description": "Persisted role artifacts plus the unchanged common agent-result envelope.",
+      "properties": {
+        "agent_result": {
+          "additionalProperties": true,
+          "title": "Agent Result",
+          "type": "object"
+        },
+        "result_ref": {
+          "format": "uuid",
+          "title": "Result Ref",
+          "type": "string"
+        },
+        "decision_request_ref": {
+          "format": "uuid",
+          "title": "Decision Request Ref",
+          "type": "string"
+        },
+        "patch_result": {
+          "$ref": "#/$defs/PatchResult"
+        }
+      },
+      "required": [
+        "agent_result",
+        "result_ref",
+        "decision_request_ref",
+        "patch_result"
+      ],
+      "title": "ExecutionReport",
+      "type": "object"
+    },
+    "Feedback": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Proposal Digest",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "tested_state_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Tested State Digest",
+          "type": "string"
+        },
+        "independent_expectations": {
+          "title": "Independent Expectations",
+          "type": "boolean"
+        },
+        "results": {
+          "additionalProperties": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE"
+            ],
+            "type": "string"
+          },
+          "propertyNames": {
+            "format": "uuid"
+          },
+          "title": "Results",
+          "type": "object"
+        },
+        "evidence_refs": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "verified_at": {
+          "format": "date-time",
+          "title": "Verified At",
+          "type": "string"
+        },
+        "verification_environment_id": {
+          "format": "uuid",
+          "title": "Verification Environment Id",
+          "type": "string"
+        },
+        "verification_environment_kind": {
+          "enum": [
+            "REAL",
+            "TWIN"
+          ],
+          "title": "Verification Environment Kind",
+          "type": "string"
+        },
+        "controls_passed": {
+          "default": false,
+          "title": "Controls Passed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proposal_digest",
+        "binding",
+        "tested_state_digest",
+        "independent_expectations",
+        "results",
+        "evidence_refs",
+        "summary",
+        "verified_at",
+        "verification_environment_id",
+        "verification_environment_kind"
+      ],
+      "title": "Feedback",
+      "type": "object"
+    },
+    "PatchResult": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "DONE",
+            "MORE_WORK",
+            "BLOCKED",
+            "NEEDS_REVIEW",
+            "FAILED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "required_gate": {
+          "anyOf": [
+            {
+              "enum": [
+                "INPUT",
+                "AUTHORIZATION",
+                "APPROVAL",
+                "REVIEW"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Required Gate"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "proposals": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Proposal"
+          },
+          "title": "Proposals",
+          "type": "array"
+        },
+        "verification_results": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Feedback"
+          },
+          "title": "Verification Results",
+          "type": "array"
+        },
+        "research": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResearchBundle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "coverage_gaps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Coverage Gaps",
+          "type": "array"
+        },
+        "next_objective": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Objective"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "PatchResult",
+      "type": "object"
+    },
+    "Proposal": {
+      "additionalProperties": false,
+      "properties": {
+        "proposal_id": {
+          "format": "uuid",
+          "title": "Proposal Id",
+          "type": "string"
+        },
+        "proposal_version": {
+          "title": "Proposal Version",
+          "type": "integer"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "finding_id": {
+          "format": "uuid",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "format": "uuid",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "base_state_digest": {
+          "title": "Base State Digest",
+          "type": "string"
+        },
+        "source_revision": {
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "resource": {
+          "title": "Resource",
+          "type": "string"
+        },
+        "application_plan": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Application Plan",
+          "type": "array"
+        },
+        "rollback_plan": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rollback Plan",
+          "type": "array"
+        },
+        "draft": {
+          "$ref": "#/$defs/Draft"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "rollback_changes": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Rollback Changes",
+          "type": "array"
+        },
+        "recovery_constraints": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recovery Constraints",
+          "type": "array"
+        },
+        "approval_requirement": {
+          "enum": [
+            "EXACT_REAL_APPROVAL_REQUIRED",
+            "TWIN_POLICY_REQUIRED",
+            "NOT_APPLICABLE"
+          ],
+          "title": "Approval Requirement",
+          "type": "string"
+        },
+        "proposal_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Proposal Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "proposal_id",
+        "proposal_version",
+        "binding",
+        "finding_id",
+        "asset_id",
+        "base_state_digest",
+        "source_revision",
+        "resource",
+        "application_plan",
+        "rollback_plan",
+        "draft",
+        "checks",
+        "rollback_changes",
+        "recovery_constraints",
+        "approval_requirement",
+        "proposal_digest"
+      ],
+      "title": "Proposal",
+      "type": "object"
+    },
+    "ResearchBundle": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "query": {
+          "$ref": "#/$defs/ResearchQuery"
+        },
+        "sources": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ResearchSource"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "gaps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding",
+        "query",
+        "retrieved_at"
+      ],
+      "title": "ResearchBundle",
+      "type": "object"
+    },
+    "ResearchQuery": {
+      "additionalProperties": false,
+      "description": "Public product identifiers only; target addresses and credentials never leave the workspace.",
+      "properties": {
+        "domain": {
+          "default": "NETWORK",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "cve_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cve Ids",
+          "type": "array"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "cpe_name": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpe Name"
+        },
+        "ecosystem": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ecosystem"
+        },
+        "package_name": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Package Name"
+        },
+        "keywords": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        }
+      },
+      "title": "ResearchQuery",
+      "type": "object"
+    },
+    "ResearchSource": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "excerpt": {
+          "maxLength": 2400,
+          "minLength": 1,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "relevance": {
+          "enum": [
+            "IDENTIFIER_MATCH",
+            "SEARCH_CANDIDATE",
+            "GENERAL_GUIDANCE"
+          ],
+          "title": "Relevance",
+          "type": "string"
+        },
+        "cve_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cve Id"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "modified_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modified At"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "advisory_urls": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Advisory Urls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_id",
+        "provider",
+        "url",
+        "title",
+        "excerpt",
+        "relevance",
+        "retrieved_at"
+      ],
+      "title": "ResearchSource",
+      "type": "object"
+    },
+    "WebExecutionReport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "sx-web-execution/1.0",
+          "default": "sx-web-execution/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "core": {
+          "$ref": "#/$defs/ExecutionReport"
+        },
+        "web_context_ref": {
+          "format": "uuid",
+          "title": "Web Context Ref",
+          "type": "string"
+        },
+        "web_proposal_refs": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Web Proposal Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "core",
+        "web_context_ref",
+        "web_proposal_refs"
+      ],
+      "title": "WebExecutionReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "sx-web-code-result/1.0",
+      "default": "sx-web-code-result/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "web": {
+      "$ref": "#/$defs/WebExecutionReport"
+    },
+    "code_context_ref": {
+      "format": "uuid",
+      "title": "Code Context Ref",
+      "type": "string"
+    },
+    "sandbox_ready": {
+      "title": "Sandbox Ready",
+      "type": "boolean"
+    },
+    "verification_limits": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Verification Limits",
+      "type": "array"
+    },
+    "planning_diagnostics": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Planning Diagnostics",
+      "type": "array"
+    }
+  },
+  "required": [
+    "web",
+    "code_context_ref",
+    "sandbox_ready",
+    "verification_limits"
+  ],
+  "title": "CodeExecutionReport",
+  "type": "object"
+}

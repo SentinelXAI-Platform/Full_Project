@@ -1,0 +1,13 @@
+{
+  "evidence_id": "ev-7db6cc26-cf58-4615-b03c-4c28797d03fb",
+  "workspace_id": "ui-workspace",
+  "run_id": "ui-run",
+  "task_id": "web-sim-1795217540479",
+  "environment_id": "twin-c1599d35-4a4b-4369-9a38-239a84d068d2",
+  "environment_kind": "TWIN",
+  "agent_role": "full_web_audit",
+  "command": "python3 -c \"import urllib.request, json; m = json.loads(urllib.request.urlopen('http://10.250.1.20:8080/__twin_manifest__').read().decode()); r = urllib.request.urlopen('http://10.250.1.20:8080/'); hdrs = dict(r.headers); sec = {k: hdrs.get(k, 'MISSING') for k in ['Content-Security-Policy','Strict-Transport-Security','X-Frame-Options','X-Content-Type-Options']}; print(json.dumps({'target': m.get('original_target'), 'routes': m.get('discovered_paths'), 'forms_count': len(m.get('discovered_forms', [])), 'security_headers': sec}, indent=2))\"",
+  "exit_code": 0,
+  "output": "{\n  \"target\": \"https://www.google.com\",\n  \"routes\": [\n    \"/\",\n    \"/imghp\",\n    \"/advanced_search\",\n    \"/setprefs\",\n    \"/intl/ar/ads/\",\n    \"/intl/ar/services/\",\n    \"/intl/ar/about.html\",\n    \"/setprefdomain\",\n    \"/intl/ar/policies/privacy/\",\n    \"/intl/ar/policies/terms/\",\n    \"/advanced_image_search\",\n    \"/webhp\",\n    \"/preferences\"\n  ],\n  \"forms_count\": 6,\n  \"security_headers\": {\n    \"Content-Security-Policy\": \"MISSING\",\n    \"Strict-Transport-Security\": \"MISSING\",\n    \"X-Frame-Options\": \"MISSING\",\n    \"X-Content-Type-Options\": \"MISSING\"\n  }\n}\n",
+  "timestamp": "2026-11-20T23:32:21.695906+00:00"
+}

@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Before"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "After"
+        }
+      },
+      "required": [
+        "field",
+        "before",
+        "after"
+      ],
+      "title": "Change",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "title": "Path",
+      "type": "string"
+    },
+    "before_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Before Sha256",
+      "type": "string"
+    },
+    "after_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "After Sha256",
+      "type": "string"
+    },
+    "unified_diff": {
+      "title": "Unified Diff",
+      "type": "string"
+    },
+    "change": {
+      "$ref": "#/$defs/Change"
+    }
+  },
+  "required": [
+    "path",
+    "before_sha256",
+    "after_sha256",
+    "unified_diff",
+    "change"
+  ],
+  "title": "WebFileChange",
+  "type": "object"
+}

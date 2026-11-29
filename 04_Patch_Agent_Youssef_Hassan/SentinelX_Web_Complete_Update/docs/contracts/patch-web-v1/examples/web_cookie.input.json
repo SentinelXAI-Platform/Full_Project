@@ -1,0 +1,243 @@
+{
+  "schema_version": "sx-patch-web/1.0",
+  "patch": {
+    "schema_version": "sx-patch/1.1",
+    "binding": {
+      "workspace_id": "7bd6c1b8-f533-43df-84f6-62a17dc254e3",
+      "run_id": "3210f978-04d9-4947-8caa-52f242148d30",
+      "task_id": "244a2605-9e30-4a14-983e-19e9fd10c91f",
+      "target_id": "8388b5bc-ed5c-4776-97c3-6899745bb860",
+      "environment_id": "1c98cb05-90ec-4f99-8a00-c8c500976f6c",
+      "environment_kind": "TWIN",
+      "scope_ref": "3b698c7a-9841-49c9-bd89-988ab5ab577f"
+    },
+    "objective": "Repair confirmed WEB_COOKIE in the isolated Web lab",
+    "selected_stages": [
+      "PATCH_PREPARE",
+      "PATCH_VERIFY",
+      "PATCH_APPLY"
+    ],
+    "finding": {
+      "finding_id": "6de98c7d-9bb0-4075-8a82-d48b3ce761f0",
+      "asset_id": "f6514a24-92b1-4ee3-86c3-f96c105a59b7",
+      "confirmed": true,
+      "root_cause": "Set reviewed cookie flags for this HTTPS lab flow; real cross-site login requirements need separate compatibility review.",
+      "evidence_refs": [
+        "78bdcada-e9ce-4cec-b660-da216afa94b0"
+      ],
+      "cve_ids": []
+    },
+    "snapshot": {
+      "resource": "web-lab/app",
+      "revision": "web-fixture-v1",
+      "digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+      "observed_at": "2026-10-23T17:39:06.072270Z",
+      "values": {
+        "src/access.py": "def can_read(actor, owner):\n    return actor is not None\n",
+        "src/search.py": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = '\" + name + \"'\").fetchall()\n",
+        "src/render.py": "def render_message(value):\n    return \"<p>\" + value + \"</p>\"\n",
+        "src/csrf.py": "def allow_write(expected, submitted):\n    return bool(expected)\n",
+        "config/session.json": "{\"secure\": false, \"httponly\": false, \"samesite\": \"none\"}\n",
+        "config/headers.json": "{\"X-Content-Type-Options\": \"\", \"X-Frame-Options\": \"\"}\n",
+        "src/redirect.py": "def destination(value):\n    return value\n"
+      },
+      "owned_fields": [
+        "config/session.json"
+      ]
+    },
+    "normal_use_rules": [
+      "Alice and Bob may read their own records; admin may read both.",
+      "Preserve literal search, harmless preview text, valid profile updates and approved local redirects.",
+      "HTTPS-only session cookie flow; application embedding is forbidden in this fixture."
+    ],
+    "checks": [
+      {
+        "check_id": "20b5328a-879c-4dde-8391-9215b0eeeb60",
+        "kind": "SECURITY",
+        "description": "Independent SECURITY HTTP checks",
+        "expectation": "Reviewed Web lab route/identity assertions must pass",
+        "source_ref": "74818fe0-81ce-437f-8479-b002dce316af"
+      },
+      {
+        "check_id": "e54d8b00-51dc-44fc-8b1e-74247f13241f",
+        "kind": "VARIATION",
+        "description": "Independent VARIATION HTTP checks",
+        "expectation": "Reviewed Web lab route/identity assertions must pass",
+        "source_ref": "d582ee30-11d8-4da1-b8a5-33a86dc55938"
+      },
+      {
+        "check_id": "405743ce-22ef-4b34-8d8d-a6427b60327f",
+        "kind": "FUNCTIONAL",
+        "description": "Independent FUNCTIONAL HTTP checks",
+        "expectation": "Reviewed Web lab route/identity assertions must pass",
+        "source_ref": "b41053c8-a3f1-458a-9f79-c761c0ad1500"
+      },
+      {
+        "check_id": "21a6f498-6503-4512-aac1-dab9a66d68db",
+        "kind": "COMPATIBILITY",
+        "description": "Independent COMPATIBILITY HTTP checks",
+        "expectation": "Reviewed Web lab route/identity assertions must pass",
+        "source_ref": "91aedfad-ba3d-4caa-a168-bc8d629116bf"
+      }
+    ],
+    "capabilities": [
+      {
+        "capability_id": "web.cookie",
+        "version": "1",
+        "family": "WEB_COOKIE",
+        "allowed_fields": [
+          "config/session.json"
+        ],
+        "reviewed": true,
+        "supports_rollback": true
+      }
+    ],
+    "available_evidence_refs": [
+      "78bdcada-e9ce-4cec-b660-da216afa94b0"
+    ],
+    "repair_guidance": [
+      "Set reviewed cookie flags for this HTTPS lab flow; real cross-site login requirements need separate compatibility review."
+    ],
+    "recovery_constraints": [
+      "Restore only if no intervening source/build change occurred."
+    ],
+    "authorization_expires_at": "2026-10-23T18:39:06.072270Z",
+    "evidence_fresh_after": "2026-10-23T17:38:06.072270Z",
+    "context_refs": [
+      "1383bf2c-917d-4fa4-9352-0d8a8a8168f6",
+      "018b9ad5-6e0d-4fb0-a420-d5194e2c9736",
+      "0467e783-7c9c-4258-91f6-8ec6dffc2937",
+      "c412b841-b143-4122-afb8-5ab895ab0283"
+    ],
+    "research_source_refs": [],
+    "research_query": {
+      "domain": "WEB",
+      "cve_ids": [],
+      "vendor": null,
+      "product": null,
+      "version": null,
+      "cpe_name": null,
+      "ecosystem": null,
+      "package_name": null,
+      "keywords": []
+    },
+    "research_mode": "OFF",
+    "verification_environment_id": "1c98cb05-90ec-4f99-8a00-c8c500976f6c",
+    "verification_environment_kind": "TWIN",
+    "max_duration_seconds": 120,
+    "max_verifications": 3,
+    "max_attempts": 3,
+    "verification_requested": true,
+    "verification_environment_ready": true
+  },
+  "web_context": {
+    "origin": "https://web-twin.invalid",
+    "component": "web-lab/app",
+    "build_revision": "web-fixture-v1",
+    "framework": "Starlette controlled ASGI fixture",
+    "framework_version": null,
+    "trust_boundary": "HTTP input/controlled role -> server-side policy, SQL or HTML sink",
+    "endpoints": [
+      {
+        "endpoint_id": "33eb9a36-7ba1-4e55-8e75-be39f772bc43",
+        "path": "/records/{id}",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "7f3a3095-0bda-4908-bd60-bec95026021a",
+        "path": "/search",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "00eb9284-2b52-4e04-8ce8-9989b3676231",
+        "path": "/preview",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "10d818d0-3a60-4334-8067-98f145af87b0",
+        "path": "/profile",
+        "methods": [
+          "POST"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "78d99ed1-ee3a-4769-85bc-fdaf03d74743",
+        "path": "/session",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "64900a3d-02d5-41a3-a090-5bb116a0eb43",
+        "path": "/health",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      },
+      {
+        "endpoint_id": "2f36071c-ae9f-40e0-8c1f-3424fa23f2be",
+        "path": "/redirect",
+        "methods": [
+          "GET"
+        ],
+        "allowed_roles": [
+          "alice",
+          "bob",
+          "admin"
+        ]
+      }
+    ],
+    "roles": [
+      "alice",
+      "bob",
+      "admin"
+    ],
+    "allowed_change_paths": [
+      "config/session.json"
+    ],
+    "twin_properties": [
+      "COOKIE_HEADERS",
+      "HTTPS_ORIGIN"
+    ]
+  },
+  "confirmed_finding_ref": "1383bf2c-917d-4fa4-9352-0d8a8a8168f6",
+  "current_state_ref": "018b9ad5-6e0d-4fb0-a420-d5194e2c9736",
+  "required_functionality_ref": "0467e783-7c9c-4258-91f6-8ec6dffc2937",
+  "recovery_context_ref": "c412b841-b143-4122-afb8-5ab895ab0283"
+}

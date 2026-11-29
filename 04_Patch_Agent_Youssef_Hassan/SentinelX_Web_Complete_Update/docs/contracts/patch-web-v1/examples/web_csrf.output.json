@@ -1,0 +1,171 @@
+{
+  "schema_version": "sx-web-execution/1.0",
+  "core": {
+    "agent_result": {
+      "schema_version": "agentic-v1",
+      "workspace_id": "035d9540-819f-49a0-bbc6-26e399c28120",
+      "run_id": "ef3276a7-9557-4ee9-a7f9-26983ddad66e",
+      "environment_id": "974416d9-893e-48f2-b544-24c575465e53",
+      "agent_id": "A04",
+      "model_call_id": "0dc44942-e626-4748-8560-98113d612551",
+      "status": "DONE",
+      "artifact_refs": [
+        "41c89ea4-2cae-4db9-ac79-5f8ba1b2fc1c",
+        "40029b0b-1d7c-4fff-96ea-3e1f3ea1f0fe",
+        "a20ddbec-14ea-4ce0-910f-677ed3bad2d1",
+        "8ddbfd98-5f11-459e-8717-bf1b05bfc9cb",
+        "f9377988-8691-4744-951c-390859a7ba9c",
+        "872c4016-36d5-4f49-964e-632e7667648e",
+        "353c9d70-0809-4f9b-9301-1147ea30210e"
+      ],
+      "proposed_actions": [],
+      "evidence_refs": [
+        "3dc5a0be-2b73-429d-8184-52bc898df86e",
+        "a21bf817-936c-4bfa-9300-6b4fa7a6b389"
+      ],
+      "assumptions": [],
+      "coverage_gaps": [],
+      "required_gate": null,
+      "concise_rationale": "preverification passed; application and independent post-change retest still required",
+      "next_objective": "Request exact application approval and independent post-change retest"
+    },
+    "result_ref": "a20ddbec-14ea-4ce0-910f-677ed3bad2d1",
+    "decision_request_ref": "8ddbfd98-5f11-459e-8717-bf1b05bfc9cb",
+    "patch_result": {
+      "status": "DONE",
+      "required_gate": null,
+      "reason": "preverification passed; application and independent post-change retest still required",
+      "proposals": [
+        {
+          "proposal_id": "268f0ef7-3b21-470f-b0b2-4d0b91d09e64",
+          "proposal_version": 1,
+          "binding": {
+            "workspace_id": "035d9540-819f-49a0-bbc6-26e399c28120",
+            "run_id": "ef3276a7-9557-4ee9-a7f9-26983ddad66e",
+            "task_id": "5d404427-ea44-4132-b7c9-034fd62ec99d",
+            "target_id": "7896161a-f684-4e21-a374-5b9fa6d41d61",
+            "environment_id": "974416d9-893e-48f2-b544-24c575465e53",
+            "environment_kind": "TWIN",
+            "scope_ref": "e51c5333-8886-4dd2-ad24-36f007d9dd7b"
+          },
+          "finding_id": "87bc62de-0f98-437f-a729-9146eeb1e6af",
+          "asset_id": "16565bbf-4f65-4be4-a5b8-d8230f9ade62",
+          "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+          "source_revision": "web-fixture-v1",
+          "resource": "web-lab/app",
+          "application_plan": [
+            "Resolve current authorization and capability version.",
+            "Verify exact approval when Real; lock resource and compare base_state_digest.",
+            "Persist application intent before dispatch; apply only typed owned-field changes.",
+            "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+          ],
+          "rollback_plan": [
+            "Check recovery authority and ensure no intervening resource change.",
+            "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+          ],
+          "draft": {
+            "family": "WEB_CSRF",
+            "capability_id": "web.csrf",
+            "capability_version": "1",
+            "changes": [
+              {
+                "field": "src/csrf.py",
+                "before": "def allow_write(expected, submitted):\n    return bool(expected)\n",
+                "after": "from hmac import compare_digest\n\ndef allow_write(expected, submitted):\n    return bool(expected and submitted) and compare_digest(expected, submitted)\n"
+              }
+            ],
+            "rationale": "Require the session-bound CSRF token for state-changing requests, preserving valid submissions.",
+            "alternatives": [
+              "Use the framework built-in CSRF middleware with equivalent route coverage.",
+              "Temporarily disable the write operation until verified CSRF protection is deployed."
+            ],
+            "limits": [
+              "Bundled reviewed Web source template only; production framework applicability needs review."
+            ],
+            "guidance": [],
+            "research_source_ids": []
+          },
+          "checks": [
+            {
+              "check_id": "3080992c-cddc-4497-bb57-03c9eb513d19",
+              "kind": "SECURITY",
+              "description": "Independent SECURITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "7581b6f6-91c6-446b-8444-66ef3e61d038"
+            },
+            {
+              "check_id": "3d7402af-ded1-4909-ac12-b6debed55651",
+              "kind": "VARIATION",
+              "description": "Independent VARIATION HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "e09aa959-7ea5-4ba4-ac8a-900aec9dd6e5"
+            },
+            {
+              "check_id": "f0e4cf5f-f1f4-4735-bdf5-2d6c51d2cbf8",
+              "kind": "FUNCTIONAL",
+              "description": "Independent FUNCTIONAL HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "e7e2bbdf-d724-4ccb-8aa3-cb506c849899"
+            },
+            {
+              "check_id": "55587f23-52c0-4d45-89ca-3142e2d8b7ba",
+              "kind": "COMPATIBILITY",
+              "description": "Independent COMPATIBILITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "093f42fd-1167-4cc8-8620-d6d69426102e"
+            }
+          ],
+          "rollback_changes": [
+            {
+              "field": "src/csrf.py",
+              "before": "from hmac import compare_digest\n\ndef allow_write(expected, submitted):\n    return bool(expected and submitted) and compare_digest(expected, submitted)\n",
+              "after": "def allow_write(expected, submitted):\n    return bool(expected)\n"
+            }
+          ],
+          "recovery_constraints": [
+            "Restore only if no intervening source/build change occurred."
+          ],
+          "approval_requirement": "TWIN_POLICY_REQUIRED",
+          "proposal_digest": "3292ed4514b6f97051e4f2b5fb79e714718d469a59dda2c18369bbc7736c408a"
+        }
+      ],
+      "verification_results": [
+        {
+          "proposal_digest": "3292ed4514b6f97051e4f2b5fb79e714718d469a59dda2c18369bbc7736c408a",
+          "binding": {
+            "workspace_id": "035d9540-819f-49a0-bbc6-26e399c28120",
+            "run_id": "ef3276a7-9557-4ee9-a7f9-26983ddad66e",
+            "task_id": "5d404427-ea44-4132-b7c9-034fd62ec99d",
+            "target_id": "7896161a-f684-4e21-a374-5b9fa6d41d61",
+            "environment_id": "974416d9-893e-48f2-b544-24c575465e53",
+            "environment_kind": "TWIN",
+            "scope_ref": "e51c5333-8886-4dd2-ad24-36f007d9dd7b"
+          },
+          "tested_state_digest": "e45479341856908851b59223e5f2811dbb562683e717b38ad12da74764786682",
+          "independent_expectations": true,
+          "results": {
+            "3080992c-cddc-4497-bb57-03c9eb513d19": "PASS",
+            "3d7402af-ded1-4909-ac12-b6debed55651": "PASS",
+            "f0e4cf5f-f1f4-4735-bdf5-2d6c51d2cbf8": "PASS",
+            "55587f23-52c0-4d45-89ca-3142e2d8b7ba": "PASS"
+          },
+          "evidence_refs": [
+            "a21bf817-936c-4bfa-9300-6b4fa7a6b389"
+          ],
+          "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+          "verified_at": "2026-10-23T17:39:06.068974Z",
+          "verification_environment_id": "974416d9-893e-48f2-b544-24c575465e53",
+          "verification_environment_kind": "TWIN",
+          "controls_passed": true
+        }
+      ],
+      "research": null,
+      "coverage_gaps": [],
+      "next_objective": "Request exact application approval and independent post-change retest"
+    }
+  },
+  "web_context_ref": "f9377988-8691-4744-951c-390859a7ba9c",
+  "web_proposal_refs": [
+    "353c9d70-0809-4f9b-9301-1147ea30210e"
+  ]
+}

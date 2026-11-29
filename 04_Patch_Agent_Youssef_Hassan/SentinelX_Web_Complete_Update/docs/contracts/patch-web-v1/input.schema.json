@@ -1,0 +1,734 @@
+{
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "workspace_id": {
+          "format": "uuid",
+          "title": "Workspace Id",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "task_id": {
+          "format": "uuid",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "target_id": {
+          "format": "uuid",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "format": "uuid",
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "TWIN"
+          ],
+          "title": "Environment Kind",
+          "type": "string"
+        },
+        "scope_ref": {
+          "format": "uuid",
+          "title": "Scope Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "run_id",
+        "task_id",
+        "target_id",
+        "environment_id",
+        "environment_kind",
+        "scope_ref"
+      ],
+      "title": "Binding",
+      "type": "object"
+    },
+    "Capability": {
+      "additionalProperties": false,
+      "properties": {
+        "capability_id": {
+          "title": "Capability Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "family": {
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "title": "Family",
+          "type": "string"
+        },
+        "allowed_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Fields",
+          "type": "array"
+        },
+        "reviewed": {
+          "default": false,
+          "title": "Reviewed",
+          "type": "boolean"
+        },
+        "supports_rollback": {
+          "default": false,
+          "title": "Supports Rollback",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "capability_id",
+        "version",
+        "family",
+        "allowed_fields"
+      ],
+      "title": "Capability",
+      "type": "object"
+    },
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "check_id": {
+          "format": "uuid",
+          "title": "Check Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "SECURITY",
+            "VARIATION",
+            "FUNCTIONAL",
+            "COMPATIBILITY"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "expectation": {
+          "minLength": 1,
+          "title": "Expectation",
+          "type": "string"
+        },
+        "source_ref": {
+          "format": "uuid",
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "kind",
+        "description",
+        "expectation",
+        "source_ref"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": {
+          "format": "uuid",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "asset_id": {
+          "format": "uuid",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "confirmed": {
+          "title": "Confirmed",
+          "type": "boolean"
+        },
+        "root_cause": {
+          "minLength": 1,
+          "title": "Root Cause",
+          "type": "string"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "cve_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cve Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "finding_id",
+        "asset_id",
+        "confirmed",
+        "root_cause"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "PatchInput": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "sx-patch/1.1",
+          "enum": [
+            "sx-patch/1.0",
+            "sx-patch/1.1"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "binding": {
+          "$ref": "#/$defs/Binding"
+        },
+        "objective": {
+          "minLength": 1,
+          "title": "Objective",
+          "type": "string"
+        },
+        "selected_stages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Selected Stages",
+          "type": "array"
+        },
+        "finding": {
+          "$ref": "#/$defs/Finding"
+        },
+        "snapshot": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Snapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "normal_use_rules": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Normal Use Rules",
+          "type": "array"
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Check"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "capabilities": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Capability"
+          },
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "available_evidence_refs": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Available Evidence Refs",
+          "type": "array"
+        },
+        "repair_guidance": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Repair Guidance",
+          "type": "array"
+        },
+        "recovery_constraints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Recovery Constraints",
+          "type": "array"
+        },
+        "authorization_expires_at": {
+          "format": "date-time",
+          "title": "Authorization Expires At",
+          "type": "string"
+        },
+        "evidence_fresh_after": {
+          "format": "date-time",
+          "title": "Evidence Fresh After",
+          "type": "string"
+        },
+        "context_refs": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Context Refs",
+          "type": "array"
+        },
+        "research_source_refs": {
+          "default": [],
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Research Source Refs",
+          "type": "array"
+        },
+        "research_query": {
+          "$ref": "#/$defs/ResearchQuery"
+        },
+        "research_mode": {
+          "default": "OFF",
+          "enum": [
+            "OFF",
+            "OPTIONAL",
+            "REQUIRED"
+          ],
+          "title": "Research Mode",
+          "type": "string"
+        },
+        "verification_environment_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification Environment Id"
+        },
+        "verification_environment_kind": {
+          "default": "TWIN",
+          "enum": [
+            "REAL",
+            "TWIN"
+          ],
+          "title": "Verification Environment Kind",
+          "type": "string"
+        },
+        "max_duration_seconds": {
+          "default": 120,
+          "maximum": 3600,
+          "minimum": 1,
+          "title": "Max Duration Seconds",
+          "type": "integer"
+        },
+        "max_verifications": {
+          "default": 3,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Max Verifications",
+          "type": "integer"
+        },
+        "max_attempts": {
+          "default": 3,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "verification_requested": {
+          "default": true,
+          "title": "Verification Requested",
+          "type": "boolean"
+        },
+        "verification_environment_ready": {
+          "default": false,
+          "title": "Verification Environment Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "binding",
+        "objective",
+        "selected_stages",
+        "finding",
+        "snapshot",
+        "authorization_expires_at",
+        "evidence_fresh_after"
+      ],
+      "title": "PatchInput",
+      "type": "object"
+    },
+    "ResearchQuery": {
+      "additionalProperties": false,
+      "description": "Public product identifiers only; target addresses and credentials never leave the workspace.",
+      "properties": {
+        "domain": {
+          "default": "NETWORK",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "title": "Domain",
+          "type": "string"
+        },
+        "cve_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cve Ids",
+          "type": "array"
+        },
+        "vendor": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vendor"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Product"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        },
+        "cpe_name": {
+          "anyOf": [
+            {
+              "maxLength": 240,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpe Name"
+        },
+        "ecosystem": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ecosystem"
+        },
+        "package_name": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Package Name"
+        },
+        "keywords": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Keywords",
+          "type": "array"
+        }
+      },
+      "title": "ResearchQuery",
+      "type": "object"
+    },
+    "Snapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "resource": {
+          "minLength": 1,
+          "title": "Resource",
+          "type": "string"
+        },
+        "revision": {
+          "minLength": 1,
+          "title": "Revision",
+          "type": "string"
+        },
+        "digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        },
+        "owned_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Owned Fields",
+          "type": "array"
+        }
+      },
+      "required": [
+        "resource",
+        "revision",
+        "digest",
+        "observed_at",
+        "values",
+        "owned_fields"
+      ],
+      "title": "Snapshot",
+      "type": "object"
+    },
+    "WebContext": {
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "title": "Origin",
+          "type": "string"
+        },
+        "component": {
+          "minLength": 1,
+          "title": "Component",
+          "type": "string"
+        },
+        "build_revision": {
+          "minLength": 1,
+          "title": "Build Revision",
+          "type": "string"
+        },
+        "framework": {
+          "minLength": 1,
+          "title": "Framework",
+          "type": "string"
+        },
+        "framework_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Framework Version"
+        },
+        "trust_boundary": {
+          "minLength": 1,
+          "title": "Trust Boundary",
+          "type": "string"
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/WebEndpoint"
+          },
+          "minItems": 1,
+          "title": "Endpoints",
+          "type": "array"
+        },
+        "roles": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Roles",
+          "type": "array"
+        },
+        "allowed_change_paths": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Change Paths",
+          "type": "array"
+        },
+        "twin_properties": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Twin Properties",
+          "type": "array"
+        }
+      },
+      "required": [
+        "origin",
+        "component",
+        "build_revision",
+        "framework",
+        "trust_boundary",
+        "endpoints",
+        "roles",
+        "allowed_change_paths"
+      ],
+      "title": "WebContext",
+      "type": "object"
+    },
+    "WebEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoint_id": {
+          "format": "uuid",
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "methods": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Methods",
+          "type": "array"
+        },
+        "allowed_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "endpoint_id",
+        "path",
+        "methods",
+        "allowed_roles"
+      ],
+      "title": "WebEndpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "sx-patch-web/1.0",
+      "default": "sx-patch-web/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "patch": {
+      "$ref": "#/$defs/PatchInput"
+    },
+    "web_context": {
+      "$ref": "#/$defs/WebContext"
+    },
+    "confirmed_finding_ref": {
+      "format": "uuid",
+      "title": "Confirmed Finding Ref",
+      "type": "string"
+    },
+    "current_state_ref": {
+      "format": "uuid",
+      "title": "Current State Ref",
+      "type": "string"
+    },
+    "required_functionality_ref": {
+      "format": "uuid",
+      "title": "Required Functionality Ref",
+      "type": "string"
+    },
+    "recovery_context_ref": {
+      "format": "uuid",
+      "title": "Recovery Context Ref",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patch",
+    "web_context",
+    "confirmed_finding_ref",
+    "current_state_ref",
+    "required_functionality_ref",
+    "recovery_context_ref"
+  ],
+  "title": "WebPatchInput",
+  "type": "object"
+}

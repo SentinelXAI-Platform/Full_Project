@@ -1,0 +1,192 @@
+{
+  "$defs": {
+    "Binding": {
+      "additionalProperties": false,
+      "properties": {
+        "workspace_id": {
+          "format": "uuid",
+          "title": "Workspace Id",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "task_id": {
+          "format": "uuid",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "target_id": {
+          "format": "uuid",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "environment_id": {
+          "format": "uuid",
+          "title": "Environment Id",
+          "type": "string"
+        },
+        "environment_kind": {
+          "enum": [
+            "REAL",
+            "TWIN"
+          ],
+          "title": "Environment Kind",
+          "type": "string"
+        },
+        "scope_ref": {
+          "format": "uuid",
+          "title": "Scope Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "workspace_id",
+        "run_id",
+        "task_id",
+        "target_id",
+        "environment_id",
+        "environment_kind",
+        "scope_ref"
+      ],
+      "title": "Binding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "PDF PatchProposal view; references are assigned by the service, not the model.",
+  "properties": {
+    "schema_version": {
+      "const": "sx-web-proposal/1.0",
+      "default": "sx-web-proposal/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "proposal_id": {
+      "format": "uuid",
+      "title": "Proposal Id",
+      "type": "string"
+    },
+    "proposal_version": {
+      "minimum": 1,
+      "title": "Proposal Version",
+      "type": "integer"
+    },
+    "core_proposal_ref": {
+      "format": "uuid",
+      "title": "Core Proposal Ref",
+      "type": "string"
+    },
+    "web_context_ref": {
+      "format": "uuid",
+      "title": "Web Context Ref",
+      "type": "string"
+    },
+    "finding_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Finding Refs",
+      "type": "array"
+    },
+    "target_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Target Refs",
+      "type": "array"
+    },
+    "binding": {
+      "$ref": "#/$defs/Binding"
+    },
+    "origin": {
+      "title": "Origin",
+      "type": "string"
+    },
+    "component": {
+      "title": "Component",
+      "type": "string"
+    },
+    "build_revision": {
+      "title": "Build Revision",
+      "type": "string"
+    },
+    "base_state_digest": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Base State Digest",
+      "type": "string"
+    },
+    "exact_change_ref": {
+      "format": "uuid",
+      "title": "Exact Change Ref",
+      "type": "string"
+    },
+    "repair_rationale": {
+      "title": "Repair Rationale",
+      "type": "string"
+    },
+    "alternatives_and_limits": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Alternatives And Limits",
+      "type": "array"
+    },
+    "verification_plan": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Verification Plan",
+      "type": "array"
+    },
+    "application_plan": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Application Plan",
+      "type": "array"
+    },
+    "rollback_plan": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rollback Plan",
+      "type": "array"
+    },
+    "verification_result_refs": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Verification Result Refs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "proposal_id",
+    "proposal_version",
+    "core_proposal_ref",
+    "web_context_ref",
+    "finding_refs",
+    "target_refs",
+    "binding",
+    "origin",
+    "component",
+    "build_revision",
+    "base_state_digest",
+    "exact_change_ref",
+    "repair_rationale",
+    "alternatives_and_limits",
+    "verification_plan",
+    "application_plan",
+    "rollback_plan",
+    "verification_result_refs"
+  ],
+  "title": "WebPatchProposal",
+  "type": "object"
+}

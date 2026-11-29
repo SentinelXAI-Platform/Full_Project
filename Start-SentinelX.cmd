@@ -2,18 +2,18 @@
 setlocal EnableExtensions
 title SentinelX AI Platform
 
-set "PLATFORM_ROOT=%~dp0Pentesting_Agent"
-set "DISCOVERY_ROOT=%~dp0Discovery-Agent"
+set "PLATFORM_ROOT=%~dp003_Pentesting_Agent_Ibrahim_Mohamed"
+set "DISCOVERY_ROOT=%~dp002_Discovery_Agent_Ahmed_Shaaban"
 set "PYTHON_EXE=%PLATFORM_ROOT%\.platform-venv\Scripts\python.exe"
 
 if not exist "%PLATFORM_ROOT%" (
-  echo [ERROR] Pentesting_Agent folder was not found.
+  echo [ERROR] 03_Pentesting_Agent_Ibrahim_Mohamed folder was not found.
   pause
   exit /b 1
 )
 
 if not exist "%DISCOVERY_ROOT%" (
-  echo [ERROR] Discovery-Agent folder was not found.
+  echo [ERROR] 02_Discovery_Agent_Ahmed_Shaaban folder was not found.
   pause
   exit /b 1
 )

@@ -1,4 +1,5 @@
 # 1. Install Python dependencies (one-time)
 pip install fastapi uvicorn docker pydantic requests
 # 2. Start the Digital Twin dashboard & gateway
+cd 08_Digital_Twin_Salem_and_Mostafa
 python windows_docker_twin.py --agent-api

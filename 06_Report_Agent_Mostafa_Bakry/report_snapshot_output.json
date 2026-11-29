@@ -1,0 +1,227 @@
+{
+  "snapshot_id": "SNAP-RUN-2026-1016-ALPHA",
+  "generated_at_gmt3": "2026-11-22 21:01:07 GMT+3",
+  "owner": "SentinelX Group | Owner: Bakry (06 Reporting & Memory)",
+  "bound_run_id": "RUN-2026-1016-ALPHA",
+  "bound_version": "v2.4.0-release",
+  "executive_narrative": "Run RUN-2026-1016-ALPHA (v2.4.0-release) executed as a full run against Staging Cluster (Ubuntu 24.04 / Node.js 20 / MySQL 8.0) with state 'Completed'. Across 2 assessed assets, the assessment recorded 1 Confirmed (FND-101: SQL Injection in User Login Route), 1 Candidate (FND-102: Missing Rate Limiting on Password Reset). Security Memory matched verified historical remediation (MEM-2026-001 for FND-101), with 1 remediation record(s) tracked and all memory updates gated behind human review. Coverage included 1 tested area(s) alongside documented limitations (1 blocked, 1 unsupported), and this report makes no claim of universal vulnerability coverage.",
+  "findings_summary": {
+    "Confirmed": [
+      {
+        "finding_id": "FND-101",
+        "title": "SQL Injection in User Login Route",
+        "cwe": "CWE-89",
+        "asset": "/api/v1/auth/login",
+        "repair_status": "Verified Fixed"
+      }
+    ],
+    "Candidate": [
+      {
+        "finding_id": "FND-102",
+        "title": "Missing Rate Limiting on Password Reset",
+        "cwe": "CWE-307",
+        "asset": "/api/v1/auth/reset-password",
+        "repair_status": "Unresolved - Awaiting Architecture Approval"
+      }
+    ],
+    "Rejected": [],
+    "Inconclusive": []
+  },
+  "evidence_links": [
+    {
+      "finding_id": "FND-101",
+      "evidence_id": "EVID-9001",
+      "accessible_uri": "evidence://runs/RUN-2026-1016-ALPHA/EVID-9001",
+      "material_conclusion_supported": "Confirmed: SQL Injection in User Login Route on /api/v1/auth/login",
+      "redacted_preview": "POST /api/v1/auth/login user=admin' AND SLEEP(5)-- token=[REDACTED] from [REDACTED_IP]"
+    },
+    {
+      "finding_id": "FND-102",
+      "evidence_id": "EVID-9002",
+      "accessible_uri": "evidence://runs/RUN-2026-1016-ALPHA/EVID-9002",
+      "material_conclusion_supported": "Candidate: Missing Rate Limiting on Password Reset on /api/v1/auth/reset-password",
+      "redacted_preview": "Sent 150 requests in 10s; HTTP 200 returned without 429 Too Many Requests."
+    }
+  ],
+  "coverage_summary": {
+    "assessed_assets_count": 2,
+    "status_breakdown": {
+      "Tested": 1,
+      "Untested": 0,
+      "Unsupported": 1,
+      "Blocked": 1,
+      "Inconclusive": 0
+    },
+    "records": [
+      {
+        "target_area": "/api/v1/auth/*",
+        "check_type": "Injection & Authentication Checks",
+        "status": "Tested",
+        "reason": "Full automated and proof-of-concept validation completed."
+      },
+      {
+        "target_area": "/api/v1/billing/webhook",
+        "check_type": "Business Logic Fuzzing",
+        "status": "Blocked",
+        "reason": "Third-party Stripe sandbox signature key was revoked during test window."
+      },
+      {
+        "target_area": "Legacy SOAP Service (/soap/v1)",
+        "check_type": "XML External Entity (XXE)",
+        "status": "Unsupported",
+        "reason": "SOAP parser module out of scope for current agent version."
+      }
+    ],
+    "universal_coverage_disclaimer": "LIMITATION NOTICE: This assessment reflects only the specific stages, assets, and checks listed above. Blocked, unsupported, and untested areas remain unverified. No claim of universal vulnerability coverage is made."
+  },
+  "remediation_summary": {
+    "total_remediations_tracked": 1,
+    "records": [
+      {
+        "remediation_id": "REM-DT-501",
+        "finding_id": "FND-101",
+        "proposal": "Apply MEM-2026-001: Replaced raw string concatenation with parameterized prepared statements using mysql2 pool.execute() and added Zod input validation middleware.",
+        "decision": "Approved (Verified on Digital Twin)",
+        "application_recovery_observation": "Patch MEM-2026-001 hot-applied on Digital Twin in 0.0004s; legitimate authentication passed (HTTP 200, 0.015s) with zero service interruption.",
+        "retest_result": "Verified on Digital Twin: Pre-patch HTTP 500 (2.155s delay) -> Post-patch HTTP 401 (0.016s, SQLi neutralized; regression check passed)."
+      }
+    ]
+  },
+  "execution_timeline": [
+    {
+      "event_id": "EVT-DT-01",
+      "timestamp_gmt3": "2026-10-18 23:51:38 GMT+3",
+      "action": "Cloned AST-01 (auth-service) into isolated Digital Twin on port 5055",
+      "result": "Replica online in VULNERABLE state",
+      "decision": "Execute Pre-Patch SQLi Exploit Verification",
+      "replay_mode": "READ_ONLY_NO_DISPATCH"
+    },
+    {
+      "event_id": "EVT-DT-02",
+      "timestamp_gmt3": "2026-10-18 23:51:40 GMT+3",
+      "action": "Replayed CWE-89 SQLi payload against Digital Twin /api/v1/auth/login",
+      "result": "Exploit succeeded (HTTP 500, response delay 2.155s)",
+      "decision": "Fetch verified fix from Security Memory Agent and hot-patch Digital Twin",
+      "replay_mode": "READ_ONLY_NO_DISPATCH"
+    },
+    {
+      "event_id": "EVT-DT-03",
+      "timestamp_gmt3": "2026-10-18 23:51:40 GMT+3",
+      "action": "Applied MEM-2026-001 prepared statements patch; executed functional + exploit retest",
+      "result": "SQLi blocked (HTTP 401, 0.016s); legitimate login verified (HTTP 200)",
+      "decision": "Approve remediation REM-DT-501 and publish telemetry to Report Agent",
+      "replay_mode": "READ_ONLY_NO_DISPATCH"
+    }
+  ],
+  "memory_proposals": [
+    {
+      "proposal_id": "PROP-2026-001",
+      "source_finding_id": "FND-101",
+      "matched_historical_case_id": "MEM-2026-001",
+      "match_decision": "REUSE_VERIFIED_FIX",
+      "similarity_confidence": 0.7398,
+      "version_compatible": true,
+      "applicability_conditions": "Applies to Node.js / Express / MySQL (>=4.17.0 <4.19.2) on endpoint /api/v1/auth/login; finding version 4.18.2: Version 4.18.2 satisfies constraint '>=4.17.0 <4.19.2'.",
+      "reviewed_proof_method": "Time-based blind boolean payload in username field confirmed via 5-second delay.",
+      "historical_solution_reused": "Replaced raw string concatenation with parameterized prepared statements using mysql2 pool.execute() and added Zod input validation middleware.",
+      "repair_context": "Matched historical case MEM-2026-001; current retest: Verified on Digital Twin: Pre-patch HTTP 500 (2.155s delay) -> Post-patch HTTP 401 (0.016s, SQLi neutralized; regression check passed).",
+      "redacted_evidence": "POST /api/v1/auth/login user=admin' AND SLEEP(5)-- token=[REDACTED] from [REDACTED_IP]",
+      "reasoning_trace": "Hybrid similarity match with MEM-2026-001 (74.0% confidence, CWE match=True, decision=REUSE_VERIFIED_FIX). Fallback reason: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download",
+      "execution_mode": "DETERMINISTIC_FALLBACK",
+      "agent_tool_trace": [
+        {
+          "step": 1,
+          "tool_name": "search_memory_db",
+          "arguments": {
+            "cwe_id": "CWE-89",
+            "technology": "Node.js / Express / MySQL",
+            "query_text": "SQL Injection in User Login Route",
+            "cve_id": "CVE-2024-1234"
+          },
+          "result_summary": "{\"candidates_count\": 2, \"top_score\": 0.7398, \"top_cwe_conflict\": false}"
+        },
+        {
+          "step": 2,
+          "tool_name": "get_historical_case_details",
+          "arguments": {
+            "case_id": "MEM-2026-001"
+          },
+          "result_summary": "{\"case_id\": \"MEM-2026-001\", \"cwe_id\": \"CWE-89\"}"
+        },
+        {
+          "step": 3,
+          "tool_name": "check_version_applicability",
+          "arguments": {
+            "finding_version": "4.18.2",
+            "version_pattern": ">=4.17.0 <4.19.2"
+          },
+          "result_summary": "{\"compatible\": true, \"finding_version\": \"4.18.2\", \"version_pattern\": \">=4.17.0 <4.19.2\", \"reason\": \"Version 4.18.2 satisfies constraint '>=4.17.0 <4.19.2'.\"}"
+        },
+        {
+          "step": 4,
+          "tool_name": "submit_memory_proposal",
+          "arguments": {
+            "match_decision": "REUSE_VERIFIED_FIX",
+            "matched_historical_case_id": "MEM-2026-001"
+          },
+          "result_summary": "{\"accepted\": true, \"mode\": \"DETERMINISTIC_FALLBACK\"}"
+        }
+      ]
+    },
+    {
+      "proposal_id": "PROP-2026-002",
+      "source_finding_id": "FND-102",
+      "matched_historical_case_id": null,
+      "match_decision": "NO_MATCH",
+      "similarity_confidence": 0.0,
+      "version_compatible": null,
+      "applicability_conditions": "No verified historical memory match for CWE-307 on Node.js / Express (4.18.2) at /api/v1/auth/reset-password.",
+      "reviewed_proof_method": "No prior historical proof method reused; requires verification tailored to this CWE.",
+      "historical_solution_reused": "No prior historical solution reused; requires new remediation design.",
+      "repair_context": "No repair attempted yet; human triage required.",
+      "redacted_evidence": "Sent 150 requests in 10s; HTTP 200 returned without 429 Too Many Requests.",
+      "reasoning_trace": "No reusable memory match (NO_MATCH): Top candidate MEM-2026-001 (CWE-89) rejected due to CWE conflict with finding (CWE-307) and low score (0.176). Fallback reason: Failed to connect to Ollama. Please check that Ollama is downloaded, running and accessible. https://ollama.com/download",
+      "execution_mode": "DETERMINISTIC_FALLBACK",
+      "agent_tool_trace": [
+        {
+          "step": 1,
+          "tool_name": "search_memory_db",
+          "arguments": {
+            "cwe_id": "CWE-307",
+            "technology": "Node.js / Express",
+            "query_text": "Missing Rate Limiting on Password Reset",
+            "cve_id": "N/A"
+          },
+          "result_summary": "{\"candidates_count\": 2, \"top_score\": 0.176, \"top_cwe_conflict\": true}"
+        },
+        {
+          "step": 2,
+          "tool_name": "submit_memory_proposal",
+          "arguments": {
+            "match_decision": "NO_MATCH",
+            "matched_historical_case_id": null
+          },
+          "result_summary": "{\"accepted\": true, \"mode\": \"DETERMINISTIC_FALLBACK\"}"
+        }
+      ]
+    }
+  ],
+  "review_requirements": [
+    {
+      "item_id": "PROP-2026-001",
+      "reason_for_review": "Mandatory human-in-the-loop review before promoting PROP-2026-001 (decision=REUSE_VERIFIED_FIX, matched MEM-2026-001, confidence 74.0%, version_compatible=True). Automatic promotion and model retraining are strictly disabled.",
+      "review_priority": "STANDARD",
+      "auto_promotion_blocked": true,
+      "model_retraining_blocked": true,
+      "required_reviewer_role": "Bakry (Reporting & Memory Owner)"
+    },
+    {
+      "item_id": "PROP-2026-002",
+      "reason_for_review": "Mandatory human-in-the-loop triage for PROP-2026-002 (source FND-102, decision=NO_MATCH; no verified historical case matched). Automatic promotion and model retraining are strictly disabled.",
+      "review_priority": "HIGH",
+      "auto_promotion_blocked": true,
+      "model_retraining_blocked": true,
+      "required_reviewer_role": "Bakry (Reporting & Memory Owner)"
+    }
+  ]
+}

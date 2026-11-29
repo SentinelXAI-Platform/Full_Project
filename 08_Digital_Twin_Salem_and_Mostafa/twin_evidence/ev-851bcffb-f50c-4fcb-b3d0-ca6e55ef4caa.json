@@ -1,0 +1,13 @@
+{
+  "evidence_id": "ev-851bcffb-f50c-4fcb-b3d0-ca6e55ef4caa",
+  "workspace_id": "ibrahim06-ws",
+  "run_id": "run-001",
+  "task_id": "disc-manifest",
+  "environment_id": "twin-35d4ba0f-2fd7-4a37-a081-b1dedf0395ca",
+  "environment_kind": "TWIN",
+  "agent_role": "discovery",
+  "command": "curl -s http://10.250.1.20:8080/__twin_manifest__",
+  "exit_code": 127,
+  "output": "sh: curl: not found\n",
+  "timestamp": "2026-11-15T22:22:12.989782+00:00"
+}

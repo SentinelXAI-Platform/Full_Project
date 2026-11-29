@@ -1,0 +1,171 @@
+{
+  "schema_version": "sx-web-execution/1.0",
+  "core": {
+    "agent_result": {
+      "schema_version": "agentic-v1",
+      "workspace_id": "5c0f3fc2-3867-42b9-b3d1-8ac0007632d4",
+      "run_id": "46491c54-08cd-4446-805c-c1cd0967e3c8",
+      "environment_id": "3751530d-f1fe-43a4-8fd6-fdc4c4b380bc",
+      "agent_id": "A04",
+      "model_call_id": "3d11f8e8-ac04-47f0-98e0-d88b028a28b8",
+      "status": "DONE",
+      "artifact_refs": [
+        "5d1bb2eb-573c-42b7-8073-15b78f245dfc",
+        "0fc6e92f-04da-4676-8f86-4424ffed9a8c",
+        "71b827f1-4262-4b37-887a-66f28e3c3577",
+        "1fdb4de2-803f-462b-b9c4-d9517d657ece",
+        "39a0afb7-3111-4c61-9f9e-46782e06fa5d",
+        "06bae6eb-93ab-4491-9323-18d8c7b9ee19",
+        "481f6e8b-6acc-47d9-a73e-1be2d62452c8"
+      ],
+      "proposed_actions": [],
+      "evidence_refs": [
+        "332c0d7e-5175-466b-80b4-5837381e0c49",
+        "9f17d02b-d147-46f1-80b3-9100edef9cd6"
+      ],
+      "assumptions": [],
+      "coverage_gaps": [],
+      "required_gate": null,
+      "concise_rationale": "preverification passed; application and independent post-change retest still required",
+      "next_objective": "Request exact application approval and independent post-change retest"
+    },
+    "result_ref": "71b827f1-4262-4b37-887a-66f28e3c3577",
+    "decision_request_ref": "1fdb4de2-803f-462b-b9c4-d9517d657ece",
+    "patch_result": {
+      "status": "DONE",
+      "required_gate": null,
+      "reason": "preverification passed; application and independent post-change retest still required",
+      "proposals": [
+        {
+          "proposal_id": "074a5876-2163-4d08-af11-0287bc27c476",
+          "proposal_version": 1,
+          "binding": {
+            "workspace_id": "5c0f3fc2-3867-42b9-b3d1-8ac0007632d4",
+            "run_id": "46491c54-08cd-4446-805c-c1cd0967e3c8",
+            "task_id": "172e0675-cfe0-4260-9b96-84e4ac7e9471",
+            "target_id": "72934dbd-9eec-4dfa-8bf5-ddd5c3d63c7d",
+            "environment_id": "3751530d-f1fe-43a4-8fd6-fdc4c4b380bc",
+            "environment_kind": "TWIN",
+            "scope_ref": "ebf77120-8e92-4c3f-91fd-23734fe536e1"
+          },
+          "finding_id": "93188299-1d77-404e-a392-2ac08b0e1fcb",
+          "asset_id": "2524ef56-9f85-41a6-bccb-1649da4f0f4e",
+          "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+          "source_revision": "web-fixture-v1",
+          "resource": "web-lab/app",
+          "application_plan": [
+            "Resolve current authorization and capability version.",
+            "Verify exact approval when Real; lock resource and compare base_state_digest.",
+            "Persist application intent before dispatch; apply only typed owned-field changes.",
+            "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+          ],
+          "rollback_plan": [
+            "Check recovery authority and ensure no intervening resource change.",
+            "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+          ],
+          "draft": {
+            "family": "WEB_HEADERS",
+            "capability_id": "web.headers",
+            "capability_version": "1",
+            "changes": [
+              {
+                "field": "config/headers.json",
+                "before": "{\"X-Content-Type-Options\": \"\", \"X-Frame-Options\": \"\"}\n",
+                "after": "{\"X-Content-Type-Options\": \"nosniff\", \"X-Frame-Options\": \"DENY\"}\n"
+              }
+            ],
+            "rationale": "Add reviewed response headers for an app whose owner forbids embedding; validate real embedding requirements separately.",
+            "alternatives": [
+              "Set equivalent headers at a managed reverse proxy.",
+              "Review CSP frame-ancestors when legitimate embedding must be supported."
+            ],
+            "limits": [
+              "Bundled reviewed Web source template only; production framework applicability needs review."
+            ],
+            "guidance": [],
+            "research_source_ids": []
+          },
+          "checks": [
+            {
+              "check_id": "8d393c3d-4f0d-476b-bbea-fd5c8eca56aa",
+              "kind": "SECURITY",
+              "description": "Independent SECURITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "7fb85b6e-3830-48df-bd85-40abe9b114a2"
+            },
+            {
+              "check_id": "abf56c04-0f24-4e1e-b275-a4c8462375d6",
+              "kind": "VARIATION",
+              "description": "Independent VARIATION HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "e45ad7f0-e38b-4f9c-b785-c38c4b97cfa8"
+            },
+            {
+              "check_id": "f068bde7-cb12-43b0-a5d9-c69fe3dbcc1b",
+              "kind": "FUNCTIONAL",
+              "description": "Independent FUNCTIONAL HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "198f6023-4434-4a81-970b-a2359cb61613"
+            },
+            {
+              "check_id": "f21b59a6-8bd3-4bed-812b-28ef32da4904",
+              "kind": "COMPATIBILITY",
+              "description": "Independent COMPATIBILITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "07bb42d8-e14e-4f89-95f9-e030188d5d96"
+            }
+          ],
+          "rollback_changes": [
+            {
+              "field": "config/headers.json",
+              "before": "{\"X-Content-Type-Options\": \"nosniff\", \"X-Frame-Options\": \"DENY\"}\n",
+              "after": "{\"X-Content-Type-Options\": \"\", \"X-Frame-Options\": \"\"}\n"
+            }
+          ],
+          "recovery_constraints": [
+            "Restore only if no intervening source/build change occurred."
+          ],
+          "approval_requirement": "TWIN_POLICY_REQUIRED",
+          "proposal_digest": "dfb21a052e904a5d872fc110753c53413182e538b1aab3cc1dedfa3ad87743ad"
+        }
+      ],
+      "verification_results": [
+        {
+          "proposal_digest": "dfb21a052e904a5d872fc110753c53413182e538b1aab3cc1dedfa3ad87743ad",
+          "binding": {
+            "workspace_id": "5c0f3fc2-3867-42b9-b3d1-8ac0007632d4",
+            "run_id": "46491c54-08cd-4446-805c-c1cd0967e3c8",
+            "task_id": "172e0675-cfe0-4260-9b96-84e4ac7e9471",
+            "target_id": "72934dbd-9eec-4dfa-8bf5-ddd5c3d63c7d",
+            "environment_id": "3751530d-f1fe-43a4-8fd6-fdc4c4b380bc",
+            "environment_kind": "TWIN",
+            "scope_ref": "ebf77120-8e92-4c3f-91fd-23734fe536e1"
+          },
+          "tested_state_digest": "7f670389c88b91673c2300e5f5b8d5c5af0dda2181417b5bc1ddb9e2973ed252",
+          "independent_expectations": true,
+          "results": {
+            "8d393c3d-4f0d-476b-bbea-fd5c8eca56aa": "PASS",
+            "abf56c04-0f24-4e1e-b275-a4c8462375d6": "PASS",
+            "f068bde7-cb12-43b0-a5d9-c69fe3dbcc1b": "PASS",
+            "f21b59a6-8bd3-4bed-812b-28ef32da4904": "PASS"
+          },
+          "evidence_refs": [
+            "9f17d02b-d147-46f1-80b3-9100edef9cd6"
+          ],
+          "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+          "verified_at": "2026-10-23T17:39:06.106319Z",
+          "verification_environment_id": "3751530d-f1fe-43a4-8fd6-fdc4c4b380bc",
+          "verification_environment_kind": "TWIN",
+          "controls_passed": true
+        }
+      ],
+      "research": null,
+      "coverage_gaps": [],
+      "next_objective": "Request exact application approval and independent post-change retest"
+    }
+  },
+  "web_context_ref": "39a0afb7-3111-4c61-9f9e-46782e06fa5d",
+  "web_proposal_refs": [
+    "481f6e8b-6acc-47d9-a73e-1be2d62452c8"
+  ]
+}

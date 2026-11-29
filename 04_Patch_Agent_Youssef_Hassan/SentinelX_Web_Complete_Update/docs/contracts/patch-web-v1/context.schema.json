@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "WebEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoint_id": {
+          "format": "uuid",
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "methods": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Methods",
+          "type": "array"
+        },
+        "allowed_roles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowed Roles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "endpoint_id",
+        "path",
+        "methods",
+        "allowed_roles"
+      ],
+      "title": "WebEndpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "origin": {
+      "title": "Origin",
+      "type": "string"
+    },
+    "component": {
+      "minLength": 1,
+      "title": "Component",
+      "type": "string"
+    },
+    "build_revision": {
+      "minLength": 1,
+      "title": "Build Revision",
+      "type": "string"
+    },
+    "framework": {
+      "minLength": 1,
+      "title": "Framework",
+      "type": "string"
+    },
+    "framework_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Framework Version"
+    },
+    "trust_boundary": {
+      "minLength": 1,
+      "title": "Trust Boundary",
+      "type": "string"
+    },
+    "endpoints": {
+      "items": {
+        "$ref": "#/$defs/WebEndpoint"
+      },
+      "minItems": 1,
+      "title": "Endpoints",
+      "type": "array"
+    },
+    "roles": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Roles",
+      "type": "array"
+    },
+    "allowed_change_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed Change Paths",
+      "type": "array"
+    },
+    "twin_properties": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Twin Properties",
+      "type": "array"
+    }
+  },
+  "required": [
+    "origin",
+    "component",
+    "build_revision",
+    "framework",
+    "trust_boundary",
+    "endpoints",
+    "roles",
+    "allowed_change_paths"
+  ],
+  "title": "WebContext",
+  "type": "object"
+}

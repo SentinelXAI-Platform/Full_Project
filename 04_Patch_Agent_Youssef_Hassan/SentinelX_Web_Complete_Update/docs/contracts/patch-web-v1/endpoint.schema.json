@@ -1,0 +1,38 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "endpoint_id": {
+      "format": "uuid",
+      "title": "Endpoint Id",
+      "type": "string"
+    },
+    "path": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Path",
+      "type": "string"
+    },
+    "methods": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Methods",
+      "type": "array"
+    },
+    "allowed_roles": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed Roles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "endpoint_id",
+    "path",
+    "methods",
+    "allowed_roles"
+  ],
+  "title": "WebEndpoint",
+  "type": "object"
+}

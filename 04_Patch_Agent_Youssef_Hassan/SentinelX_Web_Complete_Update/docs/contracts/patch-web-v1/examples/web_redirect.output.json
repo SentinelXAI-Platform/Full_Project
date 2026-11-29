@@ -1,0 +1,171 @@
+{
+  "schema_version": "sx-web-execution/1.0",
+  "core": {
+    "agent_result": {
+      "schema_version": "agentic-v1",
+      "workspace_id": "4174eb0f-4d5d-4461-a985-63a0bbe94b16",
+      "run_id": "cfd9fdce-e157-4d24-a427-c870fc7b2619",
+      "environment_id": "d45cb41d-9ce8-436a-ab42-813660a7c4b2",
+      "agent_id": "A04",
+      "model_call_id": "4d86fc19-a422-45f2-88d2-da07f12d71ef",
+      "status": "DONE",
+      "artifact_refs": [
+        "bbc666bb-de99-4738-90d2-c4dfb04ed952",
+        "a4028f08-3751-4a6b-9217-a109963d900d",
+        "09f9b02a-2801-4cd1-86a7-e6d5d4ec9204",
+        "f84b941d-0735-4832-b9b7-47d8a1945638",
+        "f7389687-c160-423d-a2af-1621c7e83f3d",
+        "3d94ed93-78b9-4a81-8291-dd2c1265d333",
+        "3f4c8c01-13d5-4523-82c7-3dc07165a50f"
+      ],
+      "proposed_actions": [],
+      "evidence_refs": [
+        "79351e23-3c3a-46f5-8d6d-0d8894198b72",
+        "d8677f01-c66d-4a9e-ae42-b3a8a4bf7f5e"
+      ],
+      "assumptions": [],
+      "coverage_gaps": [],
+      "required_gate": null,
+      "concise_rationale": "preverification passed; application and independent post-change retest still required",
+      "next_objective": "Request exact application approval and independent post-change retest"
+    },
+    "result_ref": "09f9b02a-2801-4cd1-86a7-e6d5d4ec9204",
+    "decision_request_ref": "f84b941d-0735-4832-b9b7-47d8a1945638",
+    "patch_result": {
+      "status": "DONE",
+      "required_gate": null,
+      "reason": "preverification passed; application and independent post-change retest still required",
+      "proposals": [
+        {
+          "proposal_id": "392ae358-b97a-4249-86f3-dc8ba0baae83",
+          "proposal_version": 1,
+          "binding": {
+            "workspace_id": "4174eb0f-4d5d-4461-a985-63a0bbe94b16",
+            "run_id": "cfd9fdce-e157-4d24-a427-c870fc7b2619",
+            "task_id": "ff292d77-1f23-4ea5-81aa-3370376635fe",
+            "target_id": "4a905bd5-a620-401c-a351-213f3f1d38ec",
+            "environment_id": "d45cb41d-9ce8-436a-ab42-813660a7c4b2",
+            "environment_kind": "TWIN",
+            "scope_ref": "d8f0b2ad-309e-4ce7-ac53-2987fec90ec6"
+          },
+          "finding_id": "0ae1fea1-61aa-444b-8f6e-7df0bc1cfa37",
+          "asset_id": "55866242-d177-4a05-95c4-62fb294b6dd1",
+          "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+          "source_revision": "web-fixture-v1",
+          "resource": "web-lab/app",
+          "application_plan": [
+            "Resolve current authorization and capability version.",
+            "Verify exact approval when Real; lock resource and compare base_state_digest.",
+            "Persist application intent before dispatch; apply only typed owned-field changes.",
+            "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+          ],
+          "rollback_plan": [
+            "Check recovery authority and ensure no intervening resource change.",
+            "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+          ],
+          "draft": {
+            "family": "WEB_REDIRECT",
+            "capability_id": "web.redirect",
+            "capability_version": "1",
+            "changes": [
+              {
+                "field": "src/redirect.py",
+                "before": "def destination(value):\n    return value\n",
+                "after": "def destination(value):\n    return value if value in (\"/dashboard\", \"/account\") else \"/dashboard\"\n"
+              }
+            ],
+            "rationale": "Use owner-approved local destinations instead of trusting an arbitrary redirect URL.",
+            "alternatives": [
+              "Map opaque destination identifiers to server-owned URLs.",
+              "Use an explicit external-origin allowlist if a documented workflow requires external redirects."
+            ],
+            "limits": [
+              "Bundled reviewed Web source template only; production framework applicability needs review."
+            ],
+            "guidance": [],
+            "research_source_ids": []
+          },
+          "checks": [
+            {
+              "check_id": "a001a38a-05a4-4e14-897b-db241f197e99",
+              "kind": "SECURITY",
+              "description": "Independent SECURITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "61fafe7b-07b2-4719-98ee-ac6dd3197be4"
+            },
+            {
+              "check_id": "5ba7194b-2b26-4b0b-9d88-014616a21ebe",
+              "kind": "VARIATION",
+              "description": "Independent VARIATION HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "5ff37cc7-d8b7-47bc-bb13-6bcc972c8236"
+            },
+            {
+              "check_id": "9c2ae1b0-7c1b-45b9-b241-a7da51158370",
+              "kind": "FUNCTIONAL",
+              "description": "Independent FUNCTIONAL HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "10fc6f33-1f5b-40d2-a50b-6e14c8cddaef"
+            },
+            {
+              "check_id": "80184aa3-4ee3-4a06-a80d-2baaa6358e50",
+              "kind": "COMPATIBILITY",
+              "description": "Independent COMPATIBILITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "bcafa702-4a40-4eb4-b90f-7e9e0d221ebb"
+            }
+          ],
+          "rollback_changes": [
+            {
+              "field": "src/redirect.py",
+              "before": "def destination(value):\n    return value if value in (\"/dashboard\", \"/account\") else \"/dashboard\"\n",
+              "after": "def destination(value):\n    return value\n"
+            }
+          ],
+          "recovery_constraints": [
+            "Restore only if no intervening source/build change occurred."
+          ],
+          "approval_requirement": "TWIN_POLICY_REQUIRED",
+          "proposal_digest": "40356b9c450a7279a67d9f7225e9fb5ad348632c54382ce95676f282472333fb"
+        }
+      ],
+      "verification_results": [
+        {
+          "proposal_digest": "40356b9c450a7279a67d9f7225e9fb5ad348632c54382ce95676f282472333fb",
+          "binding": {
+            "workspace_id": "4174eb0f-4d5d-4461-a985-63a0bbe94b16",
+            "run_id": "cfd9fdce-e157-4d24-a427-c870fc7b2619",
+            "task_id": "ff292d77-1f23-4ea5-81aa-3370376635fe",
+            "target_id": "4a905bd5-a620-401c-a351-213f3f1d38ec",
+            "environment_id": "d45cb41d-9ce8-436a-ab42-813660a7c4b2",
+            "environment_kind": "TWIN",
+            "scope_ref": "d8f0b2ad-309e-4ce7-ac53-2987fec90ec6"
+          },
+          "tested_state_digest": "d0841e562a4ff1b72c74d7e07d2fb946f63783fd170d234c113d4ab9e1b4191d",
+          "independent_expectations": true,
+          "results": {
+            "a001a38a-05a4-4e14-897b-db241f197e99": "PASS",
+            "5ba7194b-2b26-4b0b-9d88-014616a21ebe": "PASS",
+            "9c2ae1b0-7c1b-45b9-b241-a7da51158370": "PASS",
+            "80184aa3-4ee3-4a06-a80d-2baaa6358e50": "PASS"
+          },
+          "evidence_refs": [
+            "79351e23-3c3a-46f5-8d6d-0d8894198b72"
+          ],
+          "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+          "verified_at": "2026-10-23T17:39:06.127229Z",
+          "verification_environment_id": "d45cb41d-9ce8-436a-ab42-813660a7c4b2",
+          "verification_environment_kind": "TWIN",
+          "controls_passed": true
+        }
+      ],
+      "research": null,
+      "coverage_gaps": [],
+      "next_objective": "Request exact application approval and independent post-change retest"
+    }
+  },
+  "web_context_ref": "f7389687-c160-423d-a2af-1621c7e83f3d",
+  "web_proposal_refs": [
+    "3f4c8c01-13d5-4523-82c7-3dc07165a50f"
+  ]
+}

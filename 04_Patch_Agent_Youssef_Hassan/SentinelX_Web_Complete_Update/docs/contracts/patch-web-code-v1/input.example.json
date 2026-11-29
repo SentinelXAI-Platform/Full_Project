@@ -1,0 +1,230 @@
+{
+  "schema_version": "sx-web-code/1.0",
+  "web": {
+    "schema_version": "sx-patch-web/1.0",
+    "patch": {
+      "schema_version": "sx-patch/1.1",
+      "binding": {
+        "workspace_id": "8fd3d59a-e803-4e93-af54-b5a40dc22bdb",
+        "run_id": "41ccc444-1805-42e3-8700-661eab40c0d2",
+        "task_id": "6654ae6d-b1ff-409d-bc94-dad460e3be0c",
+        "target_id": "29e4542f-9d08-4bff-8eda-89c5e5ccdeb2",
+        "environment_id": "d59c64f2-6479-4d67-9655-b8884395413f",
+        "environment_kind": "TWIN",
+        "scope_ref": "a50a0d39-fe22-4769-9566-b0a70f7a5667"
+      },
+      "objective": "Repair the confirmed Web code defect: Untrusted page size is converted without bounding or invalid-input handling.",
+      "selected_stages": [
+        "PATCH_PREPARE",
+        "PATCH_VERIFY",
+        "PATCH_APPLY"
+      ],
+      "finding": {
+        "finding_id": "d80bc308-cf32-4894-9dad-b6c6da2b0bf6",
+        "asset_id": "00800f35-6d21-4546-9183-88361e499df9",
+        "confirmed": true,
+        "root_cause": "Untrusted page size is converted without bounding or invalid-input handling.",
+        "evidence_refs": [
+          "ebf8fd99-915a-4619-806d-0b1cc6cd7793"
+        ],
+        "cve_ids": []
+      },
+      "snapshot": {
+        "resource": "generated-web-demo/pagination",
+        "revision": "source-v1",
+        "digest": "140631762922d0b7547ab586db35a69dffde33d6804077b24c24f603f8d12124",
+        "observed_at": "2026-10-23T19:51:56.971674Z",
+        "values": {
+          "pagination.py": "def page_size(value, maximum=100):\n    return int(value)\n"
+        },
+        "owned_fields": [
+          "pagination.py"
+        ]
+      },
+      "normal_use_rules": [
+        "page_size accepts numbers or decimal strings; valid positive sizes are capped at maximum.",
+        "Invalid, missing, zero or negative input uses min(20, maximum); maximum is a positive server setting."
+      ],
+      "checks": [
+        {
+          "check_id": "edec4403-696b-4aad-8866-54b35c7f5116",
+          "kind": "SECURITY",
+          "description": "Reject or safely bound the confirmed malicious input.",
+          "expectation": "Reject or safely bound the confirmed malicious input.",
+          "source_ref": "a88d84c8-7b40-4257-8557-c97c3ecbce90"
+        },
+        {
+          "check_id": "05fb3a01-1094-42ef-a2b8-a1b9bba6b7b7",
+          "kind": "VARIATION",
+          "description": "Handle malformed inputs and bypass variants from owner requirements.",
+          "expectation": "Handle malformed inputs and bypass variants from owner requirements.",
+          "source_ref": "3425adf1-c7b3-48b8-837b-0a19c8a4ef5d"
+        },
+        {
+          "check_id": "053c9726-1910-4f1f-b9d7-9c01ede2954d",
+          "kind": "FUNCTIONAL",
+          "description": "Preserve ordinary legitimate input behavior.",
+          "expectation": "Preserve ordinary legitimate input behavior.",
+          "source_ref": "6c4720a9-6942-415b-a116-e786b08d78bd"
+        },
+        {
+          "check_id": "317636d7-e94e-4d7f-ad23-8a5025f1678c",
+          "kind": "COMPATIBILITY",
+          "description": "Preserve supported alternate arguments and nested/extended valid inputs.",
+          "expectation": "Preserve supported alternate arguments and nested/extended valid inputs.",
+          "source_ref": "676fd788-040b-4dfe-b867-262da6c82181"
+        }
+      ],
+      "capabilities": [
+        {
+          "capability_id": "web.source_edit",
+          "version": "1",
+          "family": "WEB_CODE",
+          "allowed_fields": [
+            "pagination.py"
+          ],
+          "reviewed": true,
+          "supports_rollback": true
+        }
+      ],
+      "available_evidence_refs": [
+        "ebf8fd99-915a-4619-806d-0b1cc6cd7793"
+      ],
+      "repair_guidance": [],
+      "recovery_constraints": [
+        "Restore only if no intervening source/build change occurred."
+      ],
+      "authorization_expires_at": "2026-10-23T20:51:56.971674Z",
+      "evidence_fresh_after": "2026-10-23T19:50:56.971674Z",
+      "context_refs": [
+        "9cda7125-ec20-4a3a-852d-1864350f4ebf",
+        "c1965045-54eb-4c3a-ba16-325ea8d431d5",
+        "019af9e9-2d21-4321-ba2d-8a28ee9abd92",
+        "a613662f-0557-44e1-988b-ee89c72b5efb",
+        "a88d84c8-7b40-4257-8557-c97c3ecbce90",
+        "3425adf1-c7b3-48b8-837b-0a19c8a4ef5d",
+        "6c4720a9-6942-415b-a116-e786b08d78bd",
+        "676fd788-040b-4dfe-b867-262da6c82181"
+      ],
+      "research_source_refs": [],
+      "research_query": {
+        "domain": "WEB",
+        "cve_ids": [],
+        "vendor": null,
+        "product": null,
+        "version": null,
+        "cpe_name": null,
+        "ecosystem": null,
+        "package_name": null,
+        "keywords": [
+          "input validation"
+        ]
+      },
+      "research_mode": "OFF",
+      "verification_environment_id": "d59c64f2-6479-4d67-9655-b8884395413f",
+      "verification_environment_kind": "TWIN",
+      "max_duration_seconds": 900,
+      "max_verifications": 3,
+      "max_attempts": 3,
+      "verification_requested": true,
+      "verification_environment_ready": true
+    },
+    "web_context": {
+      "origin": "https://web-twin.invalid",
+      "component": "generated-web-demo/pagination",
+      "build_revision": "source-v1",
+      "framework": "Python standard-library Web handler helper; no external packages",
+      "framework_version": null,
+      "trust_boundary": "Untrusted HTTP request input to server-side helper",
+      "endpoints": [
+        {
+          "endpoint_id": "5f7ca80a-de06-440b-8804-e68000a8f319",
+          "path": "/items",
+          "methods": [
+            "GET"
+          ],
+          "allowed_roles": [
+            "user"
+          ]
+        }
+      ],
+      "roles": [
+        "user"
+      ],
+      "allowed_change_paths": [
+        "pagination.py"
+      ],
+      "twin_properties": [
+        "ISOLATED_CODE_TESTS"
+      ]
+    },
+    "confirmed_finding_ref": "9cda7125-ec20-4a3a-852d-1864350f4ebf",
+    "current_state_ref": "c1965045-54eb-4c3a-ba16-325ea8d431d5",
+    "required_functionality_ref": "019af9e9-2d21-4321-ba2d-8a28ee9abd92",
+    "recovery_context_ref": "a613662f-0557-44e1-988b-ee89c72b5efb"
+  },
+  "policy": {
+    "capability_id": "web.source_edit",
+    "version": "1",
+    "max_changed_files": 12,
+    "max_file_bytes": 65536,
+    "max_total_bytes": 131072,
+    "existing_paths": [
+      "pagination.py"
+    ],
+    "new_file_slots": []
+  },
+  "test_plan": {
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "trusted_test_files": {
+      "assertions.py": "import sys\nfrom pagination import page_size\nkind = sys.argv[1]\nif kind == 'SECURITY':\n    assert page_size('1000000') == 100, 'unbounded page size'\n    assert page_size('-1') == 20, 'negative page size'\nelif kind == 'VARIATION':\n    for value in (None, '', 'not-a-number', '0'):\n        assert page_size(value) == 20, 'invalid input must use safe default'\n    assert page_size(None, maximum=5) == 5\nelif kind == 'FUNCTIONAL':\n    assert page_size('10') == 10\n    assert page_size('1') == 1\nelif kind == 'COMPATIBILITY':\n    assert page_size(30, maximum=50) == 30\n    assert page_size('500', maximum=1000) == 500\nprint(kind, 'checks passed')\nprint('SENTINEL_CHECK_COMPLETE:' + kind)\n"
+    },
+    "checks": [
+      {
+        "check_id": "edec4403-696b-4aad-8866-54b35c7f5116",
+        "kind": "SECURITY",
+        "argv": [
+          "python",
+          "/checks/assertions.py",
+          "SECURITY"
+        ],
+        "completion_marker": "SENTINEL_CHECK_COMPLETE:SECURITY",
+        "timeout_seconds": 20
+      },
+      {
+        "check_id": "05fb3a01-1094-42ef-a2b8-a1b9bba6b7b7",
+        "kind": "VARIATION",
+        "argv": [
+          "python",
+          "/checks/assertions.py",
+          "VARIATION"
+        ],
+        "completion_marker": "SENTINEL_CHECK_COMPLETE:VARIATION",
+        "timeout_seconds": 20
+      },
+      {
+        "check_id": "053c9726-1910-4f1f-b9d7-9c01ede2954d",
+        "kind": "FUNCTIONAL",
+        "argv": [
+          "python",
+          "/checks/assertions.py",
+          "FUNCTIONAL"
+        ],
+        "completion_marker": "SENTINEL_CHECK_COMPLETE:FUNCTIONAL",
+        "timeout_seconds": 20
+      },
+      {
+        "check_id": "317636d7-e94e-4d7f-ad23-8a5025f1678c",
+        "kind": "COMPATIBILITY",
+        "argv": [
+          "python",
+          "/checks/assertions.py",
+          "COMPATIBILITY"
+        ],
+        "completion_marker": "SENTINEL_CHECK_COMPLETE:COMPATIBILITY",
+        "timeout_seconds": 20
+      }
+    ],
+    "memory_mb": 256
+  }
+}

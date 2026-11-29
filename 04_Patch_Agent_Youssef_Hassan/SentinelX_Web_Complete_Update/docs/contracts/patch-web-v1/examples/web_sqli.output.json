@@ -1,0 +1,171 @@
+{
+  "schema_version": "sx-web-execution/1.0",
+  "core": {
+    "agent_result": {
+      "schema_version": "agentic-v1",
+      "workspace_id": "283d1335-8ba9-4d78-b982-b605dd3fb380",
+      "run_id": "27dcba60-152c-48bb-a37e-d82322c070bf",
+      "environment_id": "92a25d29-74b7-4ca9-9835-c8887aa369f1",
+      "agent_id": "A04",
+      "model_call_id": "ef320334-5238-46b4-8951-ba4343c0d6c1",
+      "status": "DONE",
+      "artifact_refs": [
+        "23b19b80-1628-424b-bcc7-43be2307d807",
+        "eb7f6b5a-5e76-472f-ba89-2f5795cc5311",
+        "e6e48299-420e-46af-a9c9-9c84c2ea26f0",
+        "809013e0-5783-49b0-b6f3-3d6c07c09021",
+        "dda19926-0952-48cc-a816-039e8bf7d597",
+        "d6084566-0c17-4547-a0e5-656460155aba",
+        "fd0828d7-5b8a-4e60-832a-1808d2bd5f9b"
+      ],
+      "proposed_actions": [],
+      "evidence_refs": [
+        "52a7ee41-8d55-47a1-ab2f-582859377531",
+        "deac4dcc-9e1e-4e79-a1b9-a748997940b5"
+      ],
+      "assumptions": [],
+      "coverage_gaps": [],
+      "required_gate": null,
+      "concise_rationale": "preverification passed; application and independent post-change retest still required",
+      "next_objective": "Request exact application approval and independent post-change retest"
+    },
+    "result_ref": "e6e48299-420e-46af-a9c9-9c84c2ea26f0",
+    "decision_request_ref": "809013e0-5783-49b0-b6f3-3d6c07c09021",
+    "patch_result": {
+      "status": "DONE",
+      "required_gate": null,
+      "reason": "preverification passed; application and independent post-change retest still required",
+      "proposals": [
+        {
+          "proposal_id": "0aff23f3-49b2-4ca1-b1c4-ed83a1a6e8d1",
+          "proposal_version": 1,
+          "binding": {
+            "workspace_id": "283d1335-8ba9-4d78-b982-b605dd3fb380",
+            "run_id": "27dcba60-152c-48bb-a37e-d82322c070bf",
+            "task_id": "2d1cf3e2-3a47-47c7-be18-9cc942dfc607",
+            "target_id": "47c060b0-527c-46d8-a147-d0358ee49849",
+            "environment_id": "92a25d29-74b7-4ca9-9835-c8887aa369f1",
+            "environment_kind": "TWIN",
+            "scope_ref": "344cc8b4-ec1b-4d09-b55b-50652834b113"
+          },
+          "finding_id": "6d544f4b-c8d1-49a8-8821-4943dbb41fea",
+          "asset_id": "350f4d04-80e6-41de-8e16-834625964191",
+          "base_state_digest": "a989294266e7edf98a317ee3df934c0f64f65f7b069d0ad42d4c7a66f6623da8",
+          "source_revision": "web-fixture-v1",
+          "resource": "web-lab/app",
+          "application_plan": [
+            "Resolve current authorization and capability version.",
+            "Verify exact approval when Real; lock resource and compare base_state_digest.",
+            "Persist application intent before dispatch; apply only typed owned-field changes.",
+            "Observe actual state; reconcile partial/unknown writes before retry; request independent retest."
+          ],
+          "rollback_plan": [
+            "Check recovery authority and ensure no intervening resource change.",
+            "Persist recovery intent, execute rollback_changes and validate restored state and normal use."
+          ],
+          "draft": {
+            "family": "WEB_SQLI",
+            "capability_id": "web.sqli",
+            "capability_version": "1",
+            "changes": [
+              {
+                "field": "src/search.py",
+                "before": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = '\" + name + \"'\").fetchall()\n",
+                "after": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = ?\", (name,)).fetchall()\n"
+              }
+            ],
+            "rationale": "Use a parameterized query at the established SQL trust boundary, preserving literal searches.",
+            "alternatives": [
+              "Use an ORM parameter binding when it preserves the same query semantics.",
+              "Disable the affected search route temporarily if a compatible fix cannot be deployed."
+            ],
+            "limits": [
+              "Bundled reviewed Web source template only; production framework applicability needs review."
+            ],
+            "guidance": [],
+            "research_source_ids": []
+          },
+          "checks": [
+            {
+              "check_id": "718901d0-b63e-4a6c-ba55-139c4cf71900",
+              "kind": "SECURITY",
+              "description": "Independent SECURITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "37a0e026-2dba-4aad-9526-6c400d2501c6"
+            },
+            {
+              "check_id": "8553256c-0422-4441-9377-0235295cd674",
+              "kind": "VARIATION",
+              "description": "Independent VARIATION HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "4a27238d-dc3f-4223-ab78-c79a06339d4b"
+            },
+            {
+              "check_id": "3db657da-2354-4525-b491-92786753ab35",
+              "kind": "FUNCTIONAL",
+              "description": "Independent FUNCTIONAL HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "18e8c292-6a65-4e85-841a-48e2b5fe0d66"
+            },
+            {
+              "check_id": "7cfd91cb-7328-4f76-8670-46fb1ac143dc",
+              "kind": "COMPATIBILITY",
+              "description": "Independent COMPATIBILITY HTTP checks",
+              "expectation": "Reviewed Web lab route/identity assertions must pass",
+              "source_ref": "6c0864e9-8039-4ef3-8071-d39d13b7f4ae"
+            }
+          ],
+          "rollback_changes": [
+            {
+              "field": "src/search.py",
+              "before": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = ?\", (name,)).fetchall()\n",
+              "after": "def lookup(db, name):\n    return db.execute(\"SELECT name FROM people WHERE name = '\" + name + \"'\").fetchall()\n"
+            }
+          ],
+          "recovery_constraints": [
+            "Restore only if no intervening source/build change occurred."
+          ],
+          "approval_requirement": "TWIN_POLICY_REQUIRED",
+          "proposal_digest": "24e74dd34f49d430eccee7ae0dad288def63ab3faa1636a148f667fd967d973c"
+        }
+      ],
+      "verification_results": [
+        {
+          "proposal_digest": "24e74dd34f49d430eccee7ae0dad288def63ab3faa1636a148f667fd967d973c",
+          "binding": {
+            "workspace_id": "283d1335-8ba9-4d78-b982-b605dd3fb380",
+            "run_id": "27dcba60-152c-48bb-a37e-d82322c070bf",
+            "task_id": "2d1cf3e2-3a47-47c7-be18-9cc942dfc607",
+            "target_id": "47c060b0-527c-46d8-a147-d0358ee49849",
+            "environment_id": "92a25d29-74b7-4ca9-9835-c8887aa369f1",
+            "environment_kind": "TWIN",
+            "scope_ref": "344cc8b4-ec1b-4d09-b55b-50652834b113"
+          },
+          "tested_state_digest": "c1935cfa3fde5a857c965f5bfc27654fdc194daf07852887daf8f16e3376cc90",
+          "independent_expectations": true,
+          "results": {
+            "718901d0-b63e-4a6c-ba55-139c4cf71900": "PASS",
+            "8553256c-0422-4441-9377-0235295cd674": "PASS",
+            "3db657da-2354-4525-b491-92786753ab35": "PASS",
+            "7cfd91cb-7328-4f76-8670-46fb1ac143dc": "PASS"
+          },
+          "evidence_refs": [
+            "52a7ee41-8d55-47a1-ab2f-582859377531"
+          ],
+          "summary": "Executed isolated ASGI HTTP requests and reviewed role/flow assertions; source restored.",
+          "verified_at": "2026-10-23T17:39:06.025865Z",
+          "verification_environment_id": "92a25d29-74b7-4ca9-9835-c8887aa369f1",
+          "verification_environment_kind": "TWIN",
+          "controls_passed": true
+        }
+      ],
+      "research": null,
+      "coverage_gaps": [],
+      "next_objective": "Request exact application approval and independent post-change retest"
+    }
+  },
+  "web_context_ref": "dda19926-0952-48cc-a816-039e8bf7d597",
+  "web_proposal_refs": [
+    "fd0828d7-5b8a-4e60-832a-1808d2bd5f9b"
+  ]
+}
