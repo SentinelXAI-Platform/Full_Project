@@ -12,7 +12,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Orchestrator 🧠",
         role="Planning & Coordination",
         team=AgentTeam.BRAIN,
-        description="Coordinates roles, prepares handoffs and revises the plan. Owners: Islam + Aya"
+        description="Coordinates roles, prepares handoffs, dynamic task planning, and operational execution."
     ),
 
     # --- Agent 02: Discovery ---
@@ -21,7 +21,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Discovery Agent 🔍",
         role="Asset Discovery",
         team=AgentTeam.RED_TEAM,
-        description="Builds a sourced inventory of assets, services and available context. Owner: Shaaban"
+        description="Builds an exhaustive sourced inventory of network assets, ports, services, banners, and tech stacks."
     ),
 
     # --- Agent 03: Pentesting ---
@@ -30,7 +30,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Pentesting Agent 🔴",
         role="Vulnerability Testing",
         team=AgentTeam.RED_TEAM,
-        description="Researches issues, forms hypotheses, chooses checks and interprets evidence. Owner: Ibrahim"
+        description="Autonomous exploit analysis, vulnerability hypothesis formulation, and proof-of-concept verification."
     ),
 
     # --- Agent 04: Patch ---
@@ -39,7 +39,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Patch Agent �️",
         role="Remediation Planning",
         team=AgentTeam.BLUE_TEAM,
-        description="Prepares a version-bound change that addresses the root cause. Owner: Youssef"
+        description="Prepares version-pinned remediation strategies, configuration fixes, and safe rollback plans."
     ),
 
     # --- Agent 05: Retest ---
@@ -48,7 +48,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Retest Agent ✅",
         role="Verification",
         team=AgentTeam.BLUE_TEAM,
-        description="Independently verifies security, related variations and normal operation. Owner: Salem"
+        description="Independently verifies remediation effectiveness, boundary variations, and functional stability."
     ),
 
     # --- Agent 06: Reporting & Memory ---
@@ -57,7 +57,7 @@ AGENTS_REGISTRY: Dict[str, AgentInfo] = {
         name="Reporting & Memory Agent 📊",
         role="Reporting & Knowledge",
         team=AgentTeam.GOVERNANCE,
-        description="Produces traceable reports and reviewed reusable knowledge. Owner: Bakry"
+        description="Generates executive compliance reports, tracks telemetry, and updates enterprise security memory."
     ),
 }
 

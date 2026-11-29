@@ -159,7 +159,6 @@ class ChiefSecurityAgent:
     """
     Chief Security Agent - The Orchestrator (MVb Agent 01)
     Coordinates roles, prepares handoffs and revises the plan.
-    Owners: Islam + Aya
     """
 
     def __init__(self):
@@ -273,7 +272,7 @@ class ChiefSecurityAgent:
 
     async def _discovery_node(self, state: SecurityState) -> SecurityState:
         """
-        Discovery Agent (Agent 02) - Owner: Shaaban
+        Discovery Agent (Agent 02)
         Build a sourced inventory of assets, services and available context.
         """
         from app.agents.discovery_agent import DiscoveryAgent
@@ -328,7 +327,7 @@ class ChiefSecurityAgent:
 
     async def _pentesting_node(self, state: SecurityState) -> SecurityState:
         """
-        Pentesting Agent (Agent 03) - Owner: Ibrahim
+        Pentesting Agent (Agent 03)
         Research issues, form hypotheses, choose checks and interpret evidence.
         """
         from app.agents.pentesting_agent import PentestingAgent
@@ -373,7 +372,7 @@ class ChiefSecurityAgent:
 
     async def _patch_node(self, state: SecurityState) -> SecurityState:
         """
-        Patch Agent (Agent 04) - Owner: Youssef
+        Patch Agent (Agent 04)
         Prepare a version-bound change that addresses the root cause.
         """
         from app.agents.patch_agent import PatchAgent
@@ -417,7 +416,7 @@ class ChiefSecurityAgent:
 
     async def _retest_node(self, state: SecurityState) -> SecurityState:
         """
-        Retest Agent (Agent 05) - Owner: Salem
+        Retest Agent (Agent 05)
         Independently verify security, related variations and normal operation.
         """
         from app.agents.retest_agent import RetestAgent
@@ -468,7 +467,7 @@ class ChiefSecurityAgent:
 
     async def _reporting_node(self, state: SecurityState) -> SecurityState:
         """
-        Reporting & Memory Agent (Agent 06) - Owner: Bakry
+        Reporting & Memory Agent (Agent 06)
         Produce traceable reports and reviewed reusable knowledge.
         """
         from app.agents.reporting_agent import ReportingAgent

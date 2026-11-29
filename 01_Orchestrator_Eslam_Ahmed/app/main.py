@@ -1,17 +1,22 @@
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.api import assessment, agents, findings, graph, websocket
 
 FRONTEND_PATH = Path(__file__).resolve().parent.parent / "frontend" / "index.html"
+STATIC_PATH = Path(__file__).resolve().parent.parent / "frontend" / "static"
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json"
 )
+
+if STATIC_PATH.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_PATH)), name="static")
 
 # CORS Middleware setup
 app.add_middleware(

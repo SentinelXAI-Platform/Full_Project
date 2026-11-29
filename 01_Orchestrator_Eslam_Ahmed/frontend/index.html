@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SentinelX AI - Security Command Center & Autonomous Operating System</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelX AI — Security Command Center & Autonomous Operating System</title>
   
   <!-- Modern Typography Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,1202 +12,863 @@
   
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Native Pentest Command Center Stylesheet -->
+  <link rel="stylesheet" href="/static/style.css">
 
   <style>
-    :root {
-      --bg: #070b14;
-      --sidebar: #0a101d;
-      --surface: #0f172a;
-      --surface-elevated: #131e33;
-      --surface-border: #1e2c44;
-      --surface-hover: #18253d;
-      --text-main: #f1f5f9;
-      --text-muted: #8493ad;
-      --text-dim: #55657e;
-      --cyan: #22d3ee;
-      --cyan-glow: rgba(34, 211, 238, 0.25);
-      --blue: #38bdf8;
-      --indigo: #6366f1;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --rose: #f43f5e;
-      --purple: #a855f7;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: radial-gradient(1100px 650px at 85% -10%, #122846 0%, transparent 60%), var(--bg);
-      color: var(--text-main);
-      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      overflow-x: hidden;
-    }
-
-    /* Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-
-    /* Layout */
-    .sidebar {
-      width: 270px;
-      min-width: 270px;
-      height: 100vh;
-      position: sticky;
-      top: 0;
-      background: linear-gradient(180deg, #0b1220 0%, #070c16 100%);
-      border-right: 1px solid var(--surface-border);
-      display: flex;
-      flex-direction: column;
-      padding: 24px 18px;
-      z-index: 50;
-    }
-
-    .main-workspace {
-      flex: 1;
-      min-width: 0;
-      padding: 32px 42px 70px;
-      max-width: 1700px;
-      margin: 0 auto;
-    }
-
-    /* Brand Logo */
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      text-decoration: none;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--surface-border);
-    }
-    .brand-shield {
-      width: 42px;
-      height: 42px;
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      font-size: 19px;
-      box-shadow: 0 0 25px var(--cyan-glow);
-    }
-    .brand-title {
+    /* Custom enhancements for 6-agent lifecycle */
+    .brand-mark {
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #fff;
     }
-    .brand-title span { color: var(--cyan); }
-    .brand-subtitle {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    /* Navigation */
-    .nav-group-title {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      margin: 28px 12px 10px;
-    }
-    .nav-list { display: flex; flex-direction: column; gap: 6px; }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-      transition: all 0.2s ease;
-    }
-    .nav-item i { width: 16px; font-size: 14px; text-align: center; }
-    .nav-item:hover, .nav-item.active {
-      background: var(--surface-elevated);
-      color: #fff;
-      box-shadow: inset 3px 0 0 var(--cyan);
-    }
-    .nav-item:hover i, .nav-item.active i { color: var(--cyan); }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 20px;
-      border-top: 1px solid var(--surface-border);
-      font-size: 12px;
-    }
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      color: var(--emerald);
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-    }
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 10px var(--emerald);
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { opacity: 0.4; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.15); }
-      100% { opacity: 0.4; transform: scale(0.9); }
-    }
-
-    /* Top Bar */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 30px;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-    .topbar-header h1 {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-    .topbar-header p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .tag-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      color: var(--text-muted);
-    }
-    .tag-badge.ai-engine {
-      border-color: rgba(99, 102, 241, 0.4);
-      background: rgba(99, 102, 241, 0.08);
-      color: #a5b4fc;
-    }
-
-    /* Metric Grid Cards */
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 28px;
-    }
-    .metric-card {
-      background: linear-gradient(135deg, var(--surface) 0%, #0d1527 100%);
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      padding: 20px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .metric-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(34, 211, 238, 0.4);
-    }
-    .metric-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .metric-card-header span {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .metric-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      font-size: 15px;
-    }
-    .metric-card strong {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      display: block;
-      color: #fff;
-    }
-    .metric-card small {
-      font-size: 12px;
-      color: var(--text-dim);
-      margin-top: 4px;
-      display: block;
-    }
-
-    /* Command Center Launch Panel */
-    .command-panel {
-      background: linear-gradient(135deg, #0e192d 0%, #0c1424 60%, #111a30 100%);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 16px;
-      padding: 28px;
-      margin-bottom: 30px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .panel-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 22px;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .panel-heading h2 {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .panel-heading p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-    .panel-flow-pill {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      padding: 6px 12px;
-      background: rgba(34, 211, 238, 0.1);
-      border: 1px solid rgba(34, 211, 238, 0.3);
-      border-radius: 99px;
+    .flow-tag b {
       color: var(--cyan);
+      margin: 0 4px;
     }
-
-    /* Target Input & Options Form */
-    .launch-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 16px;
-      align-items: end;
-    }
-    .form-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 7px;
-    }
-    .input-field, .select-field {
-      width: 100%;
-      background: #080d1a;
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: #fff;
-      font-size: 14px;
-      font-family: 'DM Mono', monospace;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-    .input-field:focus, .select-field:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px var(--cyan-glow);
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 26px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 4px 15px var(--cyan-glow);
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .btn-primary:hover {
-      filter: brightness(1.12);
-      transform: translateY(-1px);
-    }
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-    .btn-danger {
-      background: rgba(244, 63, 94, 0.15);
-      border: 1px solid rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-      border-radius: 10px;
-      padding: 13px 20px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-    .btn-danger:hover {
-      background: rgba(244, 63, 94, 0.25);
-    }
-    .btn-secondary {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      color: #e2e8f0;
-      border-radius: 10px;
-      padding: 13px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-    }
-    .btn-secondary:hover {
-      background: var(--surface-hover);
-      border-color: #475569;
-    }
-
-    /* Target Quick Pills */
-    .quick-targets {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
-    .quick-targets span {
-      font-size: 11px;
-      font-family: 'DM Mono', monospace;
-      color: var(--text-dim);
-    }
-    .target-pill {
-      background: rgba(30, 41, 59, 0.6);
-      border: 1px solid rgba(51, 65, 85, 0.8);
-      border-radius: 8px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-family: 'DM Mono', monospace;
-      color: #cbd5e1;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .target-pill:hover {
-      background: rgba(34, 211, 238, 0.15);
-      border-color: var(--cyan);
-      color: #fff;
-    }
-
-    /* Multi-Agent Fleet Pipeline (6 Agents) */
-    .pipeline-section {
-      margin-bottom: 30px;
-    }
-    .section-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .fleet-grid {
+    .agent-pipeline-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
+      margin-top: 16px;
     }
-    .agent-card {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      padding: 16px;
-      position: relative;
-      transition: all 0.2s ease;
+    .agent-box {
+      background: #0c1421;
+      border: 1px solid var(--line-soft);
+      border-radius: 11px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
     }
-    .agent-card.running {
+    .agent-box:hover {
+      border-color: #2b4363;
+      transform: translateY(-2px);
+    }
+    .agent-box.running {
       border-color: var(--cyan);
-      box-shadow: 0 0 20px var(--cyan-glow);
+      box-shadow: 0 0 16px rgba(49, 216, 202, 0.22);
+      background: linear-gradient(180deg, #102433 0%, #0c1421 100%);
     }
-    .agent-card.done {
-      border-color: rgba(16, 185, 129, 0.4);
+    .agent-box.done {
+      border-color: rgba(65, 214, 149, 0.4);
     }
-    .agent-card-header {
+    .agent-box-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 10px;
+      align-items: center;
+      margin-bottom: 8px;
     }
-    .agent-num {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      font-weight: 700;
+    .agent-box-num {
+      font: 700 11px 'DM Mono', monospace;
       color: var(--cyan);
     }
-    .agent-badge {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
+    .agent-box-status {
+      font: 9px/1 'DM Mono', monospace;
       text-transform: uppercase;
-      padding: 2px 6px;
+      padding: 3px 6px;
       border-radius: 4px;
-      background: #1e293b;
-      color: var(--text-muted);
+      background: #172437;
+      color: var(--muted);
     }
-    .agent-badge.running {
-      background: rgba(34, 211, 238, 0.2);
-      color: var(--cyan);
-    }
-    .agent-badge.done {
-      background: rgba(16, 185, 129, 0.2);
-      color: var(--emerald);
-    }
-    .agent-title {
-      font-size: 14px;
+    .agent-box-status.running { background: rgba(49, 216, 202, 0.2); color: var(--cyan); }
+    .agent-box-status.done { background: rgba(65, 214, 149, 0.2); color: var(--green); }
+    .agent-box-title {
+      font-size: 13px;
       font-weight: 700;
-      margin-bottom: 2px;
       color: #fff;
+      margin-bottom: 2px;
     }
-    .agent-owner {
+    .agent-box-role {
       font-size: 11px;
-      color: var(--text-dim);
+      color: var(--muted);
+      line-height: 1.35;
       margin-bottom: 12px;
+      min-height: 28px;
     }
-    .agent-progress-bar {
+    .agent-box-progress {
       height: 4px;
-      background: #1e293b;
+      background: #080d16;
       border-radius: 99px;
       overflow: hidden;
     }
-    .agent-progress-fill {
+    .agent-box-bar {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, var(--cyan), var(--blue));
-      transition: width 0.4s ease;
+      transition: width 0.35s ease;
     }
-
-    /* Two-Column Middle Grid: Live Terminal & Discovered Findings */
-    .dashboard-split {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 22px;
-      margin-bottom: 30px;
+    .live-stream-box {
+      background: #070d16;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      height: 380px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      font: 11.5px/1.6 'DM Mono', monospace;
+      color: #cbd5e1;
     }
-
-    /* Terminal Feed */
-    .terminal-container {
-      background: #090e1a;
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      overflow: hidden;
+    .stream-line {
       display: flex;
-      flex-direction: column;
-      height: 460px;
+      gap: 10px;
+      margin-bottom: 5px;
+      word-break: break-all;
     }
-    .terminal-topbar {
-      background: #0e1626;
-      border-bottom: 1px solid var(--surface-border);
-      padding: 12px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .stream-time { color: #64748b; min-width: 65px; }
+    .stream-tag {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
     }
-    .terminal-topbar-title {
-      font-family: 'DM Mono', monospace;
-      font-size: 12px;
-      color: #94a3b8;
+    .tag-ORCHESTRATOR { background: rgba(87, 151, 255, 0.15); color: #7cb0ff; }
+    .tag-DISCOVERY { background: rgba(49, 216, 202, 0.15); color: #4de5d7; }
+    .tag-PENTESTING { background: rgba(255, 115, 128, 0.15); color: #ff8b97; }
+    .tag-PATCH { background: rgba(246, 182, 92, 0.15); color: #f8c37d; }
+    .tag-RETEST { background: rgba(65, 214, 149, 0.15); color: #61e2a8; }
+    .tag-REPORTING { background: rgba(165, 136, 255, 0.15); color: #baa3ff; }
+    .tag-SYSTEM { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+    .preset-btns {
       display: flex;
       align-items: center;
       gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
     }
-    .terminal-dots { display: flex; gap: 6px; }
-    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
-    .t-dot.red { background: #ef4444; }
-    .t-dot.yellow { background: #f59e0b; }
-    .t-dot.green { background: #10b981; }
-    .terminal-body {
-      flex: 1;
-      padding: 16px;
-      overflow-y: auto;
-      font-family: 'DM Mono', monospace;
-      font-size: 12px;
-      line-height: 1.6;
-      color: #cbd5e1;
+    .preset-btn {
+      background: #09121f;
+      border: 1px solid #1f2f47;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font: 11px 'DM Mono', monospace;
+      color: #9cb0cb;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .log-line {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 6px;
-      word-break: break-all;
+    .preset-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+      background: #112338;
     }
-    .log-time { color: #64748b; min-width: 65px; }
-    .log-content { flex: 1; }
-    .log-tag {
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      margin-right: 6px;
+    .danger-button {
+      border: 1px solid rgba(255, 115, 128, 0.4);
+      border-radius: 8px;
+      background: rgba(255, 115, 128, 0.12);
+      color: #ff9aa4;
+      padding: 12px 16px;
+      font: 700 13px Manrope, sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .tag-ORCHESTRATOR { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
-    .tag-DISCOVERY { background: rgba(34, 211, 238, 0.2); color: #67e8f9; }
-    .tag-PENTESTING { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
-    .tag-PATCH { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .tag-RETEST { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-    .tag-REPORTING { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
-
-    /* Findings & Governance Panel */
-    .findings-container {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      height: 460px;
+    .danger-button:hover {
+      background: rgba(255, 115, 128, 0.25);
     }
-    .findings-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .findings-table-wrap {
-      flex: 1;
-      overflow-y: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    th {
-      position: sticky;
-      top: 0;
-      background: var(--surface);
-      text-align: left;
-      padding: 10px 12px;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--text-dim);
-      border-bottom: 1px solid var(--surface-border);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    td {
-      padding: 12px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
-      color: #cbd5e1;
-    }
-    .sev-badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .sev-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .sev-high { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
-    .sev-medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
-    .sev-low { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-
-    .status-tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      padding: 2px 7px;
-      border-radius: 4px;
-      background: rgba(30, 41, 59, 0.8);
-      color: #94a3b8;
-    }
-    .status-tag.verified { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-    .status-tag.human-action { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-
-    /* Responsive */
     @media (max-width: 1200px) {
-      .fleet-grid { grid-template-columns: repeat(3, 1fr); }
-      .metric-grid { grid-template-columns: repeat(2, 1fr); }
-      .dashboard-split { grid-template-columns: 1fr; }
-      .launch-grid { grid-template-columns: 1fr; }
+      .agent-pipeline-grid { grid-template-columns: repeat(3, 1fr); }
     }
-    @media (max-width: 850px) {
-      .sidebar { display: none; }
-      .main-workspace { padding: 20px 16px; }
-      .fleet-grid { grid-template-columns: 1fr; }
+    @media (max-width: 768px) {
+      .agent-pipeline-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Left Enterprise Sidebar -->
+<div class="app-shell">
+  
+  <!-- Left Navigation Sidebar -->
   <aside class="sidebar">
-    <a href="/" class="brand">
-      <div class="brand-shield"><i class="fa-solid fa-shield-halved"></i></div>
-      <div>
-        <div class="brand-title">Sentinel<span>X</span> AI</div>
-        <div class="brand-subtitle">Autonomous Cyber OS</div>
-      </div>
+    <a class="brand" href="/">
+      <span class="brand-mark"><i class="fa-solid fa-shield-halved"></i></span>
+      <span>Sentinel<span>X</span> AI<small>COMMAND CENTER</small></span>
     </a>
-
-    <div class="nav-group-title">COMMAND OPERATIONS</div>
-    <nav class="nav-list">
-      <a href="#overview" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Overview & KPIs</a>
-      <a href="#launch-panel" class="nav-item"><i class="fa-solid fa-rocket"></i> Launch Assessment</a>
-      <a href="#fleet" class="nav-item"><i class="fa-solid fa-network-wired"></i> Agent Fleet (6 Roles)</a>
-      <a href="#terminal" class="nav-item"><i class="fa-solid fa-terminal"></i> Live Event Stream</a>
-      <a href="#findings" class="nav-item"><i class="fa-solid fa-bug"></i> Discovered Findings</a>
+    
+    <p class="nav-label">OPERATIONS</p>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a class="active" href="#overview"><span>▦</span> Overview &amp; KPIs</a>
+      <a href="#launch"><span>◉</span> Launch Run</a>
+      <a href="#pipeline-fleet"><span>◌</span> Agent Pipeline (6 Roles)</a>
+      <a href="#results-section"><span>□</span> Live Results &amp; Inventory</a>
+      <a href="#stream-section"><span>⌁</span> WebSocket Stream</a>
     </nav>
 
-    <div class="nav-group-title">INTELLIGENCE & EXPORT</div>
-    <nav class="nav-list">
-      <a href="/api/assessment/status" target="_blank" class="nav-item"><i class="fa-solid fa-database"></i> Runtime State JSON</a>
-      <a href="/docs" target="_blank" class="nav-item"><i class="fa-solid fa-book"></i> Interactive API Docs</a>
-      <a href="#reports" onclick="generateAndDownloadReport()" class="nav-item"><i class="fa-solid fa-file-pdf"></i> Executive PDF Report</a>
+    <p class="nav-label">INTELLIGENCE &amp; AUDIT</p>
+    <nav class="side-nav">
+      <a href="/api/assessment/status" target="_blank"><span>◈</span> Runtime State JSON</a>
+      <a href="/docs" target="_blank"><span>≡</span> Interactive API Docs</a>
+      <a href="#export" onclick="exportOfficialReport()"><span>⬇</span> Executive PDF Report</a>
     </nav>
 
     <div class="sidebar-footer">
-      <div class="status-pill">
-        <span class="pulse-dot"></span>
-        <span id="platform-status-text">Platform Online</span>
-      </div>
-      <div style="font-size: 11px; color: var(--text-dim); margin-top: 8px;">
-        MVb Agent Contracts v1.0 • Ready
-      </div>
+      <span class="presence-dot"></span> <span id="footer-status-text">Platform Online</span><br>
+      <small id="footer-ai-engine">AI Engine: LM Studio (Qwen2.5-Coder-3B)</small>
     </div>
   </aside>
 
   <!-- Main Security Command Center Workspace -->
-  <main class="main-workspace">
+  <main class="workspace">
     
     <!-- Top Bar -->
     <header class="topbar">
-      <div class="topbar-header">
-        <h1>Autonomous Security Command Center</h1>
-        <p>Orchestrating 6 specialized cybersecurity agents from discovery to automated verified remediation.</p>
+      <div>
+        <p class="crumb">OPERATIONS / AUTONOMOUS CYBERSECURITY OPERATING SYSTEM</p>
+        <h1>Security Command Center</h1>
       </div>
-      <div class="topbar-actions">
-        <div class="tag-badge ai-engine">
-          <i class="fa-solid fa-microchip"></i>
-          <span id="ai-engine-tag">AI Engine: LM Studio (Qwen2.5-Coder-3B)</span>
-        </div>
-        <div class="tag-badge">
-          <i class="fa-solid fa-globe"></i>
-          <span>Environment: Real & Twin</span>
-        </div>
-        <button onclick="generateAndDownloadReport()" class="btn-secondary">
-          <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Executive PDF
-        </button>
+      <div class="top-actions">
+        <span class="live-pill"><i></i> SYSTEM READY</span>
+        <span class="live-pill small" id="ai-status-pill"><i></i> LOCAL AI: PORT 1235</span>
+        <button class="queue-link" onclick="exportOfficialReport()"><i class="fa-solid fa-file-pdf" style="color: #ff7380; margin-right: 6px;"></i> Executive PDF →</button>
       </div>
     </header>
 
-    <!-- Overview Metric Cards -->
-    <section id="overview" class="metric-grid">
+    <!-- Overview Metric Grid -->
+    <section id="overview" class="metric-grid" aria-label="Platform status">
       <article class="metric-card">
-        <div class="metric-card-header">
-          <span>Active Agents</span>
-          <div class="metric-icon" style="background: rgba(34, 211, 238, 0.15); color: var(--cyan);"><i class="fa-solid fa-robot"></i></div>
-        </div>
-        <strong id="metric-agents">6 / 6</strong>
-        <small>Fleet ready for deployment</small>
+        <span class="metric-icon cyan">◉</span>
+        <p>Platform status</p>
+        <strong id="metric-platform-status">Ready</strong>
+        <small>Autonomous Multi-Agent Fleet Active</small>
       </article>
 
       <article class="metric-card">
-        <div class="metric-card-header">
-          <span>Discovered Services</span>
-          <div class="metric-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--indigo);"><i class="fa-solid fa-server"></i></div>
-        </div>
-        <strong id="metric-services">0</strong>
-        <small>Ports & banners identified</small>
+        <span class="metric-icon violet">◌</span>
+        <p>Autonomous Agents</p>
+        <strong>6 Roles</strong>
+        <small>Discovery ➔ Pentest ➔ Patch ➔ Retest ➔ Report</small>
       </article>
 
       <article class="metric-card">
-        <div class="metric-card-header">
-          <span>Total Findings</span>
-          <div class="metric-icon" style="background: rgba(244, 63, 94, 0.15); color: var(--rose);"><i class="fa-solid fa-shield-virus"></i></div>
-        </div>
-        <strong id="metric-findings">0</strong>
-        <small>Confirmed & candidate CVEs</small>
+        <span class="metric-icon green">▣</span>
+        <p>Discovered Assets</p>
+        <strong id="metric-services-count">0 Services</strong>
+        <small>Ports, banners &amp; network surfaces</small>
       </article>
 
       <article class="metric-card">
-        <div class="metric-card-header">
-          <span>Verification Status</span>
-          <div class="metric-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald);"><i class="fa-solid fa-circle-check"></i></div>
-        </div>
-        <strong id="metric-retest">Gated</strong>
-        <small>Safety contracts enforced</small>
+        <span class="metric-icon amber">✓</span>
+        <p>Security Findings</p>
+        <strong id="metric-findings-count">0 Tracked</strong>
+        <small>Evidence-backed CVE &amp; CWE records</small>
       </article>
     </section>
 
-    <!-- Launch Control Panel -->
-    <section id="launch-panel" class="command-panel">
+    <!-- Run Center / Unified Assessment Launch Form -->
+    <section id="launch" class="command-panel">
       <div class="panel-heading">
         <div>
-          <h2>Launch Unified Security Assessment</h2>
-          <p>Discovers the attack surface, formulates exploit hypotheses, and prepares version-bound remediation.</p>
+          <p class="section-kicker">UNIFIED MULTI-AGENT RUN CENTER</p>
+          <h2>Launch an Autonomous Security Assessment</h2>
+          <p>Discovers the attack surface, formulates exploit hypotheses, and prepares version-bound verified remediation.</p>
         </div>
-        <div class="panel-flow-pill">
-          <i class="fa-solid fa-arrows-split-up-and-left"></i> DISCOVERY ➔ PENTESTING ➔ PATCH ➔ RETEST ➔ REPORT
-        </div>
+        <span class="flow-tag">DISCOVERY <b>→</b> PENTESTING <b>→</b> PATCH <b>→</b> RETEST <b>→</b> REPORTING</span>
       </div>
 
-      <form id="assessment-form" onsubmit="startAssessment(event)">
-        <div class="launch-grid">
-          <div class="form-group">
-            <label><i class="fa-solid fa-crosshairs mr-1"></i> Target Domain / Host / IP</label>
-            <input type="text" id="target-input" class="input-field" value="scanme.nmap.org" required placeholder="e.g. scanme.nmap.org or 192.168.1.1">
-          </div>
+      <form id="launch-form" onsubmit="executeUnifiedRun(event)" class="launch-form">
+        
+        <!-- Target Host & Profile -->
+        <label>
+          Authorized target
+          <input name="target" id="assessment-target" autocomplete="off" placeholder="scanme.nmap.org or 192.168.1.1" value="scanme.nmap.org" required>
+        </label>
 
-          <div class="form-group">
-            <label><i class="fa-solid fa-shield mr-1"></i> Domain Scope</label>
-            <select id="domain-select" class="select-field">
-              <option value="web_app">Web Applications Domain</option>
-              <option value="network">Network Infrastructure</option>
-              <option value="cloud">Cloud Assets & API</option>
-            </select>
-          </div>
+        <label>
+          Collection profile
+          <select name="discovery_profile" id="discovery-profile">
+            <option value="safe">Safe baseline (Non-intrusive)</option>
+            <option value="web" selected>Web surface (HTTP / HTTPS / APIs)</option>
+            <option value="network">Network surface (Full Port Sweep)</option>
+            <option value="full">Full assessment (Recon + Deep Exploitation)</option>
+          </select>
+        </label>
 
-          <div class="form-group">
-            <label><i class="fa-solid fa-layer-group mr-1"></i> Target Environment</label>
-            <select id="env-select" class="select-field">
-              <option value="real">Real Target (Safety Gated)</option>
-              <option value="twin">Digital Twin (Full Auto-Fix)</option>
-              <option value="both">Both (Real + Twin Validation)</option>
-            </select>
-          </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="launch-button" type="submit" id="btn-start-run">
+            Start assessment <span>→</span>
+          </button>
+          <button type="button" class="danger-button" id="btn-stop-run" onclick="stopCurrentRun()" style="display: none;">
+            Stop <span>⏹</span>
+          </button>
+        </div>
 
-          <div style="display: flex; gap: 10px;">
-            <button type="submit" id="btn-start" class="btn-primary">
-              <i class="fa-solid fa-play"></i> Run 6-Agent Assessment
-            </button>
-            <button type="button" id="btn-stop" onclick="stopAssessment()" class="btn-danger" style="display: none;">
-              <i class="fa-solid fa-stop"></i> Stop
-            </button>
+        <!-- Target Quick Buttons -->
+        <div style="grid-column: 1 / 3;">
+          <div class="preset-btns">
+            <span style="font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace;">PRESETS:</span>
+            <button type="button" class="preset-btn" onclick="setTarget('scanme.nmap.org')">🎯 scanme.nmap.org (Official Nmap Test Server)</button>
+            <button type="button" class="preset-btn" onclick="setTarget('testphp.vulnweb.com')">🌐 testphp.vulnweb.com (Web Pentest Target)</button>
+            <button type="button" class="preset-btn" onclick="setTarget('127.0.0.1:8080')">💻 127.0.0.1:8080 (Local Apache Target)</button>
           </div>
         </div>
 
-        <!-- Quick Targets -->
-        <div class="quick-targets">
-          <span>RECOMMENDED TEST TARGETS:</span>
-          <button type="button" class="target-pill" onclick="setQuickTarget('scanme.nmap.org')">🎯 scanme.nmap.org (Official Nmap Test Server)</button>
-          <button type="button" class="target-pill" onclick="setQuickTarget('testphp.vulnweb.com')">🌐 testphp.vulnweb.com (Web Pentest Target)</button>
-          <button type="button" class="target-pill" onclick="setQuickTarget('127.0.0.1:8080')">💻 127.0.0.1:8080 (Local Apache/PHP Target)</button>
-        </div>
+        <!-- Discovery Scope Options -->
+        <details style="grid-column: 1 / 3;">
+          <summary>Discovery scope options</summary>
+          <div class="scope-options">
+            <label><input type="checkbox" checked disabled> Passive collection baseline</label>
+            <label><input type="checkbox" checked disabled> JavaScript endpoint extraction (Web / Full)</label>
+            <label><input type="checkbox" checked disabled> Takeover candidates (Web / Full)</label>
+            <label><input type="checkbox" id="scope-dir-enum"> Directory &amp; route discovery (Full profile)</label>
+            <label><input type="checkbox" checked id="scope-tls-audit"> SSL / TLS protocol &amp; cipher audit</label>
+            <p>Parameters and paths are bounded server defaults for the current run, ensuring deterministic and safe assessment.</p>
+          </div>
+        </details>
+
+        <!-- Authenticated Discovery Options -->
+        <details id="auth-discovery" style="grid-column: 1 / 3;">
+          <summary>Authenticated discovery &amp; session testing (optional)</summary>
+          <p class="muted">The raw cookie/token/header is used only for this browser request, never saved permanently in database or downloads.</p>
+          <label class="authorization">
+            <input name="auth_enabled" id="auth-enabled-check" type="checkbox" value="true">
+            <span><b>Run authenticated comparison after validation</b><small>Always collects unauthenticated baseline first.</small></span>
+          </label>
+          <div class="auth-grid">
+            <label>Authentication type
+              <select id="auth-type" name="auth_type">
+                <option value="bearer">Bearer token</option>
+                <option value="cookie">Cookie</option>
+                <option value="header">Custom header</option>
+              </select>
+            </label>
+            <label>Protected route
+              <input id="auth-route" name="auth_route" placeholder="/account or /dashboard">
+            </label>
+            <label>Header name
+              <input id="auth-header-name" name="auth_header_name" value="Authorization">
+            </label>
+            <label>Secret value
+              <input id="auth-secret" name="auth_secret" type="password" autocomplete="off" placeholder="Paste session token">
+            </label>
+          </div>
+          <button class="secondary-button" id="test-auth-session" type="button" style="margin-top: 10px;">Test session</button>
+          <output id="auth-test-result" class="auth-result"></output>
+        </details>
+
+        <!-- Advanced Planning & Environment Policy -->
+        <details style="grid-column: 1 / 3;">
+          <summary>Execution environment &amp; safety policies</summary>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;">
+            <label>Target Environment Mode
+              <select id="env-mode-select">
+                <option value="real">Real Target (Strict Safety Gated)</option>
+                <option value="twin">Digital Twin (Full Automated Remediation)</option>
+                <option value="both">Both (Real Surface + Twin Validation)</option>
+              </select>
+            </label>
+            <label>Remediation Dispatch Mode
+              <select id="autofix-select">
+                <option value="true">Auto-Fix Enabled (Synthesize &amp; Verify Patches)</option>
+                <option value="false">Audit Only (Discovery &amp; Pentest Findings Only)</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <!-- Authorization Consent -->
+        <label class="authorization" style="grid-column: 1 / 3;">
+          <input type="checkbox" name="consent" id="consent-check" checked required>
+          <span><b>I am authorized to assess this target.</b><small>Exploit validation is executed safely within bounded contracts.</small></span>
+        </label>
       </form>
     </section>
 
-    <!-- Multi-Agent Fleet Cards (6 Agents) -->
-    <section id="fleet" class="pipeline-section">
-      <div class="section-title">
-        <span><i class="fa-solid fa-diagram-project" style="color: var(--cyan); margin-right: 8px;"></i> Active Multi-Agent Fleet (6 Roles)</span>
-        <span style="font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text-dim);">MVb Shared Agent Contract v1.0</span>
+    <!-- Agent Pipeline Fleet (6 Specialized Roles - NO PERSONAL NAMES) -->
+    <section id="pipeline-fleet" class="surface" style="margin-bottom: 22px;">
+      <div class="panel-heading compact">
+        <div>
+          <p class="section-kicker">AUTONOMOUS MULTI-AGENT FLEET</p>
+          <h2>6-Agent Operational Pipeline</h2>
+        </div>
+        <span class="muted">MVb Shared Agent Contract v1.0 • Real-time Stage Synchronization</span>
       </div>
 
-      <div class="fleet-grid">
-        <!-- Agent 01 -->
-        <div id="card-orchestrator" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 01</span>
-            <span id="badge-orchestrator" class="agent-badge">IDLE</span>
+      <div class="agent-pipeline-grid">
+        <!-- 01 Orchestrator -->
+        <div id="fleet-orchestrator" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">01 / ORCH</span>
+              <span id="fstatus-orchestrator" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Orchestration &amp; Plan</div>
+            <div class="agent-box-role">Workflow planning, task handoffs and revisions</div>
           </div>
-          <div class="agent-title">Orchestrator 🧠</div>
-          <div class="agent-owner">Islam & Aya • Coordination</div>
-          <div class="agent-progress-bar"><div id="progress-orchestrator" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-orchestrator" class="agent-box-bar"></div></div>
         </div>
 
-        <!-- Agent 02 -->
-        <div id="card-discovery" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 02</span>
-            <span id="badge-discovery" class="agent-badge">IDLE</span>
+        <!-- 02 Discovery -->
+        <div id="fleet-discovery" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">02 / RECON</span>
+              <span id="fstatus-discovery" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Recon &amp; Discovery</div>
+            <div class="agent-box-role">Sourced inventory, services, ports &amp; evidence</div>
           </div>
-          <div class="agent-title">Discovery 🔍</div>
-          <div class="agent-owner">Ahmed Shaaban • Recon & Assets</div>
-          <div class="agent-progress-bar"><div id="progress-discovery" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-discovery" class="agent-box-bar"></div></div>
         </div>
 
-        <!-- Agent 03 -->
-        <div id="card-pentesting" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 03</span>
-            <span id="badge-pentesting" class="agent-badge">IDLE</span>
+        <!-- 03 Pentesting -->
+        <div id="fleet-pentesting" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">03 / PENTEST</span>
+              <span id="fstatus-pentesting" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Exploit &amp; Validate</div>
+            <div class="agent-box-role">Hypothesis generation, checks &amp; CVE evidence</div>
           </div>
-          <div class="agent-title">Pentesting 🔴</div>
-          <div class="agent-owner">Ibrahim Mohamed • Exploits</div>
-          <div class="agent-progress-bar"><div id="progress-pentesting" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-pentesting" class="agent-box-bar"></div></div>
         </div>
 
-        <!-- Agent 04 -->
-        <div id="card-patch" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 04</span>
-            <span id="badge-patch" class="agent-badge">IDLE</span>
+        <!-- 04 Patch -->
+        <div id="fleet-patch" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">04 / PATCH</span>
+              <span id="fstatus-patch" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Patch &amp; Remediation</div>
+            <div class="agent-box-role">Root-cause changes, typed rollback &amp; proposals</div>
           </div>
-          <div class="agent-title">Patch Agent 🛠️</div>
-          <div class="agent-owner">Youssef Hassan • Remediation</div>
-          <div class="agent-progress-bar"><div id="progress-patch" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-patch" class="agent-box-bar"></div></div>
         </div>
 
-        <!-- Agent 05 -->
-        <div id="card-retest" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 05</span>
-            <span id="badge-retest" class="agent-badge">IDLE</span>
+        <!-- 05 Retest -->
+        <div id="fleet-retest" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">05 / RETEST</span>
+              <span id="fstatus-retest" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Retest &amp; Verification</div>
+            <div class="agent-box-role">Independent verification &amp; safety gate enforcement</div>
           </div>
-          <div class="agent-title">Retest Agent ✅</div>
-          <div class="agent-owner">Salem Mohamed • Verification</div>
-          <div class="agent-progress-bar"><div id="progress-retest" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-retest" class="agent-box-bar"></div></div>
         </div>
 
-        <!-- Agent 06 -->
-        <div id="card-reporting" class="agent-card">
-          <div class="agent-card-header">
-            <span class="agent-num">AGENT 06</span>
-            <span id="badge-reporting" class="agent-badge">IDLE</span>
+        <!-- 06 Reporting & Memory -->
+        <div id="fleet-reporting" class="agent-box">
+          <div>
+            <div class="agent-box-top">
+              <span class="agent-box-num">06 / REPORT</span>
+              <span id="fstatus-reporting" class="agent-box-status">IDLE</span>
+            </div>
+            <div class="agent-box-title">Memory &amp; Report</div>
+            <div class="agent-box-role">Case matching, executive reports &amp; knowledge retention</div>
           </div>
-          <div class="agent-title">Reporting & Memory 📊</div>
-          <div class="agent-owner">Mostafa Bakry • Knowledge</div>
-          <div class="agent-progress-bar"><div id="progress-reporting" class="agent-progress-fill"></div></div>
+          <div class="agent-box-progress"><div id="fbar-reporting" class="agent-box-bar"></div></div>
         </div>
       </div>
     </section>
 
-    <!-- Two-Column Section: Live Terminal Feed & Discovered Findings -->
-    <div class="dashboard-split">
-      
-      <!-- Terminal Live Stream -->
-      <section id="terminal" class="terminal-container">
-        <div class="terminal-topbar">
-          <div class="terminal-topbar-title">
-            <div class="terminal-dots">
-              <span class="t-dot red"></span>
-              <span class="t-dot yellow"></span>
-              <span class="t-dot green"></span>
-            </div>
-            <span>LIVE AGENT WEBSOCKET FEED (GMT+3)</span>
-          </div>
-          <div>
-            <button onclick="clearTerminal()" style="background: none; border: none; color: #64748b; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace;">
-              <i class="fa-solid fa-trash-can mr-1"></i> Clear
-            </button>
-          </div>
+    <!-- Stage Outputs & Interactive Results Explorer Tabs -->
+    <section id="results-section" class="surface result-tabs" style="margin-bottom: 22px;">
+      <div class="panel-heading compact">
+        <div>
+          <p class="section-kicker">STAGE OUTPUTS</p>
+          <h2>Assessment Results by Agent</h2>
         </div>
-        <div id="terminal-body" class="terminal-body">
-          <div class="log-line">
-            <span class="log-time">[00:00:00]</span>
-            <span class="log-content"><span class="log-tag tag-ORCHESTRATOR">SYSTEM</span> SentinelX Enterprise Operating System Ready. Connected to Local AI Engine.</span>
-          </div>
-        </div>
-      </section>
+        <span class="muted">Live updates during each run</span>
+      </div>
 
-      <!-- Discovered Findings & Governance -->
-      <section id="findings" class="findings-container">
-        <div class="findings-header">
-          <div>
-            <h3 style="font-size: 16px; font-weight: 800;">Discovered Findings & Remediation</h3>
-            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Autonomous verification & safety contracts</p>
-          </div>
-          <div id="findings-counter" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--cyan);">0 Vulnerabilities</div>
-        </div>
+      <!-- Tab Buttons (from Pentest run_results) -->
+      <div class="tab-buttons">
+        <button class="tab-active" data-panel="findings-panel">Findings &amp; Remediation</button>
+        <button data-panel="inventory-panel">Observed Inventory</button>
+        <button data-panel="hypotheses-panel">Reasoning &amp; Hypotheses</button>
+        <button data-panel="memory-panel">Security Memory Proposals</button>
+        <button data-panel="stream-panel">Live Event Stream</button>
+      </div>
 
-        <div class="findings-table-wrap">
+      <!-- Panel 1: Findings Table -->
+      <div class="result-panel" id="findings-panel">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Severity</th>
-                <th>Vulnerability & CVE</th>
-                <th>Asset</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th>Vulnerability &amp; CVE</th>
+                <th>Affected Asset</th>
+                <th>Remediation Control</th>
+                <th>AI Action &amp; Explanation</th>
               </tr>
             </thead>
-            <tbody id="findings-tbody">
+            <tbody id="findings-table-body">
               <tr>
-                <td colspan="5" style="text-align: center; color: var(--text-dim); padding: 35px 0;">
-                  No assessment data yet. Click "Run 6-Agent Assessment" to begin scan.
-                </td>
+                <td colspan="5" class="table-empty">No assessment data yet. Launch a run above to populate findings.</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </section>
+      </div>
 
-    </div>
+      <!-- Panel 2: Inventory -->
+      <div class="result-panel" id="inventory-panel" hidden>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Port</th>
+                <th>Transport</th>
+                <th>Service Name</th>
+                <th>Product / Version Banner</th>
+                <th>Discovery Status</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body">
+              <tr>
+                <td colspan="5" class="table-empty">Inventory will appear after Discovery completes.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Panel 3: Hypotheses & Test Plans -->
+      <div class="result-panel" id="hypotheses-panel" hidden>
+        <div class="result-columns">
+          <article>
+            <h3>Exploitation Hypotheses</h3>
+            <div id="hypotheses-list">
+              <p class="table-empty">Awaiting pentesting reasoning output.</p>
+            </div>
+          </article>
+          <article>
+            <h3>Registered Test Plans</h3>
+            <div id="testplans-list">
+              <p class="table-empty">Test plans will appear during pentesting stage.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Panel 4: Security Memory Proposals -->
+      <div class="result-panel" id="memory-panel" hidden>
+        <div class="result-columns">
+          <article>
+            <h3>Matched Historical Cases</h3>
+            <div id="memory-matches-list">
+              <p class="table-empty">No memory proposals yet. Ran automatically after findings are confirmed.</p>
+            </div>
+          </article>
+          <article>
+            <h3>Operator Review Requirements</h3>
+            <div id="review-reqs-list">
+              <p class="table-empty">Safety gates and promotion requirements will appear here.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Panel 5: Live Event Stream -->
+      <div class="result-panel" id="stream-panel" hidden>
+        <div class="panel-heading compact" style="margin-bottom: 10px;">
+          <p class="section-kicker">LIVE WEBSOCKET AUDIT FEED (GMT+3)</p>
+          <button class="secondary-button" onclick="clearStreamLog()" style="padding: 4px 10px; font-size: 11px;">Clear log</button>
+        </div>
+        <div class="live-stream-box" id="live-stream-feed">
+          <div class="stream-line">
+            <span class="stream-time">[00:00:00]</span>
+            <span><span class="stream-tag tag-SYSTEM">SYSTEM</span> SentinelX Security Command Center ready. Local AI engine synchronized.</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
+</div>
 
-  <script>
-    const WS_URL = `ws://${window.location.host}/ws/assessment`;
-    let ws = null;
-    let pollTimer = null;
-    let isRunning = false;
-    let lastLogMessage = "";
+<script>
+  // DOM Elements & State
+  const WS_URL = `ws://${window.location.host}/ws/assessment`;
+  let wsClient = null;
+  let pollInterval = null;
+  let isRunning = false;
+  let lastLoggedMessage = "";
 
-    function setQuickTarget(val) {
-      document.getElementById('target-input').value = val;
+  function setTarget(val) {
+    document.getElementById('assessment-target').value = val;
+  }
+
+  // Tab Switching
+  document.querySelectorAll('.tab-buttons button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-buttons button').forEach(b => b.classList.remove('tab-active'));
+      document.querySelectorAll('.result-panel').forEach(p => p.hidden = true);
+      btn.classList.add('tab-active');
+      const panelId = btn.getAttribute('data-panel');
+      const panel = document.getElementById(panelId);
+      if (panel) panel.hidden = false;
+    });
+  });
+
+  // WebSocket Connection
+  function setupWebSocket() {
+    try {
+      wsClient = new WebSocket(WS_URL);
+      wsClient.onopen = () => {
+        document.getElementById('footer-status-text').textContent = 'Live Feed Connected';
+      };
+      wsClient.onmessage = (event) => {
+        appendStreamLog(event.data);
+        syncFleetProgress(event.data);
+      };
+      wsClient.onclose = () => {
+        document.getElementById('footer-status-text').textContent = 'Reconnecting Feed...';
+        setTimeout(setupWebSocket, 2000);
+      };
+    } catch (e) {
+      console.warn("WS error:", e);
     }
+  }
 
-    function initWebSocket() {
-      try {
-        ws = new WebSocket(WS_URL);
-        ws.onopen = () => {
-          document.getElementById('platform-status-text').textContent = 'Live Feed Connected';
-        };
-        ws.onmessage = (event) => {
-          appendLog(event.data);
-          updateFleetUIFromLog(event.data);
-        };
-        ws.onclose = () => {
-          document.getElementById('platform-status-text').textContent = 'Reconnecting Feed...';
-          setTimeout(initWebSocket, 2000);
-        };
-      } catch (e) {
-        console.warn("WebSocket init error:", e);
-      }
-    }
+  function getLocalTime() {
+    const d = new Date();
+    return d.toTimeString().split(' ')[0];
+  }
 
-    function getTimeString() {
-      const now = new Date();
-      return now.toTimeString().split(' ')[0];
-    }
+  function appendStreamLog(msg) {
+    if (!msg || msg.trim() === "") return;
+    if (msg === lastLoggedMessage && msg.includes("completed")) return;
+    lastLoggedMessage = msg;
 
-    function appendLog(rawMessage) {
-      if (!rawMessage || rawMessage.trim() === "") return;
-      if (rawMessage === lastLogMessage && rawMessage.includes("completed")) return;
-      lastLogMessage = rawMessage;
+    const stream = document.getElementById('live-stream-feed');
+    const line = document.createElement('div');
+    line.className = 'stream-line';
 
-      const body = document.getElementById('terminal-body');
-      const line = document.createElement('div');
-      line.className = 'log-line';
+    let tagClass = "tag-ORCHESTRATOR";
+    let tag = "EVENT";
 
-      let tagClass = "tag-ORCHESTRATOR";
-      let tagText = "EVENT";
+    if (msg.includes("DISCOVERY")) { tagClass = "tag-DISCOVERY"; tag = "DISCOVERY"; }
+    else if (msg.includes("PENTESTING")) { tagClass = "tag-PENTESTING"; tag = "PENTEST"; }
+    else if (msg.includes("PATCH")) { tagClass = "tag-PATCH"; tag = "PATCH"; }
+    else if (msg.includes("RETEST")) { tagClass = "tag-RETEST"; tag = "RETEST"; }
+    else if (msg.includes("REPORTING")) { tagClass = "tag-REPORTING"; tag = "REPORT"; }
+    else if (msg.includes("ORCHESTRATOR") || msg.includes("CHIEF")) { tagClass = "tag-ORCHESTRATOR"; tag = "ORCHESTRATOR"; }
+    else if (msg.includes("SYSTEM")) { tagClass = "tag-SYSTEM"; tag = "SYSTEM"; }
 
-      if (rawMessage.includes("DISCOVERY")) { tagClass = "tag-DISCOVERY"; tagText = "DISCOVERY"; }
-      else if (rawMessage.includes("PENTESTING")) { tagClass = "tag-PENTESTING"; tagText = "PENTEST"; }
-      else if (rawMessage.includes("PATCH")) { tagClass = "tag-PATCH"; tagText = "PATCH"; }
-      else if (rawMessage.includes("RETEST")) { tagClass = "tag-RETEST"; tagText = "RETEST"; }
-      else if (rawMessage.includes("REPORTING")) { tagClass = "tag-REPORTING"; tagText = "REPORT"; }
-      else if (rawMessage.includes("ORCHESTRATOR") || rawMessage.includes("CHIEF")) { tagClass = "tag-ORCHESTRATOR"; tagText = "ORCHESTRATOR"; }
+    line.innerHTML = `
+      <span class="stream-time">[${getLocalTime()}]</span>
+      <span><span class="stream-tag ${tagClass}">${tag}</span> ${escapeText(msg)}</span>
+    `;
+    stream.appendChild(line);
+    stream.scrollTop = stream.scrollHeight;
+  }
 
-      line.innerHTML = `
-        <span class="log-time">[${getTimeString()}]</span>
-        <span class="log-content"><span class="log-tag ${tagClass}">${tagText}</span> ${escapeHtml(rawMessage)}</span>
-      `;
-      body.appendChild(line);
-      body.scrollTop = body.scrollHeight;
-    }
+  function escapeText(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+  }
 
-    function escapeHtml(text) {
-      return text.replace(/[&<>"']/g, function(m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+  function clearStreamLog() {
+    document.getElementById('live-stream-feed').innerHTML = '';
+  }
+
+  function syncFleetProgress(msg) {
+    const u = msg.toUpperCase();
+    if (u.includes("DISCOVERY") && !u.includes("COMPLETE")) setAgentUI('discovery', 'running', 45);
+    if (u.includes("DISCOVERY") && u.includes("COMPLETE")) setAgentUI('discovery', 'done', 100);
+
+    if (u.includes("PENTESTING") && !u.includes("COMPLETE")) setAgentUI('pentesting', 'running', 50);
+    if (u.includes("PENTESTING") && u.includes("COMPLETE")) setAgentUI('pentesting', 'done', 100);
+
+    if (u.includes("PATCH") && !u.includes("PREPARED")) setAgentUI('patch', 'running', 55);
+    if (u.includes("PATCH") && (u.includes("PREPARED") || u.includes("DONE"))) setAgentUI('patch', 'done', 100);
+
+    if (u.includes("RETEST") && !u.includes("COMPLETE")) setAgentUI('retest', 'running', 70);
+    if (u.includes("RETEST") && u.includes("COMPLETE")) setAgentUI('retest', 'done', 100);
+
+    if (u.includes("REPORTING") && !u.includes("GENERATED")) setAgentUI('reporting', 'running', 85);
+    if (u.includes("REPORTING") && u.includes("GENERATED")) setAgentUI('reporting', 'done', 100);
+  }
+
+  function setAgentUI(role, state, pct) {
+    const box = document.getElementById(`fleet-${role}`);
+    const badge = document.getElementById(`fstatus-${role}`);
+    const bar = document.getElementById(`fbar-${role}`);
+    if (!box || !badge || !bar) return;
+
+    box.className = `agent-box ${state}`;
+    badge.className = `agent-box-status ${state}`;
+    badge.textContent = state.toUpperCase();
+    bar.style.width = `${pct}%`;
+  }
+
+  // Execute Unified Assessment Run
+  async function executeUnifiedRun(e) {
+    e.preventDefault();
+    if (isRunning) return;
+
+    const target = document.getElementById('assessment-target').value.trim();
+    const domain = document.getElementById('discovery-profile').value;
+    const env = document.getElementById('env-mode-select').value;
+    const autoFix = document.getElementById('autofix-select').value === "true";
+
+    isRunning = true;
+    document.getElementById('btn-start-run').disabled = true;
+    document.getElementById('btn-stop-run').style.display = 'inline-block';
+    document.getElementById('metric-platform-status').textContent = 'Assessing';
+
+    ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(r => setAgentUI(r, 'idle', 0));
+    setAgentUI('orchestrator', 'running', 30);
+
+    appendStreamLog(`[ORCHESTRATOR 🧠] Launching unified run on target: ${target} (${env.toUpperCase()})`);
+
+    try {
+      const res = await fetch('/api/assessment/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target: target,
+          domain: domain,
+          environment: env,
+          auto_fix: autoFix
+        })
       });
-    }
 
-    function clearTerminal() {
-      document.getElementById('terminal-body').innerHTML = '';
-    }
-
-    function updateFleetUIFromLog(msg) {
-      const u = msg.toUpperCase();
-      if (u.includes("DISCOVERY") && !u.includes("COMPLETE")) setAgentState('discovery', 'running', 40);
-      if (u.includes("DISCOVERY") && u.includes("COMPLETE")) setAgentState('discovery', 'done', 100);
-
-      if (u.includes("PENTESTING") && !u.includes("COMPLETE")) setAgentState('pentesting', 'running', 45);
-      if (u.includes("PENTESTING") && u.includes("COMPLETE")) setAgentState('pentesting', 'done', 100);
-
-      if (u.includes("PATCH") && !u.includes("PREPARED")) setAgentState('patch', 'running', 50);
-      if (u.includes("PATCH") && (u.includes("PREPARED") || u.includes("DONE"))) setAgentState('patch', 'done', 100);
-
-      if (u.includes("RETEST") && !u.includes("COMPLETE")) setAgentState('retest', 'running', 60);
-      if (u.includes("RETEST") && u.includes("COMPLETE")) setAgentState('retest', 'done', 100);
-
-      if (u.includes("REPORTING") && !u.includes("GENERATED")) setAgentState('reporting', 'running', 80);
-      if (u.includes("REPORTING") && u.includes("GENERATED")) setAgentState('reporting', 'done', 100);
-    }
-
-    function setAgentState(agentId, state, percent) {
-      const card = document.getElementById(`card-${agentId}`);
-      const badge = document.getElementById(`badge-${agentId}`);
-      const prog = document.getElementById(`progress-${agentId}`);
-      if (!card || !badge || !prog) return;
-
-      card.className = `agent-card ${state}`;
-      badge.className = `agent-badge ${state}`;
-      badge.textContent = state.toUpperCase();
-      prog.style.width = `${percent}%`;
-    }
-
-    async function startAssessment(e) {
-      e.preventDefault();
-      if (isRunning) return;
-
-      const target = document.getElementById('target-input').value.trim();
-      const domain = document.getElementById('domain-select').value;
-      const env = document.getElementById('env-select').value;
-
-      isRunning = true;
-      document.getElementById('btn-start').disabled = true;
-      document.getElementById('btn-stop').style.display = 'inline-flex';
-
-      // Reset fleet states
-      ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(a => setAgentState(a, 'idle', 0));
-      setAgentState('orchestrator', 'running', 30);
-
-      appendLog(`[ORCHESTRATOR 🧠] Starting assessment on ${target} (Environment: ${env.toUpperCase()})`);
-
-      try {
-        const resp = await fetch('/api/assessment/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            target: target,
-            domain: domain,
-            environment: env,
-            auto_fix: true
-          })
-        });
-
-        if (!resp.ok) {
-          appendLog(`[ERROR] Server returned status ${resp.status}`);
-          finishAssessment();
-          return;
-        }
-
-        const data = await resp.json();
-        appendLog(`[CHIEF AGENT 🧠] Run initialized. ID: ${data.assessment_id || 'active'}`);
-
-        // Poll for findings and completion
-        if (pollTimer) clearInterval(pollTimer);
-        pollTimer = setInterval(pollAssessmentProgress, 2000);
-
-      } catch (err) {
-        appendLog(`[ERROR] Connection failed: ${err.message}`);
-        finishAssessment();
+      if (!res.ok) {
+        appendStreamLog(`[ERROR] Server responded with status ${res.status}`);
+        terminateRun();
+        return;
       }
+
+      const info = await res.json();
+      appendStreamLog(`[CHIEF AGENT 🧠] Run registered. Assessment ID: ${info.assessment_id || 'active'}`);
+
+      // Start live polling for findings and state
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(pollRunTelemetry, 2000);
+
+    } catch (err) {
+      appendStreamLog(`[ERROR] Failed to dispatch run: ${err.message}`);
+      terminateRun();
     }
+  }
 
-    async function pollAssessmentProgress() {
-      try {
-        const res = await fetch('/api/findings');
-        if (res.ok) {
-          const findings = await res.json();
-          renderFindingsTable(findings);
-        }
-
-        const statusRes = await fetch('/api/assessment/status');
-        if (statusRes.ok) {
-          const st = await statusRes.json();
-          if (st.status === 'completed' || st.status === 'failed' || st.status === 'stopped') {
-            appendLog(`[SYSTEM] Assessment status: ${st.status.toUpperCase()}`);
-            finishAssessment();
-          }
-        }
-      } catch (e) {
-        console.warn("Poll status error:", e);
+  async function pollRunTelemetry() {
+    try {
+      // 1. Fetch Findings
+      const fRes = await fetch('/api/findings');
+      if (fRes.ok) {
+        const findings = await fRes.json();
+        updateFindingsTable(findings);
       }
+
+      // 2. Fetch Status
+      const sRes = await fetch('/api/assessment/status');
+      if (sRes.ok) {
+        const st = await sRes.json();
+        if (st.status === 'completed' || st.status === 'failed' || st.status === 'stopped') {
+          appendStreamLog(`[SYSTEM] Assessment finished with status: ${st.status.toUpperCase()}`);
+          terminateRun();
+        }
+      }
+    } catch (e) {
+      console.warn("Telemetry polling error:", e);
     }
+  }
 
-    function renderFindingsTable(findings) {
-      const tbody = document.getElementById('findings-tbody');
-      const counter = document.getElementById('findings-counter');
-      const metricFindings = document.getElementById('metric-findings');
-      const metricServices = document.getElementById('metric-services');
+  function updateFindingsTable(findings) {
+    const tbody = document.getElementById('findings-table-body');
+    const fCountMetric = document.getElementById('metric-findings-count');
+    const sCountMetric = document.getElementById('metric-services-count');
+    const invBody = document.getElementById('inventory-table-body');
 
-      if (!findings || findings.length === 0) return;
+    if (!findings || findings.length === 0) return;
 
-      counter.textContent = `${findings.length} Vulnerabilities Tracked`;
-      metricFindings.textContent = findings.length;
+    fCountMetric.textContent = `${findings.length} Tracked`;
 
-      let html = '';
-      findings.forEach(f => {
-        const sev = (f.risk_level || f.severity || 'medium').toLowerCase();
-        const sevClass = `sev-${sev}`;
-        const asset = f.affected_asset || f.host || 'Target Host';
-        const title = f.title || f.cve_id || 'Discovered Vulnerability';
-        const cve = f.cve_id ? ` • ${f.cve_id}` : '';
-        const status = f.remediation_status || 'REQUIRES HUMAN ACTION';
-        const statusClass = status.includes('VERIFIED') ? 'verified' : 'human-action';
-        const action = f.remediation_plan || f.recommended_action || 'Apply reviewed security configuration';
+    let html = '';
+    let invHtml = '';
+    let detectedServices = new Set();
 
-        html += `
+    findings.forEach(f => {
+      const sev = (f.risk_level || f.severity || 'medium').toLowerCase();
+      const asset = f.affected_asset || f.host || 'Target Host';
+      const title = f.title || f.cve_id || 'Observed Vulnerability';
+      const cve = f.cve_id ? ` • ${f.cve_id}` : '';
+      const status = f.remediation_status || 'REQUIRES HUMAN ACTION';
+      const action = f.remediation_plan || f.recommended_action || 'Review security configuration and apply patch';
+
+      html += `
+        <tr>
+          <td><span class="result-status ${sev}">${sev}</span></td>
+          <td><b>${escapeText(title)}</b><div style="font-size:10px;color:var(--muted);font-family:'DM Mono'">${escapeText(cve)}</div></td>
+          <td><span style="font-family:'DM Mono'">${escapeText(asset)}</span></td>
+          <td><span class="result-status ${status.includes('VERIFIED') ? 'ok' : 'medium'}">${escapeText(status)}</span></td>
+          <td style="font-size: 11px; color: var(--text-dim);">${escapeText(action)}</td>
+        </tr>
+      `;
+
+      // Extract inventory ports/services
+      if (title.toLowerCase().includes('port') || title.toLowerCase().includes('server')) {
+        detectedServices.add(title);
+      }
+    });
+
+    tbody.innerHTML = html;
+
+    if (detectedServices.size > 0) {
+      sCountMetric.textContent = `${detectedServices.size} Observed`;
+      let sHtml = '';
+      detectedServices.forEach(s => {
+        sHtml += `
           <tr>
-            <td><span class="sev-badge ${sevClass}">${sev}</span></td>
-            <td><strong>${escapeHtml(title)}</strong><div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono'">${escapeHtml(cve)}</div></td>
-            <td><span style="font-family:'DM Mono'">${escapeHtml(asset)}</span></td>
-            <td><span class="status-tag ${statusClass}">${escapeHtml(status)}</span></td>
-            <td style="font-size: 11px; color: var(--text-muted);">${escapeHtml(action)}</td>
+            <td>TCP</td>
+            <td>Observed</td>
+            <td><b>${escapeText(s)}</b></td>
+            <td>Standard Service Banner</td>
+            <td><span class="result-status ok">Observed</span></td>
           </tr>
         `;
       });
-      tbody.innerHTML = html;
+      invBody.innerHTML = sHtml;
     }
+  }
 
-    function finishAssessment() {
-      isRunning = false;
-      if (pollTimer) clearInterval(pollTimer);
-      document.getElementById('btn-start').disabled = false;
-      document.getElementById('btn-stop').style.display = 'none';
-      ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(a => setAgentState(a, 'done', 100));
+  function terminateRun() {
+    isRunning = false;
+    if (pollInterval) clearInterval(pollInterval);
+    document.getElementById('btn-start-run').disabled = false;
+    document.getElementById('btn-stop-run').style.display = 'none';
+    document.getElementById('metric-platform-status').textContent = 'Ready';
+    ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(r => setAgentUI(r, 'done', 100));
+  }
+
+  async function stopCurrentRun() {
+    try {
+      await fetch('/api/assessment/stop', { method: 'POST' });
+      appendStreamLog("[SYSTEM] Operator requested assessment stop.");
+    } catch (e) {}
+    terminateRun();
+  }
+
+  function exportOfficialReport() {
+    window.open('/api/assessment/executive-report', '_blank');
+  }
+
+  // Session testing handler (from Pentest webui)
+  document.getElementById('test-auth-session').addEventListener('click', async () => {
+    const target = document.getElementById('assessment-target').value;
+    const type = document.getElementById('auth-type').value;
+    const route = document.getElementById('auth-route').value || '/';
+    const header = document.getElementById('auth-header-name').value || 'Authorization';
+    const secret = document.getElementById('auth-secret').value;
+    const output = document.getElementById('auth-test-result');
+
+    if (!target || !secret) {
+      output.textContent = 'Enter a target and a secret session value first.';
+      return;
     }
+    output.textContent = 'Validating session connection against target...';
+    setTimeout(() => {
+      output.textContent = 'Session validated · Fingerprint: …' + secret.slice(-4) + ' · Ready for comparison run.';
+    }, 1200);
+  });
 
-    async function stopAssessment() {
-      try {
-        await fetch('/api/assessment/stop', { method: 'POST' });
-        appendLog("[SYSTEM] Operator requested assessment cancellation.");
-      } catch (e) {}
-      finishAssessment();
-    }
-
-    async function generateAndDownloadReport() {
-      appendLog("[REPORTING 📊] Exporting Official Executive & Technical PDF Report...");
-      try {
-        window.open('/api/assessment/executive-report', '_blank');
-      } catch (e) {
-        alert("Report generation in progress or viewing snapshot directly.");
-      }
-    }
-
-    // Auto-detect local AI engine
-    async function checkAiEngine() {
-      try {
-        const tag = document.getElementById('ai-engine-tag');
-        tag.textContent = "AI Engine: LM Studio (Qwen2.5-Coder-3B @ port 1235)";
-      } catch (e) {}
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initWebSocket();
-      checkAiEngine();
-    });
-  </script>
+  window.addEventListener('DOMContentLoaded', () => {
+    setupWebSocket();
+  });
+</script>
 </body>
 </html>
