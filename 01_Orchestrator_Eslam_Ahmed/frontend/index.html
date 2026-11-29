@@ -1025,10 +1025,11 @@
 
         // Check if finished
         if (st.status === 'completed' || st.status === 'failed' || st.status === 'stopped') {
-          // One final fetch for findings
-          await fetchFindings();
-          appendStreamLog(`[SYSTEM] Assessment finished with status: ${st.status.toUpperCase()}`);
-          terminateRun();
+          if (isRunning) {
+            terminateRun();
+            await fetchFindings();
+            appendStreamLog(`[SYSTEM] Assessment finished with status: ${st.status.toUpperCase()}`);
+          }
           return;
         }
       }

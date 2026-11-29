@@ -76,7 +76,7 @@ async def _scan(host: str, ports: list[int], timeout: float, concurrency: int) -
     capability="port_discovery",
     priority=20,
     requires=("host",),
-    profiles=("safe", "network", "full"),
+    profiles=("safe", "web", "network", "full"),
     order=20,
 )
 def tcp_scan(ctx: ToolContext) -> ToolResult:

@@ -15,20 +15,42 @@ _PARENT_DIR = Path(__file__).resolve().parents[3]
 DISCOVERY_PROJECT = _PARENT_DIR / "02_Discovery_Agent_Ahmed_Shaaban"
 
 
-@lru_cache(maxsize=1)
-def _discovery_api() -> tuple[Any, Any]:
-    """Load Discovery lazily."""
+def _setup_discovery_namespace():
+    """Ensure 02_Discovery_Agent packages and namespaces are importable alongside orchestrator."""
     if not DISCOVERY_PROJECT.is_dir():
         raise RuntimeError(f"Discovery Agent project was not found at {DISCOVERY_PROJECT}.")
+    
     project_path = str(DISCOVERY_PROJECT)
     if project_path not in sys.path:
         sys.path.insert(0, project_path)
+
+    import app
+    disc_app_path = str(DISCOVERY_PROJECT / "app")
+    if hasattr(app, "__path__") and disc_app_path not in app.__path__:
+        try:
+            app.__path__.append(disc_app_path)
+        except Exception:
+            pass
+
+    try:
+        import app.agents
+        disc_agents_path = str(DISCOVERY_PROJECT / "app" / "agents")
+        if hasattr(app.agents, "__path__") and disc_agents_path not in app.agents.__path__:
+            app.agents.__path__.append(disc_agents_path)
+    except Exception:
+        pass
+
+
+@lru_cache(maxsize=1)
+def _discovery_api() -> tuple[Any, Any]:
+    """Load Discovery lazily."""
+    _setup_discovery_namespace()
     try:
         from app.agents.graph import run_discovery
         from app.contracts import default_discovery_input
     except ImportError as exc:
         raise RuntimeError(
-            "Discovery Agent dependencies are unavailable in Python environment."
+            f"Discovery Agent dependencies could not be imported: {exc}"
         ) from exc
     return default_discovery_input, run_discovery
 

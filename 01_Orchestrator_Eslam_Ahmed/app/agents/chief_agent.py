@@ -287,6 +287,10 @@ class ChiefSecurityAgent:
             auth_config = state.get("run_request", {}).get("auth_config")
             runtime_headers = state.get("run_request", {}).get("runtime_headers")
 
+            # Real-time event forwarder to UI websocket
+            def on_discovery_event(event_text: str):
+                manager.broadcast_sync(f"[DISCOVERY 🔍] {event_text}")
+
             # Run discovery with 50 tools and optional multi-role sessions
             discovery_result = discovery.run(
                 target=state["target"],
@@ -295,6 +299,7 @@ class ChiefSecurityAgent:
                 auth_config=auth_config,
                 runtime_headers=runtime_headers,
                 auth_sessions=auth_sessions,
+                on_event=on_discovery_event,
             )
 
             # Parse results into MVb format
