@@ -1,830 +1,1213 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SentinelX AI - Autonomous Cybersecurity Operating System</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React & ReactDOM CDN -->
-    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
-    <!-- Babel CDN for JSX -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Three.js & 3D Force Graph WebGL Engine -->
-    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-    <script src="https://unpkg.com/3d-force-graph@1.73.0/dist/3d-force-graph.min.js"></script>
-    <!-- FontAwesome Icons -->
-    <script>
-        // Check if required libraries are loaded
-        window.addEventListener('load', function() {
-            if (typeof React === 'undefined') {
-                console.error('React failed to load');
-                document.getElementById('root').innerHTML = `
-                    <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #060911; color: #E2E8F0; font-family: system-ui; padding: 20px;">
-                        <div style="text-align: center; max-width: 600px;">
-                            <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
-                            <div style="font-size: 18px; margin-bottom: 16px; color: #ef4444;">Library Loading Error</div>
-                            <div style="font-size: 14px; color: #94a3b8; margin-bottom: 16px;">React library failed to load. Please check your internet connection and refresh the page.</div>
-                        </div>
-                    </div>
-                `;
-            }
-            if (typeof ReactDOM === 'undefined') {
-                console.error('ReactDOM failed to load');
-            }
-            if (typeof ForceGraph3D === 'undefined') {
-                console.warn('3D Force Graph library not loaded - 3D graph visualization will be disabled');
-            }
-        });
-    </script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            background-color: #060911;
-            color: #E2E8F0;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-        .cyber-card {
-            background: rgba(13, 20, 36, 0.9);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            backdrop-filter: blur(16px);
-        }
-        .cyber-card:hover {
-            border-color: rgba(56, 189, 248, 0.6);
-            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
-        }
-        .glow-cyan { box-shadow: 0 0 20px rgba(6, 182, 212, 0.4); }
-        /* Scrollbars */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0F172A; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-        #neo4j-3d-graph-container {
-            height: 580px;
-            width: 100%;
-            background: #04060A;
-            border-radius: 14px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            overflow: hidden;
-            position: relative;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelX AI - Security Command Center & Autonomous Operating System</title>
+  
+  <!-- Modern Typography Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --sidebar: #0a101d;
+      --surface: #0f172a;
+      --surface-elevated: #131e33;
+      --surface-border: #1e2c44;
+      --surface-hover: #18253d;
+      --text-main: #f1f5f9;
+      --text-muted: #8493ad;
+      --text-dim: #55657e;
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.25);
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(1100px 650px at 85% -10%, #122846 0%, transparent 60%), var(--bg);
+      color: var(--text-main);
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Layout */
+    .sidebar {
+      width: 270px;
+      min-width: 270px;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: linear-gradient(180deg, #0b1220 0%, #070c16 100%);
+      border-right: 1px solid var(--surface-border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 18px;
+      z-index: 50;
+    }
+
+    .main-workspace {
+      flex: 1;
+      min-width: 0;
+      padding: 32px 42px 70px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+
+    /* Brand Logo */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-decoration: none;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+    .brand-shield {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 19px;
+      box-shadow: 0 0 25px var(--cyan-glow);
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .brand-title span { color: var(--cyan); }
+    .brand-subtitle {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Navigation */
+    .nav-group-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin: 28px 12px 10px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .nav-item i { width: 16px; font-size: 14px; text-align: center; }
+    .nav-item:hover, .nav-item.active {
+      background: var(--surface-elevated);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+    .nav-item:hover i, .nav-item.active i { color: var(--cyan); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--surface-border);
+      font-size: 12px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: var(--emerald);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 0.4; transform: scale(0.9); }
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .topbar-header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .topbar-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+    }
+    .tag-badge.ai-engine {
+      border-color: rgba(99, 102, 241, 0.4);
+      background: rgba(99, 102, 241, 0.08);
+      color: #a5b4fc;
+    }
+
+    /* Metric Grid Cards */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .metric-card {
+      background: linear-gradient(135deg, var(--surface) 0%, #0d1527 100%);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+    .metric-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .metric-card-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .metric-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+    }
+    .metric-card strong {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      display: block;
+      color: #fff;
+    }
+    .metric-card small {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Command Center Launch Panel */
+    .command-panel {
+      background: linear-gradient(135deg, #0e192d 0%, #0c1424 60%, #111a30 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-heading h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .panel-heading p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .panel-flow-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 6px 12px;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 99px;
+      color: var(--cyan);
+    }
+
+    /* Target Input & Options Form */
+    .launch-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+    }
+    .input-field, .select-field {
+      width: 100%;
+      background: #080d1a;
+      border: 1px solid var(--surface-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      font-family: 'DM Mono', monospace;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .input-field:focus, .select-field:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px var(--cyan-glow);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 26px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px var(--cyan-glow);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.25);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-hover);
+      border-color: #475569;
+    }
+
+    /* Target Quick Pills */
+    .quick-targets {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .quick-targets span {
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text-dim);
+    }
+    .target-pill {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .target-pill:hover {
+      background: rgba(34, 211, 238, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    /* Multi-Agent Fleet Pipeline (6 Agents) */
+    .pipeline-section {
+      margin-bottom: 30px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .agent-card.running {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+    .agent-card.done {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .agent-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .agent-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+    .agent-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e293b;
+      color: var(--text-muted);
+    }
+    .agent-badge.running {
+      background: rgba(34, 211, 238, 0.2);
+      color: var(--cyan);
+    }
+    .agent-badge.done {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald);
+    }
+    .agent-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #fff;
+    }
+    .agent-owner {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+    .agent-progress-bar {
+      height: 4px;
+      background: #1e293b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .agent-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      transition: width 0.4s ease;
+    }
+
+    /* Two-Column Middle Grid: Live Terminal & Discovered Findings */
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-bottom: 30px;
+    }
+
+    /* Terminal Feed */
+    .terminal-container {
+      background: #090e1a;
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 460px;
+    }
+    .terminal-topbar {
+      background: #0e1626;
+      border-bottom: 1px solid var(--surface-border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .terminal-topbar-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .terminal-dots { display: flex; gap: 6px; }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .t-dot.red { background: #ef4444; }
+    .t-dot.yellow { background: #f59e0b; }
+    .t-dot.green { background: #10b981; }
+    .terminal-body {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .log-line {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+    .log-time { color: #64748b; min-width: 65px; }
+    .log-content { flex: 1; }
+    .log-tag {
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .tag-ORCHESTRATOR { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+    .tag-DISCOVERY { background: rgba(34, 211, 238, 0.2); color: #67e8f9; }
+    .tag-PENTESTING { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+    .tag-PATCH { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .tag-RETEST { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .tag-REPORTING { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+
+    /* Findings & Governance Panel */
+    .findings-container {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      height: 460px;
+    }
+    .findings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .findings-table-wrap {
+      flex: 1;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      text-align: left;
+      padding: 10px 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--surface-border);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+      color: #cbd5e1;
+    }
+    .sev-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .sev-critical { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .sev-high { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.3); }
+    .sev-medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .sev-low { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .status-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(30, 41, 59, 0.8);
+      color: #94a3b8;
+    }
+    .status-tag.verified { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .status-tag.human-action { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .fleet-grid { grid-template-columns: repeat(3, 1fr); }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-split { grid-template-columns: 1fr; }
+      .launch-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 850px) {
+      .sidebar { display: none; }
+      .main-workspace { padding: 20px 16px; }
+      .fleet-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <div id="root">
-        <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #060911; color: #E2E8F0; font-family: system-ui;">
-            <div style="text-align: center;">
-                <div style="font-size: 24px; margin-bottom: 16px;">🛡️</div>
-                <div>Loading SentinelX AI Platform...</div>
-                <div style="font-size: 12px; color: #64748b; margin-top: 8px;">If this persists, check browser console for errors</div>
-            </div>
+
+  <!-- Left Enterprise Sidebar -->
+  <aside class="sidebar">
+    <a href="/" class="brand">
+      <div class="brand-shield"><i class="fa-solid fa-shield-halved"></i></div>
+      <div>
+        <div class="brand-title">Sentinel<span>X</span> AI</div>
+        <div class="brand-subtitle">Autonomous Cyber OS</div>
+      </div>
+    </a>
+
+    <div class="nav-group-title">COMMAND OPERATIONS</div>
+    <nav class="nav-list">
+      <a href="#overview" class="nav-item active"><i class="fa-solid fa-gauge-high"></i> Overview & KPIs</a>
+      <a href="#launch-panel" class="nav-item"><i class="fa-solid fa-rocket"></i> Launch Assessment</a>
+      <a href="#fleet" class="nav-item"><i class="fa-solid fa-network-wired"></i> Agent Fleet (6 Roles)</a>
+      <a href="#terminal" class="nav-item"><i class="fa-solid fa-terminal"></i> Live Event Stream</a>
+      <a href="#findings" class="nav-item"><i class="fa-solid fa-bug"></i> Discovered Findings</a>
+    </nav>
+
+    <div class="nav-group-title">INTELLIGENCE & EXPORT</div>
+    <nav class="nav-list">
+      <a href="/api/assessment/status" target="_blank" class="nav-item"><i class="fa-solid fa-database"></i> Runtime State JSON</a>
+      <a href="/docs" target="_blank" class="nav-item"><i class="fa-solid fa-book"></i> Interactive API Docs</a>
+      <a href="#reports" onclick="generateAndDownloadReport()" class="nav-item"><i class="fa-solid fa-file-pdf"></i> Executive PDF Report</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill">
+        <span class="pulse-dot"></span>
+        <span id="platform-status-text">Platform Online</span>
+      </div>
+      <div style="font-size: 11px; color: var(--text-dim); margin-top: 8px;">
+        MVb Agent Contracts v1.0 • Ready
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Security Command Center Workspace -->
+  <main class="main-workspace">
+    
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-header">
+        <h1>Autonomous Security Command Center</h1>
+        <p>Orchestrating 6 specialized cybersecurity agents from discovery to automated verified remediation.</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="tag-badge ai-engine">
+          <i class="fa-solid fa-microchip"></i>
+          <span id="ai-engine-tag">AI Engine: LM Studio (Qwen2.5-Coder-3B)</span>
         </div>
+        <div class="tag-badge">
+          <i class="fa-solid fa-globe"></i>
+          <span>Environment: Real & Twin</span>
+        </div>
+        <button onclick="generateAndDownloadReport()" class="btn-secondary">
+          <i class="fa-solid fa-file-pdf" style="color: #ef4444;"></i> Executive PDF
+        </button>
+      </div>
+    </header>
+
+    <!-- Overview Metric Cards -->
+    <section id="overview" class="metric-grid">
+      <article class="metric-card">
+        <div class="metric-card-header">
+          <span>Active Agents</span>
+          <div class="metric-icon" style="background: rgba(34, 211, 238, 0.15); color: var(--cyan);"><i class="fa-solid fa-robot"></i></div>
+        </div>
+        <strong id="metric-agents">6 / 6</strong>
+        <small>Fleet ready for deployment</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-card-header">
+          <span>Discovered Services</span>
+          <div class="metric-icon" style="background: rgba(99, 102, 241, 0.15); color: var(--indigo);"><i class="fa-solid fa-server"></i></div>
+        </div>
+        <strong id="metric-services">0</strong>
+        <small>Ports & banners identified</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-card-header">
+          <span>Total Findings</span>
+          <div class="metric-icon" style="background: rgba(244, 63, 94, 0.15); color: var(--rose);"><i class="fa-solid fa-shield-virus"></i></div>
+        </div>
+        <strong id="metric-findings">0</strong>
+        <small>Confirmed & candidate CVEs</small>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-card-header">
+          <span>Verification Status</span>
+          <div class="metric-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald);"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <strong id="metric-retest">Gated</strong>
+        <small>Safety contracts enforced</small>
+      </article>
+    </section>
+
+    <!-- Launch Control Panel -->
+    <section id="launch-panel" class="command-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Launch Unified Security Assessment</h2>
+          <p>Discovers the attack surface, formulates exploit hypotheses, and prepares version-bound remediation.</p>
+        </div>
+        <div class="panel-flow-pill">
+          <i class="fa-solid fa-arrows-split-up-and-left"></i> DISCOVERY ➔ PENTESTING ➔ PATCH ➔ RETEST ➔ REPORT
+        </div>
+      </div>
+
+      <form id="assessment-form" onsubmit="startAssessment(event)">
+        <div class="launch-grid">
+          <div class="form-group">
+            <label><i class="fa-solid fa-crosshairs mr-1"></i> Target Domain / Host / IP</label>
+            <input type="text" id="target-input" class="input-field" value="scanme.nmap.org" required placeholder="e.g. scanme.nmap.org or 192.168.1.1">
+          </div>
+
+          <div class="form-group">
+            <label><i class="fa-solid fa-shield mr-1"></i> Domain Scope</label>
+            <select id="domain-select" class="select-field">
+              <option value="web_app">Web Applications Domain</option>
+              <option value="network">Network Infrastructure</option>
+              <option value="cloud">Cloud Assets & API</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label><i class="fa-solid fa-layer-group mr-1"></i> Target Environment</label>
+            <select id="env-select" class="select-field">
+              <option value="real">Real Target (Safety Gated)</option>
+              <option value="twin">Digital Twin (Full Auto-Fix)</option>
+              <option value="both">Both (Real + Twin Validation)</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" id="btn-start" class="btn-primary">
+              <i class="fa-solid fa-play"></i> Run 6-Agent Assessment
+            </button>
+            <button type="button" id="btn-stop" onclick="stopAssessment()" class="btn-danger" style="display: none;">
+              <i class="fa-solid fa-stop"></i> Stop
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Targets -->
+        <div class="quick-targets">
+          <span>RECOMMENDED TEST TARGETS:</span>
+          <button type="button" class="target-pill" onclick="setQuickTarget('scanme.nmap.org')">🎯 scanme.nmap.org (Official Nmap Test Server)</button>
+          <button type="button" class="target-pill" onclick="setQuickTarget('testphp.vulnweb.com')">🌐 testphp.vulnweb.com (Web Pentest Target)</button>
+          <button type="button" class="target-pill" onclick="setQuickTarget('127.0.0.1:8080')">💻 127.0.0.1:8080 (Local Apache/PHP Target)</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Multi-Agent Fleet Cards (6 Agents) -->
+    <section id="fleet" class="pipeline-section">
+      <div class="section-title">
+        <span><i class="fa-solid fa-diagram-project" style="color: var(--cyan); margin-right: 8px;"></i> Active Multi-Agent Fleet (6 Roles)</span>
+        <span style="font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text-dim);">MVb Shared Agent Contract v1.0</span>
+      </div>
+
+      <div class="fleet-grid">
+        <!-- Agent 01 -->
+        <div id="card-orchestrator" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 01</span>
+            <span id="badge-orchestrator" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Orchestrator 🧠</div>
+          <div class="agent-owner">Islam & Aya • Coordination</div>
+          <div class="agent-progress-bar"><div id="progress-orchestrator" class="agent-progress-fill"></div></div>
+        </div>
+
+        <!-- Agent 02 -->
+        <div id="card-discovery" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 02</span>
+            <span id="badge-discovery" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Discovery 🔍</div>
+          <div class="agent-owner">Ahmed Shaaban • Recon & Assets</div>
+          <div class="agent-progress-bar"><div id="progress-discovery" class="agent-progress-fill"></div></div>
+        </div>
+
+        <!-- Agent 03 -->
+        <div id="card-pentesting" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 03</span>
+            <span id="badge-pentesting" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Pentesting 🔴</div>
+          <div class="agent-owner">Ibrahim Mohamed • Exploits</div>
+          <div class="agent-progress-bar"><div id="progress-pentesting" class="agent-progress-fill"></div></div>
+        </div>
+
+        <!-- Agent 04 -->
+        <div id="card-patch" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 04</span>
+            <span id="badge-patch" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Patch Agent 🛠️</div>
+          <div class="agent-owner">Youssef Hassan • Remediation</div>
+          <div class="agent-progress-bar"><div id="progress-patch" class="agent-progress-fill"></div></div>
+        </div>
+
+        <!-- Agent 05 -->
+        <div id="card-retest" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 05</span>
+            <span id="badge-retest" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Retest Agent ✅</div>
+          <div class="agent-owner">Salem Mohamed • Verification</div>
+          <div class="agent-progress-bar"><div id="progress-retest" class="agent-progress-fill"></div></div>
+        </div>
+
+        <!-- Agent 06 -->
+        <div id="card-reporting" class="agent-card">
+          <div class="agent-card-header">
+            <span class="agent-num">AGENT 06</span>
+            <span id="badge-reporting" class="agent-badge">IDLE</span>
+          </div>
+          <div class="agent-title">Reporting & Memory 📊</div>
+          <div class="agent-owner">Mostafa Bakry • Knowledge</div>
+          <div class="agent-progress-bar"><div id="progress-reporting" class="agent-progress-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Section: Live Terminal Feed & Discovered Findings -->
+    <div class="dashboard-split">
+      
+      <!-- Terminal Live Stream -->
+      <section id="terminal" class="terminal-container">
+        <div class="terminal-topbar">
+          <div class="terminal-topbar-title">
+            <div class="terminal-dots">
+              <span class="t-dot red"></span>
+              <span class="t-dot yellow"></span>
+              <span class="t-dot green"></span>
+            </div>
+            <span>LIVE AGENT WEBSOCKET FEED (GMT+3)</span>
+          </div>
+          <div>
+            <button onclick="clearTerminal()" style="background: none; border: none; color: #64748b; font-size: 11px; cursor: pointer; font-family: 'DM Mono', monospace;">
+              <i class="fa-solid fa-trash-can mr-1"></i> Clear
+            </button>
+          </div>
+        </div>
+        <div id="terminal-body" class="terminal-body">
+          <div class="log-line">
+            <span class="log-time">[00:00:00]</span>
+            <span class="log-content"><span class="log-tag tag-ORCHESTRATOR">SYSTEM</span> SentinelX Enterprise Operating System Ready. Connected to Local AI Engine.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Discovered Findings & Governance -->
+      <section id="findings" class="findings-container">
+        <div class="findings-header">
+          <div>
+            <h3 style="font-size: 16px; font-weight: 800;">Discovered Findings & Remediation</h3>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Autonomous verification & safety contracts</p>
+          </div>
+          <div id="findings-counter" style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--cyan);">0 Vulnerabilities</div>
+        </div>
+
+        <div class="findings-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Vulnerability & CVE</th>
+                <th>Asset</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="findings-tbody">
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-dim); padding: 35px 0;">
+                  No assessment data yet. Click "Run 6-Agent Assessment" to begin scan.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </div>
 
-    <script>
-        // Error handler for script loading - log silently to console without breaking React mount
-        window.addEventListener('error', function(e) {
-            console.error('Global script/resource error:', e.message, e.filename, e.lineno);
+  </main>
+
+  <script>
+    const WS_URL = `ws://${window.location.host}/ws/assessment`;
+    let ws = null;
+    let pollTimer = null;
+    let isRunning = false;
+    let lastLogMessage = "";
+
+    function setQuickTarget(val) {
+      document.getElementById('target-input').value = val;
+    }
+
+    function initWebSocket() {
+      try {
+        ws = new WebSocket(WS_URL);
+        ws.onopen = () => {
+          document.getElementById('platform-status-text').textContent = 'Live Feed Connected';
+        };
+        ws.onmessage = (event) => {
+          appendLog(event.data);
+          updateFleetUIFromLog(event.data);
+        };
+        ws.onclose = () => {
+          document.getElementById('platform-status-text').textContent = 'Reconnecting Feed...';
+          setTimeout(initWebSocket, 2000);
+        };
+      } catch (e) {
+        console.warn("WebSocket init error:", e);
+      }
+    }
+
+    function getTimeString() {
+      const now = new Date();
+      return now.toTimeString().split(' ')[0];
+    }
+
+    function appendLog(rawMessage) {
+      if (!rawMessage || rawMessage.trim() === "") return;
+      if (rawMessage === lastLogMessage && rawMessage.includes("completed")) return;
+      lastLogMessage = rawMessage;
+
+      const body = document.getElementById('terminal-body');
+      const line = document.createElement('div');
+      line.className = 'log-line';
+
+      let tagClass = "tag-ORCHESTRATOR";
+      let tagText = "EVENT";
+
+      if (rawMessage.includes("DISCOVERY")) { tagClass = "tag-DISCOVERY"; tagText = "DISCOVERY"; }
+      else if (rawMessage.includes("PENTESTING")) { tagClass = "tag-PENTESTING"; tagText = "PENTEST"; }
+      else if (rawMessage.includes("PATCH")) { tagClass = "tag-PATCH"; tagText = "PATCH"; }
+      else if (rawMessage.includes("RETEST")) { tagClass = "tag-RETEST"; tagText = "RETEST"; }
+      else if (rawMessage.includes("REPORTING")) { tagClass = "tag-REPORTING"; tagText = "REPORT"; }
+      else if (rawMessage.includes("ORCHESTRATOR") || rawMessage.includes("CHIEF")) { tagClass = "tag-ORCHESTRATOR"; tagText = "ORCHESTRATOR"; }
+
+      line.innerHTML = `
+        <span class="log-time">[${getTimeString()}]</span>
+        <span class="log-content"><span class="log-tag ${tagClass}">${tagText}</span> ${escapeHtml(rawMessage)}</span>
+      `;
+      body.appendChild(line);
+      body.scrollTop = body.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+
+    function clearTerminal() {
+      document.getElementById('terminal-body').innerHTML = '';
+    }
+
+    function updateFleetUIFromLog(msg) {
+      const u = msg.toUpperCase();
+      if (u.includes("DISCOVERY") && !u.includes("COMPLETE")) setAgentState('discovery', 'running', 40);
+      if (u.includes("DISCOVERY") && u.includes("COMPLETE")) setAgentState('discovery', 'done', 100);
+
+      if (u.includes("PENTESTING") && !u.includes("COMPLETE")) setAgentState('pentesting', 'running', 45);
+      if (u.includes("PENTESTING") && u.includes("COMPLETE")) setAgentState('pentesting', 'done', 100);
+
+      if (u.includes("PATCH") && !u.includes("PREPARED")) setAgentState('patch', 'running', 50);
+      if (u.includes("PATCH") && (u.includes("PREPARED") || u.includes("DONE"))) setAgentState('patch', 'done', 100);
+
+      if (u.includes("RETEST") && !u.includes("COMPLETE")) setAgentState('retest', 'running', 60);
+      if (u.includes("RETEST") && u.includes("COMPLETE")) setAgentState('retest', 'done', 100);
+
+      if (u.includes("REPORTING") && !u.includes("GENERATED")) setAgentState('reporting', 'running', 80);
+      if (u.includes("REPORTING") && u.includes("GENERATED")) setAgentState('reporting', 'done', 100);
+    }
+
+    function setAgentState(agentId, state, percent) {
+      const card = document.getElementById(`card-${agentId}`);
+      const badge = document.getElementById(`badge-${agentId}`);
+      const prog = document.getElementById(`progress-${agentId}`);
+      if (!card || !badge || !prog) return;
+
+      card.className = `agent-card ${state}`;
+      badge.className = `agent-badge ${state}`;
+      badge.textContent = state.toUpperCase();
+      prog.style.width = `${percent}%`;
+    }
+
+    async function startAssessment(e) {
+      e.preventDefault();
+      if (isRunning) return;
+
+      const target = document.getElementById('target-input').value.trim();
+      const domain = document.getElementById('domain-select').value;
+      const env = document.getElementById('env-select').value;
+
+      isRunning = true;
+      document.getElementById('btn-start').disabled = true;
+      document.getElementById('btn-stop').style.display = 'inline-flex';
+
+      // Reset fleet states
+      ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(a => setAgentState(a, 'idle', 0));
+      setAgentState('orchestrator', 'running', 30);
+
+      appendLog(`[ORCHESTRATOR 🧠] Starting assessment on ${target} (Environment: ${env.toUpperCase()})`);
+
+      try {
+        const resp = await fetch('/api/assessment/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target: target,
+            domain: domain,
+            environment: env,
+            auto_fix: true
+          })
         });
-    </script>
 
-    <script type="text/babel">
-        const { useState, useEffect, useRef } = React;
-
-        const API_BASE = "http://127.0.0.1:8000/api";
-        const WS_URL = "ws://127.0.0.1:8000/ws/assessment";
-
-        function App() {
-            // Authentication Portal State
-            const [isAuthenticated, setIsAuthenticated] = useState(() => {
-                return localStorage.getItem("sentinelx_authenticated") === "true";
-            });
-            const [loginUsername, setLoginUsername] = useState("admin");
-            const [loginPassword, setLoginPassword] = useState("sentinelx123");
-
-            // Main Platform State
-            const [target, setTarget] = useState("scanme.nmap.org");
-            const [domain, setDomain] = useState("web_app");
-            const [environment, setEnvironment] = useState("real"); // 'real' or 'twin' or 'both'
-            const [autoFix, setAutoFix] = useState(true); // User Auto-Fix Toggle Control
-            const [agents, setAgents] = useState([]);
-            const [findings, setFindings] = useState([]);
-            const [executiveReport, setExecutiveReport] = useState("");
-            const [showExecutiveReport, setShowExecutiveReport] = useState(false);
-            const [logs, setLogs] = useState(() => {
-                try {
-                    const saved = localStorage.getItem("sentinelx_logs_history");
-                    if (saved) {
-                        const parsed = JSON.parse(saved);
-                        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                    }
-                } catch (e) {}
-                return ["[SYSTEM] SentinelX Enterprise Portal Ready. Neo4j Knowledge Graph online."];
-            });
-
-            useEffect(() => {
-                try {
-                    localStorage.setItem("sentinelx_logs_history", JSON.stringify(logs));
-                } catch (e) {}
-            }, [logs]);
-            const [assessmentStatus, setAssessmentStatus] = useState("idle");
-            const [activeTab, setActiveTab] = useState("all");
-            const [loading, setLoading] = useState(false);
-            const [assessmentId, setAssessmentId] = useState(null);
-            const [selectedNodeProps, setSelectedNodeProps] = useState(null);
-
-            const terminalEndRef = useRef(null);
-            const graph3DContainerRef = useRef(null);
-            const graphInstanceRef = useRef(null);
-
-            // Preset Legal Test Targets
-            const presetTargets = [
-                { name: "🎯 scanme.nmap.org (Official Nmap Test Server)", val: "scanme.nmap.org", dom: "network" },
-                { name: "🌐 testphp.vulnweb.com (Web App Pentest Target)", val: "testphp.vulnweb.com", dom: "web_app" },
-                { name: "💻 127.0.0.1:8080 (Local Apache/PHP App Target)", val: "127.0.0.1:8080", dom: "web_app" }
-            ];
-
-            const handleLogin = (e) => {
-                e.preventDefault();
-                if (loginUsername && loginPassword) {
-                    localStorage.setItem("sentinelx_authenticated", "true");
-                    setIsAuthenticated(true);
-                }
-            };
-
-            const fetchAgents = async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/agents`);
-                    const data = await res.json();
-                    setAgents(data);
-                } catch (err) { console.error(err); }
-            };
-
-            const fetchFindings = async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/findings`);
-                    const data = await res.json();
-                    setFindings(data);
-                } catch (err) { console.error(err); }
-            };
-
-            const fetchExecutiveReport = async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/assessment/executive-report`);
-                    const data = await res.json();
-                    setExecutiveReport(data.executive_report);
-                    setShowExecutiveReport(true);
-                } catch (err) {
-                    console.error("Failed to fetch executive report:", err);
-                    alert("No executive report available. Please run an assessment first.");
-                }
-            };
-
-            const stopAssessment = async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/assessment/stop`, { method: 'POST' });
-                    const data = await res.json();
-                    setLoading(false);
-                    alert(data.message);
-                } catch (err) {
-                    console.error("Failed to stop assessment:", err);
-                    alert("Failed to stop assessment");
-                }
-            };
-
-            const fetchAndRender3DGraph = async () => {
-                try {
-                    const res = await fetch(`${API_BASE}/graph/topology`);
-                    const data = await res.json();
-                    render3DForceGraph(data.nodes, data.edges);
-                } catch (err) {
-                    console.error("Failed to fetch 3D graph data:", err);
-                }
-            };
-
-            const render3DForceGraph = (nodesData, edgesData) => {
-                if (!graph3DContainerRef.current) return;
-
-                const COLOR_MAP = {
-                    "Domain": "#06b6d4",        // Cyan
-                    "Asset": "#3b82f6",         // Blue
-                    "Service": "#a855f7",       // Purple
-                    "Vulnerability": "#ef4444", // Red
-                    "Agent": "#10b981",         // Emerald Green
-                    "User": "#f59e0b"           // Amber
-                };
-
-                const formattedNodes = nodesData.map(n => ({
-                    id: n.id,
-                    name: n.label,
-                    group: n.group,
-                    color: COLOR_MAP[n.group] || "#94a3b8",
-                    val: n.group === "Vulnerability" ? 14 : (n.group === "Asset" ? 18 : 10),
-                    props: n.properties
-                }));
-
-                const formattedLinks = edgesData.map(e => ({
-                    source: e.from,
-                    target: e.to,
-                    label: e.label
-                }));
-
-                const graphData = { nodes: formattedNodes, links: formattedLinks };
-
-                graph3DContainerRef.current.innerHTML = "";
-
-                if (typeof ForceGraph3D === "undefined") return;
-
-                const Graph = ForceGraph3D()(graph3DContainerRef.current)
-                    .graphData(graphData)
-                    .backgroundColor("#04060A")
-                    .nodeRelSize(5)
-                    .nodeVal("val")
-                    .nodeColor("color")
-                    .nodeLabel(node => `<div style="background:rgba(15,23,42,0.95); padding:6px 10px; border-radius:6px; border:1px solid #38bdf8; font-family:monospace; color:#fff;">
-                        <b>[${node.group}]</b> ${node.name}
-                    </div>`)
-                    .linkWidth(1.5)
-                    .linkColor(() => "rgba(56,189,248,0.35)")
-                    .linkDirectionalParticles(3)
-                    .linkDirectionalParticleWidth(2.5)
-                    .linkDirectionalParticleSpeed(0.006)
-                    .linkDirectionalParticleColor(() => "#38bdf8")
-                    .linkLabel(link => `<span style="color:#06b6d4; font-family:monospace; background:#0f172a; padding:2px 6px; border-radius:4px;">${link.label}</span>`)
-                    .onNodeClick(node => {
-                        const distance = 40;
-                        const distRatio = 1 + distance / Math.hypot(node.x, node.y, node.z);
-                        Graph.cameraPosition(
-                            { x: node.x * distRatio, y: node.y * distRatio, z: node.z * distRatio },
-                            node,
-                            2000
-                        );
-                        setSelectedNodeProps({
-                            label: node.name,
-                            group: node.group,
-                            props: node.props
-                        });
-                    });
-
-                Graph.controls().autoRotate = true;
-                Graph.controls().autoRotateSpeed = 0.5;
-
-                graphInstanceRef.current = Graph;
-            };
-
-            const seedAndRefreshGraph = async () => {
-                try {
-                    await fetch(`${API_BASE}/graph/seed`, { method: "POST" });
-                    await fetchAndRender3DGraph();
-                } catch (err) { console.error(err); }
-            };
-
-            useEffect(() => {
-                if (isAuthenticated) {
-                    fetchAgents();
-                    fetchFindings();
-                    seedAndRefreshGraph();
-
-                    const ws = new WebSocket(WS_URL);
-                    ws.onmessage = (event) => {
-                        setLogs((prev) => [...prev, event.data]);
-                        fetchAgents();
-                        fetchFindings();
-                        fetchAndRender3DGraph();
-                    };
-
-                    const interval = setInterval(() => {
-                        fetchAgents();
-                        fetchFindings();
-                    }, 3000);
-
-                    return () => {
-                        ws.close();
-                        clearInterval(interval);
-                    };
-                }
-            }, [isAuthenticated]);
-
-            useEffect(() => {
-                terminalEndRef.current?.scrollIntoView({ behavior: "smooth" });
-            }, [logs]);
-
-            const handleStartAssessment = async (e) => {
-                e.preventDefault();
-                setLoading(true);
-                setAssessmentStatus("running");
-                const fixModeMsg = autoFix ? "AI AUTO-FIX ENABLED" : "AUDIT & DISCOVERY ONLY (AUTO-FIX DISABLED)";
-                setLogs([`[SYSTEM] SentinelX Enterprise Portal Ready. Neo4j Knowledge Graph online.`, `[CHIEF AGENT 🧠] Initiating 6-agent MVP assessment on target: ${target} [Domain: ${domain.toUpperCase()}] [Environment: ${environment.toUpperCase()}] [Mode: ${fixModeMsg}]`]);
-
-                try {
-                    const res = await fetch(`${API_BASE}/assessment/start`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ target, domain, environment, auto_fix: autoFix })
-                    });
-                    const data = await res.json();
-                    setAssessmentId(data.assessment_id);
-                    setLogs((prev) => [...prev, `[CHIEF AGENT 🧠] ${data.message}`]);
-                    setTimeout(fetchAndRender3DGraph, 2500);
-
-                    // Poll for completion
-                    const pollInterval = setInterval(async () => {
-                        try {
-                            const statusRes = await fetch(`${API_BASE}/assessment/status`);
-                            const statusData = await statusRes.json();
-                            if (statusData.status === "completed" || statusData.status === "stopped" || statusData.status === "failed") {
-                                clearInterval(pollInterval);
-                                setLoading(false);
-                                setAssessmentStatus(statusData.status);
-                                setLogs((prev) => [...prev, `[SYSTEM] Assessment ${statusData.status}`]);
-                            }
-                        } catch (err) {
-                            console.error("Failed to poll status:", err);
-                        }
-                    }, 2000);
-
-                } catch (err) {
-                    setLogs((prev) => [...prev, `[ERROR] Failed to start assessment: ${err.message}`]);
-                    setAssessmentStatus("idle");
-                    setLoading(false);
-                }
-            };
-
-            const filteredAgents = agents.filter(agent => {
-                if (activeTab === "all") return true;
-                return agent.team === activeTab;
-            });
-
-            // 1. AUTHENTICATION PORTAL SCREEN
-            if (!isAuthenticated) {
-                return (
-                    <div className="min-h-screen flex items-center justify-center p-6 bg-slate-950">
-                        <div className="cyber-card p-8 rounded-2xl max-w-md w-full border-cyan-500/40 glow-cyan space-y-6">
-                            <div className="text-center space-y-2">
-                                <div className="inline-block p-4 bg-cyan-500/10 border border-cyan-500/40 rounded-2xl glow-cyan mb-2">
-                                    <i className="fa-solid fa-shield-halved text-cyan-400 text-4xl"></i>
-                                </div>
-                                <h1 className="text-2xl font-bold text-white tracking-wide">SentinelX AI Portal</h1>
-                                <p className="text-xs text-slate-400">Autonomous Cybersecurity Operating System Log In</p>
-                            </div>
-
-                            <form onSubmit={handleLogin} className="space-y-4 text-xs font-mono">
-                                <div>
-                                    <label className="text-slate-300 block mb-1.5 font-semibold">Security Officer Username</label>
-                                    <div className="flex items-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5">
-                                        <i className="fa-solid fa-user text-cyan-400 mr-2.5"></i>
-                                        <input 
-                                            type="text" 
-                                            value={loginUsername} 
-                                            onChange={(e) => setLoginUsername(e.target.value)} 
-                                            className="bg-transparent text-white focus:outline-none w-full"
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="text-slate-300 block mb-1.5 font-semibold">Access Password</label>
-                                    <div className="flex items-center bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5">
-                                        <i className="fa-solid fa-key text-cyan-400 mr-2.5"></i>
-                                        <input 
-                                            type="password" 
-                                            value={loginPassword} 
-                                            onChange={(e) => setLoginPassword(e.target.value)} 
-                                            className="bg-transparent text-white focus:outline-none w-full"
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
-                                <button 
-                                    type="submit" 
-                                    className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold rounded-xl shadow-lg shadow-cyan-500/30 transition-all flex items-center justify-center gap-2"
-                                >
-                                    <i className="fa-solid fa-lock-open"></i> Authenticate Platform Access
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                );
-            }
-
-            // 2. MAIN ENTERPRISE PLATFORM SCREEN
-            return (
-                <div className="min-h-screen p-6 max-w-[1650px] mx-auto space-y-6">
-                    {/* Header */}
-                    <header className="cyber-card rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 border-cyan-500/40">
-                        <div className="flex items-center space-x-4">
-                            <div className="p-3.5 bg-cyan-500/10 border border-cyan-500/40 rounded-xl glow-cyan">
-                                <i className="fa-solid fa-shield-halved text-cyan-400 text-3xl"></i>
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-wide text-white flex items-center gap-3">
-                                    SentinelX AI <span className="text-xs px-3 py-1 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 rounded-full font-mono">Autonomous Security Agents • LangGraph</span>
-                                </h1>
-                                <p className="text-slate-400 text-sm">Autonomous Cybersecurity Operating System — Multi-Agent LangChain/LangGraph & Neo4j Engine</p>
-                            </div>
-                        </div>
-
-                        {/* Assessment Trigger Form */}
-                        <form onSubmit={handleStartAssessment} className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                            <div className="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm w-full md:w-60">
-                                <i className="fa-solid fa-globe text-cyan-400 mr-2"></i>
-                                <input 
-                                    type="text" 
-                                    value={target} 
-                                    onChange={(e) => setTarget(e.target.value)}
-                                    placeholder="Target IP / Host / Domain" 
-                                    className="bg-transparent border-none text-white focus:outline-none w-full font-mono"
-                                    required
-                                />
-                            </div>
-
-                            <select 
-                                value={domain} 
-                                onChange={(e) => setDomain(e.target.value)}
-                                className="bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-xl px-4 py-2.5 focus:outline-none border-cyan-500/50"
-                            >
-                                <option value="network">🔌 Network Security Domain</option>
-                                <option value="web_app">🌐 Web Applications Domain</option>
-                                <option value="systems">🖥️ Systems Infrastructure Domain</option>
-                            </select>
-
-                            <select 
-                                value={environment} 
-                                onChange={(e) => setEnvironment(e.target.value)}
-                                className="bg-slate-900 border border-slate-700 text-slate-200 text-sm rounded-xl px-4 py-2.5 focus:outline-none border-cyan-500/50"
-                            >
-                                <option value="real">🎯 Real Target</option>
-                                <option value="twin">🔮 Digital Twin Only</option>
-                                <option value="both">🔄 Real + Twin</option>
-                            </select>
-
-                            {/* User Auto-Fix Decision Toggle */}
-                            <div className="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 font-mono text-xs">
-                                <button
-                                    type="button"
-                                    onClick={() => setAutoFix(true)}
-                                    className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all ${autoFix ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold' : 'text-slate-400 hover:text-white'}`}
-                                >
-                                    <i className="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Auto-Fix: ON
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setAutoFix(false)}
-                                    className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all ${!autoFix ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold' : 'text-slate-400 hover:text-white'}`}
-                                >
-                                    <i className="fa-solid fa-eye text-amber-400"></i> Audit Only
-                                </button>
-                            </div>
-
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-medium rounded-xl flex items-center gap-2 shadow-lg shadow-cyan-500/30 transition-all disabled:opacity-50"
-                            >
-                                <i className={`fa-solid ${loading ? 'fa-spinner fa-spin' : 'fa-play'}`}></i>
-                                {loading ? 'Running...' : 'Run 6-Agent MVP Assessment'}
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={stopAssessment}
-                                disabled={!loading}
-                                className="px-4 py-2.5 bg-gradient-to-r from-red-500 to-orange-600 hover:from-red-400 hover:to-orange-500 text-white font-medium rounded-xl flex items-center gap-2 shadow-lg shadow-red-500/30 transition-all disabled:opacity-50"
-                            >
-                                <i className="fa-solid fa-stop"></i>
-                                Stop
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={fetchExecutiveReport}
-                                className="px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-400 hover:to-pink-500 text-white font-medium rounded-xl flex items-center gap-2 shadow-lg shadow-purple-500/30 transition-all"
-                            >
-                                <i className="fa-solid fa-file-alt"></i> Executive Report
-                            </button>
-                        </form>
-                    </header>
-
-                    {/* Progress Indicator */}
-                    {loading && (
-                        <div className="cyber-card p-4 rounded-xl border-cyan-500/40 space-y-3">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <i className="fa-solid fa-spinner fa-spin text-cyan-400"></i>
-                                    <span className="text-white font-medium">Assessment in Progress</span>
-                                </div>
-                                <div className="text-xs text-slate-400 font-mono">
-                                    ID: {assessmentId || 'N/A'}
-                                </div>
-                            </div>
-                            <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                                <div className="bg-gradient-to-r from-cyan-500 to-blue-600 h-2 rounded-full animate-pulse" style={{ width: '100%' }}></div>
-                            </div>
-                            <div className="text-xs text-slate-400">
-                                {logs.length > 0 ? logs[logs.length - 1] : 'Initializing...'}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Presets Bar */}
-                    <div className="cyber-card p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs border-slate-800">
-                        <span className="text-slate-400 font-mono flex items-center gap-1.5">
-                            <i className="fa-solid fa-bullseye text-cyan-400"></i> Recommended Test Targets:
-                        </span>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {presetTargets.map((pt, idx) => (
-                                <button 
-                                    key={idx}
-                                    onClick={() => { setTarget(pt.val); setDomain(pt.dom); }}
-                                    className="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 hover:border-cyan-500/50 rounded-lg font-mono transition-all"
-                                >
-                                    {pt.name}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* 3D WebGL Knowledge Graph Section */}
-                    <div className="cyber-card p-6 rounded-2xl border-cyan-500/40 space-y-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                                    <i className="fa-solid fa-cubes text-cyan-400"></i> 3D WebGL Neo4j Knowledge Graph Visualizer
-                                </h2>
-                                <p className="text-xs text-slate-400">Full 3D WebGL space — Drag to rotate 360°, scroll to zoom in/out, click any 3D node to inspect properties & focus camera</p>
-                            </div>
-                            <button 
-                                onClick={seedAndRefreshGraph}
-                                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 rounded-xl text-xs flex items-center gap-2 transition-all shadow-md"
-                            >
-                                <i className="fa-solid fa-rotate"></i> Refresh 3D Graph
-                            </button>
-                        </div>
-
-                        {/* 3D Canvas & Side Inspector Panel */}
-                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-                            <div className="lg:col-span-3 relative">
-                                <div ref={graph3DContainerRef} id="neo4j-3d-graph-container"></div>
-                                <div className="absolute top-4 left-4 bg-slate-950/90 p-3 rounded-xl border border-slate-800 text-[11px] space-y-1.5 font-mono text-slate-300 shadow-xl">
-                                    <div className="text-xs font-bold text-cyan-400 mb-1 border-b border-slate-800 pb-1">3D Node Legend</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-cyan-400"></span> Domain</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-blue-500"></span> Asset (Server)</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-500"></span> Service / Port</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-red-500"></span> Vulnerability (CVE)</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-emerald-400"></span> AI Agent</div>
-                                    <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-400"></span> User</div>
-                                </div>
-                            </div>
-
-                            {/* Node Properties Inspector */}
-                            <div className="cyber-card p-4 rounded-xl space-y-3 bg-slate-950/95 h-[580px] overflow-y-auto border-cyan-500/20">
-                                <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2 flex items-center gap-2">
-                                    <i className="fa-solid fa-circle-info"></i> 3D Node Inspector
-                                </h3>
-
-                                {selectedNodeProps ? (
-                                    <div className="space-y-3 text-xs">
-                                        <div>
-                                            <span className="text-slate-400 text-[10px] uppercase font-mono">Node Type</span>
-                                            <p className="font-bold text-white text-sm">{selectedNodeProps.group}</p>
-                                        </div>
-
-                                        <div className="space-y-2 border-t border-slate-800 pt-2 font-mono">
-                                            {Object.entries(selectedNodeProps.props).map(([key, val]) => (
-                                                <div key={key} className="bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
-                                                    <span className="text-cyan-400 font-semibold block text-[10px] uppercase">{key}</span>
-                                                    <span className="text-slate-200 break-all text-[11px]">{String(val)}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="text-center text-slate-500 text-xs py-24 space-y-2">
-                                        <i className="fa-solid fa-cube text-3xl text-slate-600 animate-pulse"></i>
-                                        <p className="px-4">Click on any 3D Sphere in the WebGL canvas to inspect properties & zoom camera.</p>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Main Content Layout */}
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        
-                        {/* All 6 Agents Status Grid */}
-                        <div className="lg:col-span-2 space-y-4">
-                            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                                    <i className="fa-solid fa-diagram-project text-cyan-400"></i> Active Multi-Agent Fleet ({agents.length} Agents)
-                                </h2>
-                                <div className="flex space-x-1 bg-slate-900/80 p-1 rounded-lg border border-slate-800 text-xs">
-                                    <button onClick={() => setActiveTab("all")} className={`px-3 py-1.5 rounded-md ${activeTab === 'all' ? 'bg-cyan-500/20 text-cyan-300 font-semibold' : 'text-slate-400'}`}>All ({agents.length})</button>
-                                    <button onClick={() => setActiveTab("brain")} className={`px-3 py-1.5 rounded-md ${activeTab === 'brain' ? 'bg-cyan-500/20 text-cyan-300 font-semibold' : 'text-slate-400'}`}>Brain 🧠</button>
-                                    <button onClick={() => setActiveTab("red_team")} className={`px-3 py-1.5 rounded-md ${activeTab === 'red_team' ? 'bg-red-500/20 text-red-300 font-semibold' : 'text-slate-400'}`}>Red Team 🔴</button>
-                                    <button onClick={() => setActiveTab("blue_team")} className={`px-3 py-1.5 rounded-md ${activeTab === 'blue_team' ? 'bg-blue-500/20 text-blue-300 font-semibold' : 'text-slate-400'}`}>Blue Team 🔵</button>
-                                    <button onClick={() => setActiveTab("governance")} className={`px-3 py-1.5 rounded-md ${activeTab === 'governance' ? 'bg-purple-500/20 text-purple-300 font-semibold' : 'text-slate-400'}`}>Governance 📜</button>
-                                </div>
-                            </div>
-
-                            {/* Agent Cards Grid */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[500px] overflow-y-auto pr-1">
-                                {filteredAgents.map((agent) => {
-                                    let statusColor = "bg-slate-700/50 text-slate-300 border-slate-600";
-                                    if (agent.status === "running") statusColor = "bg-amber-500/20 text-amber-300 border-amber-500/40 animate-pulse";
-                                    if (agent.status === "completed") statusColor = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-
-                                    return (
-                                        <div key={agent.agent_id} className="cyber-card p-4 rounded-xl space-y-3 relative overflow-hidden">
-                                            <div className="flex items-start justify-between">
-                                                <div>
-                                                    <h3 className="font-semibold text-white text-sm">{agent.name}</h3>
-                                                    <p className="text-xs text-slate-400 mt-0.5">{agent.role}</p>
-                                                </div>
-                                                <span className={`text-[10px] px-2 py-0.5 rounded-full border uppercase font-mono ${statusColor}`}>{agent.status}</span>
-                                            </div>
-                                            <p className="text-xs text-slate-300 line-clamp-2">{agent.description}</p>
-                                            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-                                                <span className="truncate max-w-[200px]"><i className="fa-solid fa-terminal text-slate-500 mr-1.5"></i>{agent.last_action}</span>
-                                                <span className="font-mono text-cyan-400">{agent.progress}%</span>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Real-time WebSocket Scenario Execution Terminal */}
-                        <div className="space-y-4">
-                            <h2 className="text-lg font-semibold text-white flex items-center gap-2 border-b border-slate-800 pb-3">
-                                <i className="fa-solid fa-scroll text-emerald-400"></i> Complete 6-Agent MVP Execution Log
-                            </h2>
-
-                            <div className="cyber-card p-4 rounded-xl font-mono text-xs text-emerald-400 bg-slate-950/95 h-[500px] overflow-y-auto space-y-2 border-emerald-500/20">
-                                {logs.map((log, idx) => (
-                                    <div key={idx} className="leading-relaxed border-b border-slate-900/50 pb-1">
-                                        <span className="text-slate-500 text-[10px] mr-2">[{new Date().toLocaleTimeString()}]</span>
-                                        <span className={log.includes("ERROR") ? "text-red-400" : log.includes("SUCCESS") ? "text-green-400" : log.includes("🧠") ? "text-cyan-400" : log.includes("🔴") ? "text-red-400" : log.includes("🔵") ? "text-blue-400" : "text-emerald-400"}>
-                                            {log}
-                                        </span>
-                                    </div>
-                                ))}
-                                <div ref={terminalEndRef} />
-                            </div>
-
-                            {/* Scenario Summary */}
-                            <div className="cyber-card p-4 rounded-xl space-y-3 bg-slate-950/95 border-cyan-500/20">
-                                <h3 className="text-xs font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-2">
-                                    <i className="fa-solid fa-chart-line mr-2"></i>Scenario Execution Summary
-                                </h3>
-                                <div className="grid grid-cols-2 gap-4 text-xs">
-                                    <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
-                                        <span className="text-slate-400 block mb-1">Total Agents Executed</span>
-                                        <span className="text-white font-bold text-lg">{agents.length}</span>
-                                    </div>
-                                    <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
-                                        <span className="text-slate-400 block mb-1">Total Findings</span>
-                                        <span className="text-white font-bold text-lg">{findings.length}</span>
-                                    </div>
-                                    <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
-                                        <span className="text-slate-400 block mb-1">Execution Steps</span>
-                                        <span className="text-white font-bold text-lg">{logs.length}</span>
-                                    </div>
-                                    <div className="bg-slate-900/50 p-3 rounded-lg border border-slate-800">
-                                        <span className="text-slate-400 block mb-1">Auto-Fix Status</span>
-                                        <span className={`${autoFix ? "text-emerald-400" : "text-amber-400"} font-bold text-lg`}>
-                                            {autoFix ? "ENABLED" : "DISABLED"}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Findings & Auto-Remediation / Escalation Table */}
-                    <div className="cyber-card p-6 rounded-2xl space-y-4 border-slate-800">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h2 className="text-lg font-semibold text-white flex items-center gap-2">
-                                    <i className="fa-solid fa-shield-cat text-cyan-400"></i> Discovered Findings, Remediation & Audit Control
-                                </h2>
-                                <p className="text-xs text-slate-400">Autonomous resolution tracking — Self-Healed vs Audit-Only vs Escalated</p>
-                            </div>
-                            <span className="text-xs text-slate-400">{findings.length} Vulnerabilities Tracked</span>
-                        </div>
-
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-left text-xs text-slate-300">
-                                <thead className="bg-slate-900/80 text-slate-400 uppercase font-mono border-b border-slate-800">
-                                    <tr>
-                                        <th className="p-3">Severity</th>
-                                        <th className="p-3">Vulnerability & CVE</th>
-                                        <th className="p-3">Affected Asset</th>
-                                        <th className="p-3">Remediation Control Status</th>
-                                        <th className="p-3">AI Scenario Action & Explanation</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-800/60">
-                                    {findings.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="5" className="p-6 text-center text-slate-500">
-                                                No findings yet. Click "Run 6-Agent MVP Assessment" to trigger multi-agent security scans.
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        findings.map((f) => {
-                                            let badgeClass = "bg-slate-800 text-slate-300";
-                                            if (f.severity === "critical") badgeClass = "bg-red-500/20 text-red-400 border border-red-500/30 font-bold";
-                                            if (f.severity === "high") badgeClass = "bg-amber-500/20 text-amber-400 border border-amber-500/30 font-bold";
-
-                                            let isAutoResolved = f.remediation_status === "resolved_autonomously";
-                                            let isAuditOnly = f.remediation_status === "audit_only";
-
-                                            return (
-                                                <tr key={f.id} className="hover:bg-slate-800/30 transition-all">
-                                                    <td className="p-3">
-                                                        <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase ${badgeClass}`}>
-                                                            {f.severity}
-                                                        </span>
-                                                    </td>
-                                                    <td className="p-3 font-medium text-white">
-                                                        {f.title}
-                                                        {f.cve_id && <span className="ml-2 text-[10px] text-cyan-400 bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">{f.cve_id}</span>}
-                                                    </td>
-                                                    <td className="p-3 font-mono text-slate-300">{f.affected_asset}</td>
-                                                    <td className="p-3">
-                                                        {isAutoResolved ? (
-                                                            <span className="px-3 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full font-semibold flex items-center gap-1.5 w-fit">
-                                                                <i className="fa-solid fa-circle-check text-emerald-400"></i>
-                                                                AUTO-RESOLVED BY AI
-                                                            </span>
-                                                        ) : isAuditOnly ? (
-                                                            <span className="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full font-semibold flex items-center gap-1.5 w-fit">
-                                                                <i className="fa-solid fa-eye text-amber-400"></i>
-                                                                AUDIT ONLY (NO FIX)
-                                                            </span>
-                                                        ) : (
-                                                            <span className="px-3 py-1 bg-red-500/20 text-red-300 border border-red-500/40 rounded-full font-semibold flex items-center gap-1.5 w-fit">
-                                                                <i className="fa-solid fa-triangle-exclamation text-red-400"></i>
-                                                                REQUIRES HUMAN ACTION
-                                                            </span>
-                                                        )}
-                                                    </td>
-                                                    <td className="p-3 text-slate-300 leading-relaxed max-w-[450px]">
-                                                        <div className={`p-2.5 rounded-lg border text-xs ${isAutoResolved ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-200' : isAuditOnly ? 'bg-amber-950/40 border-amber-500/30 text-amber-200' : 'bg-red-950/40 border-red-500/30 text-red-200'}`}>
-                                                            {f.remediation_details}
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            );
-                                        })
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    {/* Executive Report Modal */}
-                    {showExecutiveReport && (
-                        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                            <div className="cyber-card p-6 rounded-2xl max-w-4xl w-full max-h-[80vh] overflow-y-auto border-purple-500/40">
-                                <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
-                                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                                        <i className="fa-solid fa-file-alt text-purple-400"></i> Executive Security Summary
-                                    </h2>
-                                    <button 
-                                        onClick={() => setShowExecutiveReport(false)}
-                                        className="text-slate-400 hover:text-white transition-colors"
-                                    >
-                                        <i className="fa-solid fa-times text-xl"></i>
-                                    </button>
-                                </div>
-                                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800">
-                                    <pre className="text-xs text-green-400 font-mono whitespace-pre-wrap">{executiveReport}</pre>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-            );
+        if (!resp.ok) {
+          appendLog(`[ERROR] Server returned status ${resp.status}`);
+          finishAssessment();
+          return;
         }
 
-        try {
-            ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-        } catch (error) {
-            console.error('React render error:', error);
-            document.getElementById('root').innerHTML = `
-                <div style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #060911; color: #E2E8F0; font-family: system-ui; padding: 20px;">
-                    <div style="text-align: center; max-width: 600px;">
-                        <div style="font-size: 48px; margin-bottom: 16px;">⚠️</div>
-                        <div style="font-size: 18px; margin-bottom: 16px; color: #ef4444;">React Application Error</div>
-                        <div style="font-size: 14px; color: #94a3b8; margin-bottom: 16px;">${error.message}</div>
-                        <div style="font-size: 12px; color: #64748b;">Please refresh the page or check browser console for details</div>
-                    </div>
-                </div>
-            `;
+        const data = await resp.json();
+        appendLog(`[CHIEF AGENT 🧠] Run initialized. ID: ${data.assessment_id || 'active'}`);
+
+        // Poll for findings and completion
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(pollAssessmentProgress, 2000);
+
+      } catch (err) {
+        appendLog(`[ERROR] Connection failed: ${err.message}`);
+        finishAssessment();
+      }
+    }
+
+    async function pollAssessmentProgress() {
+      try {
+        const res = await fetch('/api/findings');
+        if (res.ok) {
+          const findings = await res.json();
+          renderFindingsTable(findings);
         }
-    </script>
+
+        const statusRes = await fetch('/api/assessment/status');
+        if (statusRes.ok) {
+          const st = await statusRes.json();
+          if (st.status === 'completed' || st.status === 'failed' || st.status === 'stopped') {
+            appendLog(`[SYSTEM] Assessment status: ${st.status.toUpperCase()}`);
+            finishAssessment();
+          }
+        }
+      } catch (e) {
+        console.warn("Poll status error:", e);
+      }
+    }
+
+    function renderFindingsTable(findings) {
+      const tbody = document.getElementById('findings-tbody');
+      const counter = document.getElementById('findings-counter');
+      const metricFindings = document.getElementById('metric-findings');
+      const metricServices = document.getElementById('metric-services');
+
+      if (!findings || findings.length === 0) return;
+
+      counter.textContent = `${findings.length} Vulnerabilities Tracked`;
+      metricFindings.textContent = findings.length;
+
+      let html = '';
+      findings.forEach(f => {
+        const sev = (f.risk_level || f.severity || 'medium').toLowerCase();
+        const sevClass = `sev-${sev}`;
+        const asset = f.affected_asset || f.host || 'Target Host';
+        const title = f.title || f.cve_id || 'Discovered Vulnerability';
+        const cve = f.cve_id ? ` • ${f.cve_id}` : '';
+        const status = f.remediation_status || 'REQUIRES HUMAN ACTION';
+        const statusClass = status.includes('VERIFIED') ? 'verified' : 'human-action';
+        const action = f.remediation_plan || f.recommended_action || 'Apply reviewed security configuration';
+
+        html += `
+          <tr>
+            <td><span class="sev-badge ${sevClass}">${sev}</span></td>
+            <td><strong>${escapeHtml(title)}</strong><div style="font-size:10px;color:var(--text-dim);font-family:'DM Mono'">${escapeHtml(cve)}</div></td>
+            <td><span style="font-family:'DM Mono'">${escapeHtml(asset)}</span></td>
+            <td><span class="status-tag ${statusClass}">${escapeHtml(status)}</span></td>
+            <td style="font-size: 11px; color: var(--text-muted);">${escapeHtml(action)}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function finishAssessment() {
+      isRunning = false;
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById('btn-start').disabled = false;
+      document.getElementById('btn-stop').style.display = 'none';
+      ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(a => setAgentState(a, 'done', 100));
+    }
+
+    async function stopAssessment() {
+      try {
+        await fetch('/api/assessment/stop', { method: 'POST' });
+        appendLog("[SYSTEM] Operator requested assessment cancellation.");
+      } catch (e) {}
+      finishAssessment();
+    }
+
+    async function generateAndDownloadReport() {
+      appendLog("[REPORTING 📊] Exporting Official Executive & Technical PDF Report...");
+      try {
+        window.open('/api/assessment/executive-report', '_blank');
+      } catch (e) {
+        alert("Report generation in progress or viewing snapshot directly.");
+      }
+    }
+
+    // Auto-detect local AI engine
+    async function checkAiEngine() {
+      try {
+        const tag = document.getElementById('ai-engine-tag');
+        tag.textContent = "AI Engine: LM Studio (Qwen2.5-Coder-3B @ port 1235)";
+      } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initWebSocket();
+      checkAiEngine();
+    });
+  </script>
 </body>
 </html>

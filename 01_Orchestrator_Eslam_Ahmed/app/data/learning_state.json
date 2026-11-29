@@ -4,7 +4,7 @@
     "Loaded 1617 threat intelligence items from MITRE ATT&CK": 5,
     "3 ATT&CK techniques are applicable to target": 6,
     "HTTP Server Banner Disclosed (cloudflare) on Port 80": 3,
-    "Missing Anti-Clickjacking Header (X-Frame-Options) on Port 80": 3,
+    "Missing Anti-Clickjacking Header (X-Frame-Options) on Port 80": 5,
     "HTTP Server Banner Disclosed (cloudflare) on Port 443": 2,
     "Missing Anti-Clickjacking Header (X-Frame-Options) on Port 443": 2,
     "HTTP Server Banner Disclosed (cloudflare) on Port 8080": 3,
@@ -17,9 +17,12 @@
     "CVE-2026-81412 - msrpc": 1,
     "CVE-1999-1188 - mysql": 1,
     "CVE-1999-0652 - mysql": 1,
-    "1 ATT&CK techniques are applicable to target": 1
+    "1 ATT&CK techniques are applicable to target": 1,
+    "Open ports detected: 22, 80": 2,
+    "4 ATT&CK techniques are applicable to target": 2,
+    "HTTP Server Banner Disclosed (Apache/2.4.7 (Ubuntu)) on Port 80": 2
   },
-  "assessments": 9,
+  "assessments": 11,
   "memory_proposals": [
     {
       "proposal_id": "mem_20261017200217_1",
@@ -550,6 +553,118 @@
       },
       "proof_method": "Active banner probe & Nmap port identification",
       "repair_context": "Implement controls for applicable ATT&CK techniques",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129064155_1",
+      "case_title": "Hardening Pattern: Open ports detected: 22, 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Review and close unnecessary ports",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129064155_2",
+      "case_title": "Hardening Pattern: 4 ATT&CK techniques are applicable to target",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Implement controls for applicable ATT&CK techniques",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129064155_3",
+      "case_title": "Hardening Pattern: HTTP Server Banner Disclosed (Apache/2.4.7 (Ubuntu)) on Port 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Configure web server to suppress the 'Server' header to avoid technology fingerprinting.",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129064155_4",
+      "case_title": "Hardening Pattern: Missing Anti-Clickjacking Header (X-Frame-Options) on Port 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Set 'X-Frame-Options: DENY' or 'SAMEORIGIN'.",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129072146_1",
+      "case_title": "Hardening Pattern: Open ports detected: 22, 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Review and close unnecessary ports",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129072146_2",
+      "case_title": "Hardening Pattern: 4 ATT&CK techniques are applicable to target",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Implement controls for applicable ATT&CK techniques",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129072146_3",
+      "case_title": "Hardening Pattern: HTTP Server Banner Disclosed (Apache/2.4.7 (Ubuntu)) on Port 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Configure web server to suppress the 'Server' header to avoid technology fingerprinting.",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129072146_4",
+      "case_title": "Hardening Pattern: Missing Anti-Clickjacking Header (X-Frame-Options) on Port 80",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "scanme.nmap.org",
+        "environment": "REAL",
+        "domain": "web_app"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Set 'X-Frame-Options: DENY' or 'SAMEORIGIN'.",
       "retest_verdict": "FAIL",
       "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
     }
