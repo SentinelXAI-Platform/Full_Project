@@ -40,7 +40,7 @@ def _strip_fences(text: str) -> str:
 class GeminiClient:
     def __init__(
         self,
-        model_name: str = "gemini-3.7-flash",
+        model_name: str | None = None,
         api_key: str | None = None,
         temperature: float = 0.1,
         max_output_tokens: int = 8192,
@@ -52,8 +52,9 @@ class GeminiClient:
                 "(never hard-code it in source)."
             )
         genai.configure(api_key=key)
+        resolved_model = model_name or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
         self._model = genai.GenerativeModel(
-            model_name=model_name,
+            model_name=resolved_model,
             generation_config={
                 "temperature": temperature,
                 "max_output_tokens": max_output_tokens,
@@ -67,7 +68,8 @@ class GeminiClient:
             response = self._model.generate_content(
                 [
                     {"role": "user", "parts": [system_prompt + "\n\n" + user_prompt]},
-                ]
+                ],
+                request_options={"timeout": 10}
             )
         except Exception as exc:  # network / SDK errors
             raise GeminiCallError(f"Gemini request failed: {exc}") from exc

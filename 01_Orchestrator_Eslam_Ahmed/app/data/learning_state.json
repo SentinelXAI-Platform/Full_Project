@@ -10,9 +10,16 @@
     "HTTP Server Banner Disclosed (cloudflare) on Port 8080": 3,
     "Missing Anti-Clickjacking Header (X-Frame-Options) on Port 8080": 3,
     "Open ports detected: 80, 443": 1,
-    "Open ports detected: 80, 8080, 8443": 1
+    "Open ports detected: 80, 8080, 8443": 1,
+    "Open ports detected: 135, 445, 3306, 5432": 1,
+    "CVE-2002-1873 - msrpc": 1,
+    "CVE-2013-4688 - msrpc": 1,
+    "CVE-2026-81412 - msrpc": 1,
+    "CVE-1999-1188 - mysql": 1,
+    "CVE-1999-0652 - mysql": 1,
+    "1 ATT&CK techniques are applicable to target": 1
   },
-  "assessments": 8,
+  "assessments": 9,
   "memory_proposals": [
     {
       "proposal_id": "mem_20261017200217_1",
@@ -445,6 +452,104 @@
       },
       "proof_method": "Active banner probe & Nmap port identification",
       "repair_context": "Set 'X-Frame-Options: DENY' or 'SAMEORIGIN'.",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_1",
+      "case_title": "Hardening Pattern: Open ports detected: 135, 445, 3306, 5432",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Review and close unnecessary ports",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_2",
+      "case_title": "Hardening Pattern: CVE-2002-1873 - msrpc",
+      "cve_id": "CVE-2002-1873",
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Apply patch for CVE-2002-1873",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_3",
+      "case_title": "Hardening Pattern: CVE-2013-4688 - msrpc",
+      "cve_id": "CVE-2013-4688",
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Apply patch for CVE-2013-4688",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_4",
+      "case_title": "Hardening Pattern: CVE-2026-81412 - msrpc",
+      "cve_id": "CVE-2026-81412",
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Apply patch for CVE-2026-81412",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_5",
+      "case_title": "Hardening Pattern: CVE-1999-1188 - mysql",
+      "cve_id": "CVE-1999-1188",
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Apply patch for CVE-1999-1188",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_6",
+      "case_title": "Hardening Pattern: CVE-1999-0652 - mysql",
+      "cve_id": "CVE-1999-0652",
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Apply patch for CVE-1999-0652",
+      "retest_verdict": "FAIL",
+      "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
+    },
+    {
+      "proposal_id": "mem_20261129062201_7",
+      "case_title": "Hardening Pattern: 1 ATT&CK techniques are applicable to target",
+      "cve_id": null,
+      "applicability_conditions": {
+        "asset": "127.0.0.1",
+        "environment": "TWIN",
+        "domain": "network"
+      },
+      "proof_method": "Active banner probe & Nmap port identification",
+      "repair_context": "Implement controls for applicable ATT&CK techniques",
       "retest_verdict": "FAIL",
       "review_status": "QUEUED_FOR_SUPERVISOR_APPROVAL"
     }
