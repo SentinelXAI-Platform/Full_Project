@@ -63,7 +63,30 @@ class GeminiClient:
         )
 
     def generate_json(self, system_prompt: str, user_prompt: str) -> Dict[str, Any]:
-        """Call Gemini and return the parsed JSON object it produced."""
+        """Call Local LLM (LM Studio) if available, or fall back to Gemini."""
+        openai_base = os.environ.get("OPENAI_API_BASE")
+        if openai_base:
+            try:
+                import requests
+                resp = requests.post(
+                    f"{openai_base.rstrip('/')}/chat/completions",
+                    json={
+                        "model": os.environ.get("OPENAI_MODEL", "qwen2.5-coder-3b-instruct"),
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt}
+                        ],
+                        "temperature": 0.1
+                    },
+                    timeout=20
+                )
+                if resp.status_code == 200:
+                    text = resp.json()["choices"][0]["message"]["content"]
+                    cleaned = _strip_fences(text)
+                    return json.loads(cleaned)
+            except Exception:
+                pass
+
         try:
             response = self._model.generate_content(
                 [

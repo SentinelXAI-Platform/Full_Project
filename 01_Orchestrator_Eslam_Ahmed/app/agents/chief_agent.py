@@ -168,7 +168,13 @@ class ChiefSecurityAgent:
         self.llm = None
         if settings.OPENAI_API_KEY and settings.OPENAI_API_KEY.strip():
             try:
-                self.llm = ChatOpenAI(model="gpt-4o", temperature=0.3)
+                self.llm = ChatOpenAI(
+                    model=getattr(settings, "OPENAI_MODEL", "qwen2.5-coder-3b-instruct"),
+                    base_url=getattr(settings, "OPENAI_API_BASE", "http://localhost:1235/v1"),
+                    api_key=settings.OPENAI_API_KEY,
+                    temperature=0.3
+                )
+                logger.info(f"ChiefSecurityAgent initialized with Local LLM: {getattr(settings, 'OPENAI_MODEL', 'qwen2.5-coder-3b-instruct')} via {getattr(settings, 'OPENAI_API_BASE', 'http://localhost:1235/v1')}")
             except Exception as e:
                 logger.warning(f"Failed to initialize OpenAI LLM: {e}")
         self.workflow = self._build_workflow()

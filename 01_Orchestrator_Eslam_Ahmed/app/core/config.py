@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     ELASTICSEARCH_SIEM_INDEX: str = "siem-logs"
 
     OPENAI_API_KEY: str = ""
+    OPENAI_API_BASE: str = "http://localhost:1235/v1"
+    OPENAI_MODEL: str = "qwen2.5-coder-3b-instruct"
     GOOGLE_GEMINI_API_KEY: str = ""
     NVD_API_KEY: str = ""
     ELASTICSEARCH_INDEX: str = "siem-logs"
