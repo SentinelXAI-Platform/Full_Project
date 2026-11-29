@@ -26,6 +26,49 @@
       color: var(--cyan);
       margin: 0 4px;
     }
+    .queue-link {
+      background: #101c2c;
+      border: 1px solid var(--line);
+      color: #cbd5e1;
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .queue-link:hover {
+      border-color: #46789b;
+      color: var(--cyan);
+      background: #16273d;
+    }
+    .scope-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .scope-options label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+    .scope-options label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--cyan);
+    }
+    .launch-form select {
+      height: 42px;
+      line-height: normal;
+    }
     .agent-pipeline-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -378,7 +421,7 @@
           <p class="section-kicker">AUTONOMOUS MULTI-AGENT FLEET</p>
           <h2>6-Agent Operational Pipeline</h2>
         </div>
-        <span class="muted">MVb Shared Agent Contract v1.0 • Real-time Stage Synchronization</span>
+        <span class="muted">MVP Shared Agent Contract v1.0 • Real-time Stage Synchronization</span>
       </div>
 
       <div class="agent-pipeline-grid">
