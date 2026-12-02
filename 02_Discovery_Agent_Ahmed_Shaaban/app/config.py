@@ -103,6 +103,7 @@ class Settings:
     virustotal_api_key: str = _env_str("APS_VIRUSTOTAL_API_KEY")
     chaos_api_key: str = _env_str("APS_CHAOS_API_KEY")
     securitytrails_api_key: str = _env_str("APS_SECURITYTRAILS_API_KEY")
+    dnsdumpster_api_key: str = _env_str("APS_DNSDUMPSTER_API_KEY") or _env_str("DNSDUMPSTER_API_KEY")
 
     # Optional secondary provider (e.g. a local Ollama) used when the primary
     # provider is unreachable or overloaded. Enabled when its base URL is set.

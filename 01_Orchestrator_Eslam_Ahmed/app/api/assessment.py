@@ -66,6 +66,26 @@ async def run_full_langgraph_assessment_pipeline(
     ACTIVE_ASSESSMENT["target"] = target
     ACTIVE_ASSESSMENT["domain"] = domain
     ACTIVE_ASSESSMENT["environment"] = environment
+    ACTIVE_ASSESSMENT["current_step"] = "Initializing 6-Agent Assessment"
+    ACTIVE_ASSESSMENT["executive_report"] = ""
+    for _k in (
+        "services", "assets", "endpoints", "subdomains", "technologies",
+        "origin_candidates", "front_end_cdn", "historical_urls",
+        "sitemap_urls", "sitemap_files", "tool_runs",
+        "access_matrix", "cross_role_diff", "takeover_candidates",
+        "hypotheses", "applicability_assessment", "test_plan",
+        "attack_vectors", "finding_proposals", "impact_assessment", "capability_gaps",
+    ):
+        ACTIVE_ASSESSMENT[_k] = []
+    ACTIVE_ASSESSMENT["dns_records"] = {}
+    try:
+        from app.graph.neo4j_client import neo4j_graph
+        neo4j_graph.clear()
+        dom_str = domain.value if hasattr(domain, "value") else str(domain or "web_app")
+        neo4j_graph.seed_initial_knowledge_graph(target, dom_str)
+        ACTIVE_ASSESSMENT["knowledge_graph"] = neo4j_graph.get_topology()
+    except Exception:
+        ACTIVE_ASSESSMENT["knowledge_graph"] = {"nodes": [], "edges": []}
 
     reset_agent_statuses()
     STORED_FINDINGS.clear()
@@ -270,10 +290,24 @@ def get_assessment_status():
         "endpoints": ACTIVE_ASSESSMENT.get("endpoints", []),
         "subdomains": ACTIVE_ASSESSMENT.get("subdomains", []),
         "technologies": ACTIVE_ASSESSMENT.get("technologies", []),
+        "origin_candidates": ACTIVE_ASSESSMENT.get("origin_candidates", []),
+        "front_end_cdn": ACTIVE_ASSESSMENT.get("front_end_cdn", []),
+        "dns_records": ACTIVE_ASSESSMENT.get("dns_records", {}),
+        "historical_urls": ACTIVE_ASSESSMENT.get("historical_urls", []),
+        "sitemap_urls": ACTIVE_ASSESSMENT.get("sitemap_urls", []),
+        "sitemap_files": ACTIVE_ASSESSMENT.get("sitemap_files", []),
+        "tool_runs": ACTIVE_ASSESSMENT.get("tool_runs", []),
+        "knowledge_graph": ACTIVE_ASSESSMENT.get("knowledge_graph") or {"nodes": [], "edges": [], "stats": {"node_count": 0, "edge_count": 0}},
         "access_matrix": ACTIVE_ASSESSMENT.get("access_matrix", []),
         "cross_role_diff": ACTIVE_ASSESSMENT.get("cross_role_diff", []),
         "takeover_candidates": ACTIVE_ASSESSMENT.get("takeover_candidates", []),
         "hypotheses": ACTIVE_ASSESSMENT.get("hypotheses", []),
+        "applicability_assessment": ACTIVE_ASSESSMENT.get("applicability_assessment", []),
+        "test_plan": ACTIVE_ASSESSMENT.get("test_plan", []),
+        "attack_vectors": ACTIVE_ASSESSMENT.get("attack_vectors", []),
+        "finding_proposals": ACTIVE_ASSESSMENT.get("finding_proposals", []),
+        "impact_assessment": ACTIVE_ASSESSMENT.get("impact_assessment", []),
+        "capability_gaps": ACTIVE_ASSESSMENT.get("capability_gaps", []),
         "agent_statuses": agent_statuses,
         "total_findings": len(STORED_FINDINGS)
     }

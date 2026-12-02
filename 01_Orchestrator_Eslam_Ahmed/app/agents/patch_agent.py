@@ -134,50 +134,60 @@ class PatchAgent:
         discovery_data: Dict[str, Any]
     ) -> Dict[str, Any]:
         """
-        Generate patch artifacts based on pentesting findings.
+        Generate finding-aware patch artifacts for web vulns, CVEs, TLS, misconfigs, and exposed ports.
         """
         try:
             patches = []
-            
-            # Get confirmed vulnerabilities from pentesting
-            burp_results = pentesting_data.get("exploit_results", {}).get("burp", {})
-            confirmed_count = burp_results.get("confirmed", 0) if burp_results.get("status") == "available" else 0
-            
-            # Generate patches for confirmed vulnerabilities
-            for i in range(confirmed_count):
-                patch = {
-                    "id": f"patch_{datetime.utcnow().timestamp()}_{i}",
-                    "type": "vulnerability_fix",
-                    "target": "web_application",
-                    "description": f"Patch for confirmed vulnerability #{i+1}",
-                    "change_type": "code_change",
-                    "files_modified": [
-                        f"app/routes/vulnerable_route_{i+1}.py"
-                    ],
-                    "test_plan": f"test_patch_{i+1}.py",
-                    "approval_required": True,
-                    "status": "generated"
-                }
-                patches.append(patch)
+            seen_keys = set()
+            ts = int(datetime.utcnow().timestamp())
 
-            # Generate hardening patches
+            def _add_patch(p_type: str, target_area: str, desc: str, change_type: str, files: List[str], test_plan: str) -> None:
+                key = f"{p_type}:{desc[:60].lower()}"
+                if key in seen_keys:
+                    return
+                seen_keys.add(key)
+                patches.append({
+                    "id": f"patch_{p_type}_{ts}_{len(patches)}",
+                    "type": p_type,
+                    "target": target_area,
+                    "description": desc,
+                    "change_type": change_type,
+                    "files_modified": files,
+                    "test_plan": test_plan,
+                    "approval_required": True,
+                    "status": "generated",
+                })
+
+            for item in pentesting_data.get("findings") or []:
+                title = item.title if hasattr(item, "title") else str(item.get("title", "") if isinstance(item, dict) else item)
+                rec = item.recommendation if hasattr(item, "recommendation") else str(item.get("recommendation", "") if isinstance(item, dict) else "")
+                cve = item.cve_id if hasattr(item, "cve_id") else (item.get("cve_id") if isinstance(item, dict) else None)
+                t_low = title.lower()
+
+                if "xss" in t_low:
+                    _add_patch("xss_encoding", "web_application", f"Apply HTML output encoding & strict CSP for: {title}", "code_change", ["app/templates/", "app/middleware/security_headers.py"], "retest_xss_reflection")
+                elif "sql" in t_low:
+                    _add_patch("sqli_parameterization", "database_layer", f"Replace dynamic SQL interpolation with parameterized queries ({title})", "code_change", ["app/repositories/", "app/models/"], "retest_sqli_differential")
+                elif "lfi" in t_low or "traversal" in t_low:
+                    _add_patch("path_containment", "web_application", f"Enforce canonical path containment & allowlist ({title})", "code_change", ["app/routes/files.py"], "retest_lfi_traversal")
+                elif "redirect" in t_low:
+                    _add_patch("redirect_allowlist", "web_application", f"Validate redirect URLs against trusted same-origin allowlist ({title})", "code_change", ["app/routes/auth.py"], "retest_open_redirect")
+                elif "cross-role" in t_low or "idor" in t_low:
+                    _add_patch("rbac_enforcement", "authorization", f"Enforce server-side role & object ownership checks ({title})", "code_change", ["app/middleware/auth.py"], "retest_cross_role_access")
+                elif "takeover" in t_low:
+                    _add_patch("dns_dangling_cleanup", "dns_infrastructure", f"Remove dangling CNAME or claim external service ({title})", "infrastructure_change", ["terraform/dns.tf"], "retest_dns_cname")
+                elif "tls" in t_low or "certificate" in t_low:
+                    _add_patch("tls_hardening", "web_server", f"Disable legacy TLSv1.0/1.1 & renew/validate certificate ({title})", "configuration_change", ["/etc/nginx/ssl.conf", "/etc/apache2/mods-enabled/ssl.conf"], "retest_tls_posture")
+                elif "header" in t_low or "cookie" in t_low or "cors" in t_low or "directory listing" in t_low or "exposed" in t_low:
+                    _add_patch("http_hardening", "web_server", f"Configure defensive HTTP headers/cookies/access rules ({title})", "configuration_change", ["/etc/nginx/conf.d/security.conf", "/etc/apache2/conf-enabled/security.conf"], "retest_http_headers")
+                elif cve:
+                    _add_patch("package_upgrade", "system_packages", rec or f"Upgrade affected software package to remediate {cve}", "package_upgrade", ["requirements.txt", "Dockerfile", "/etc/apt/"], f"retest_cve_{cve}")
+
+            # Generate hardening patches for non-essential open ports
             open_ports = discovery_data.get("open_ports", [])
             for port in open_ports:
-                if port not in [80, 443]:  # Keep essential ports
-                    patch = {
-                        "id": f"patch_port_{port}",
-                        "type": "port_closure",
-                        "target": "network",
-                        "description": f"Close unnecessary port {port}",
-                        "change_type": "configuration_change",
-                        "files_modified": [
-                            "etc/iptables/rules.v4"
-                        ],
-                        "test_plan": "test_network_access.py",
-                        "approval_required": True,
-                        "status": "generated"
-                    }
-                    patches.append(patch)
+                if port not in [80, 443]:
+                    _add_patch("port_closure", "network", f"Restrict or close unnecessary exposed port {port}", "configuration_change", ["etc/iptables/rules.v4"], "test_network_access")
 
             return {
                 "patches": patches,

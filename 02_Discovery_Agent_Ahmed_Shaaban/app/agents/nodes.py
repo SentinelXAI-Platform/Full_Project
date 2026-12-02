@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import ipaddress
+import time
 from typing import Any
 
 from app.agents.state import AssessmentState, new_state
@@ -21,7 +22,7 @@ from app.tools.base import ToolContext, ToolResult
 from app.tools.registry import alternatives, capabilities, get as get_spec, is_available, specs_for_profile
 
 MAX_ADAPT_ITERATIONS = 3
-MAX_TOOLS_PER_RUN = 40
+MAX_TOOLS_PER_RUN = 60
 
 # These sources only make public-Internet requests. They do not describe a
 # loopback/private lab target and can make local demonstrations slow or noisy.
@@ -61,12 +62,37 @@ def guard_node(state: AssessmentState) -> dict:
             "events": ["Authorization guard blocked the assessment."],
         }
     target = decision.target
+    base_url = target.base_url
+    scheme = target.scheme
+    fallback_note: str | None = None
+    # If the operator gave a bare hostname/host:port without http(s)://, verify whether
+    # HTTPS (443) accepts connections; if it refuses/times out while HTTP (80) answers,
+    # automatically use http:// so all web/crawl tools target the live scheme.
+    if "://" not in target.raw and target.port is None and scheme == "https":
+        import socket
+        https_ok = False
+        try:
+            with socket.create_connection((target.host, 443), timeout=2.0):
+                https_ok = True
+        except OSError:
+            https_ok = False
+        if not https_ok:
+            try:
+                with socket.create_connection((target.host, 80), timeout=2.0):
+                    scheme = "http"
+                    base_url = f"http://{target.host}"
+                    fallback_note = f"Port 443 closed; resolved live web scheme to {base_url}"
+            except OSError:
+                pass
+    events = [f"Authorization acknowledged. Target accepted: {base_url}"]
+    if fallback_note:
+        events.append(fallback_note)
     return {
         "host": target.host,
-        "base_url": target.base_url,
-        "scheme": target.scheme,
+        "base_url": base_url,
+        "scheme": scheme,
         "status": "running",
-        "events": [f"Authorization acknowledged. Target accepted: {target.base_url}"],
+        "events": events,
     }
 
 
@@ -82,7 +108,8 @@ def route_after_guard(state: AssessmentState) -> str:
 def _context(state: AssessmentState, profile: str) -> ToolContext:
     from app.safety.authorization import normalize_target
 
-    target = normalize_target(state.get("target", ""))
+    raw_for_ctx = state.get("base_url") or state.get("target", "")
+    target = normalize_target(raw_for_ctx)
     options: dict[str, Any] = {
         "profile": profile,
         "services": state.get("services", []),
@@ -90,12 +117,14 @@ def _context(state: AssessmentState, profile: str) -> ToolContext:
         "aggressive": profile in {"network", "full"},
     }
     subdomains: dict[str, Any] = {}
-    for name in ("subdomain_enum", "amass_enum"):
-        value = (state.get("results", {}).get(name, {}).get("data", {}) or {}).get("subdomains")
+    for name in ("subdomain_enum", "amass_enum", "passive_subdomains", "subdomain_permutations", "origin_discovery_scan"):
+        data_block = state.get("results", {}).get(name, {}).get("data", {}) or {}
+        value = data_block.get("ct_subdomains") if name == "origin_discovery_scan" else data_block.get("subdomains")
         if isinstance(value, dict):
             subdomains.update(value)
         elif isinstance(value, list):
-            subdomains.update({str(item): [] for item in value})
+            for item in value:
+                subdomains.setdefault(str(item), [])
     if subdomains:
         options["subdomains"] = subdomains
     return ToolContext(target=target, scan_id=state.get("scan_id", ""), options=options)
@@ -247,25 +276,36 @@ def collect_node(state: AssessmentState) -> dict:
 
     def run_one(name: str, spec, ctx: ToolContext) -> tuple[str, object, dict]:
         """Execute one already-authorized tool in a worker thread."""
+        t0 = time.monotonic()
+        category = str(getattr(spec, "category", "") or "GENERAL")
+        if callable(progress):
+            progress(f"[TOOL_START] {name} | category={category} | {getattr(spec, 'description', '')}")
         try:
             from app.runtime_auth import using
 
             with using(ctx.scan_id):
-                return name, spec, spec.function(ctx).to_dict()
+                payload = spec.function(ctx).to_dict()
         except Exception as exc:  # a tool error must never abort the run
-            return name, spec, ToolResult(
+            payload = ToolResult(
                 tool=name, status=ToolStatus.FAILED.value,
                 summary="Tool raised an exception.", error=f"{type(exc).__name__}: {exc}",
+                command=f"{name}({ctx.target.host})",
             ).to_dict()
+        payload["duration_ms"] = int((time.monotonic() - t0) * 1000)
+        payload["category"] = category
+        if not payload.get("command"):
+            payload["command"] = f"{name} --target {ctx.target.base_url or ctx.target.host}"
+        return name, spec, payload
 
     while queue and len(results) < MAX_TOOLS_PER_RUN and not auth_session_expired:
-        ctx = _context({**state, "services": services}, profile)
+        ctx = _context({**state, "services": services, "results": results}, profile)
         batch: list[tuple[str, object]] = []
         skipped: list[str] = []
         capacity = min(settings.tool_parallelism, MAX_TOOLS_PER_RUN - len(results))
 
-        # A batch shares one immutable context. Tools needing service data only
-        # become eligible in a later graph pass after discovery/adaptation.
+        # A batch shares one immutable context. Tools needing service data or
+        # prior crawl/sitemap seeds (e.g. deep_web_crawl, js_endpoint_extraction)
+        # run after earlier prerequisite collectors in queue finish.
         while queue and len(batch) < capacity:
             name = queue.pop(0)
             if name in executed_set:
@@ -277,6 +317,12 @@ def collect_node(state: AssessmentState) -> dict:
                 executed.append(name)
                 executed_set.add(name)
                 continue
+            if batch and getattr(spec, "order", 0) >= 97 and any(
+                pre in {n for n, _ in batch} or pre in queue
+                for pre in ("web_content", "content_discovery", "historical_urls", "http_posture", "deep_web_crawl")
+            ):
+                queue.insert(0, name)
+                break
             if not is_available(spec, ctx):
                 skipped.append(name)
                 results[name] = ToolResult(tool=name, status=ToolStatus.SKIPPED.value, summary="Prerequisites not met.").to_dict()
@@ -284,14 +330,14 @@ def collect_node(state: AssessmentState) -> dict:
                 executed_set.add(name)
                 events.append(f"Skipped {name}: prerequisites not met.")
                 if callable(progress):
-                    progress(f"Tool skipped: {name} · prerequisites not met")
+                    progress(f"[TOOL_SKIPPED] {name} | prerequisites not met")
                 if callable(tool_result_callback):
                     tool_result_callback(name, results[name])
                 continue
             batch.append((name, spec))
 
         if batch and callable(progress):
-            progress(f"Parallel batch started: {len(batch)} independent tool(s)")
+            progress(f"Parallel batch started ({len(batch)}): {', '.join(n for n, _ in batch)}")
         with ThreadPoolExecutor(max_workers=max(1, len(batch)), thread_name_prefix="discovery-tool") as pool:
             futures = {
                 pool.submit(run_one, name, spec, ctx): (name, spec)
@@ -306,7 +352,10 @@ def collect_node(state: AssessmentState) -> dict:
                 executed_set.add(name)
                 events.append(f"{name}: {payload['status']} · {payload.get('summary', '')}")
                 if callable(progress):
-                    progress(f"Tool finished: {name} · {payload['status']} · {payload.get('summary', '')}")
+                    progress(
+                        f"[TOOL_DONE] {name} | status={payload['status']} | {payload.get('duration_ms', 0)}ms"
+                        f" | cmd={payload.get('command', '')} | {payload.get('summary', '')}"
+                    )
                 if payload.get("error"):
                     errors.append(f"{name}: {payload['error']}")
                 if payload.get("data", {}).get("ports"):
@@ -393,15 +442,31 @@ def adapt_node(state: AssessmentState) -> dict:
         if (443 in ports or state.get("scheme") == "https") and "tls_posture" not in executed:
             add_capability("tls_info", "a TLS endpoint is present")
         if hostname and profile in {"web", "network", "full"}:
+            add_capability("dns_resolve", "domain target present")
             add_capability("dns_enum", "domain target present")
+            add_capability("passive_subdomain", "domain target present")
+            add_capability("subdomain", "domain target present")
+            add_capability("subdomain_takeover", "domain target present")
+            add_capability("origin_discovery", "domain target present")
+            add_capability("email_auth", "domain target present")
+            add_capability("whois", "domain target present")
         if hostname and profile in {"web", "full"}:
             add_capability("osint", "domain target present")
-        if hostname and profile in {"network", "full"}:
-            add_capability("subdomain", "domain target present")
-        if http_ok and profile in {"web", "full"}:
+            add_capability("historical_urls", "domain target present")
+        if profile == "full":
+            add_capability("subdomain_permutation", "full profile subdomain permutation")
+            add_capability("asn_correlation", "full profile ASN correlation")
+        if (http_ok or 80 in ports or 443 in ports or 8080 in ports or 8443 in ports) and profile in {"web", "full"}:
             add_capability("web_content", "HTTP service responded")
+            add_capability("content_discovery", "HTTP service responded")
             add_capability("http_fingerprint", "HTTP service responded")
             add_capability("http_waf_detect", "HTTP service responded")
+            add_capability("http_favicon", "HTTP service responded")
+            add_capability("cors_check", "HTTP service responded")
+            add_capability("js_endpoint_extraction", "HTTP service responded")
+            add_capability("api_surface_discovery", "HTTP service responded")
+            add_capability("deep_web_crawl", "HTTP service responded")
+            add_capability("graphql_discovery", "HTTP service responded")
         if profile in {"network", "full"}:
             for capability, trigger in (
                 ("ssh_info", 22),

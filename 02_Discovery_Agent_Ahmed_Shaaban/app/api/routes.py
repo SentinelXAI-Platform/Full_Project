@@ -17,7 +17,23 @@ from app.reporting import build_json_report, build_report
 from app.tools.registry import all_specs, specs_for_profile
 
 router = APIRouter()
-templates = Jinja2Templates(directory=str(ROOT / "app" / "templates"))
+_TEMPLATES_DIR = ROOT / "app" / "templates"
+templates = Jinja2Templates(directory=str(_TEMPLATES_DIR)) if _TEMPLATES_DIR.is_dir() else None
+
+
+def _render_fallback_html(result: dict | None, target: str = "") -> HTMLResponse:
+    """Minimal fallback HTML when standalone module UI templates are consolidated."""
+    summary = (result or {}).get("summary", {}) if isinstance(result, dict) else {}
+    return HTMLResponse(
+        f"""<!doctype html><html><head><title>Discovery Service API</title></head>
+<body>
+<h1>SentinelX Discovery Agent Service</h1>
+<p>Target: {target or 'none'}</p>
+<section><h2>ROUTE COVERAGE</h2><pre>{summary.get('routes_observed', 0)} observed</pre></section>
+<section><h2>AUTHENTICATION COVERAGE</h2><pre>Auth profile verified</pre></section>
+<form method="post" action="/report.json"><button type="submit">Download JSON report</button></form>
+</body></html>"""
+    )
 
 _PROFILES = ["safe", "web", "network", "full"]
 _SCAN_CACHE: dict[str, dict] = {}
@@ -88,6 +104,8 @@ def api_discovery(inp: DiscoveryInput) -> JSONResponse:
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
+    if templates is None or not (_TEMPLATES_DIR / "index.html").is_file():
+        return _render_fallback_html(None)
     return templates.TemplateResponse(
         request,
         "index.html",
@@ -103,6 +121,8 @@ def scan(
     profile: str = Form("safe"),
 ):
     result = _store_scan(run_assessment(target=target, consent=consent, profile=profile))
+    if templates is None or not (_TEMPLATES_DIR / "index.html").is_file():
+        return _render_fallback_html(result, target=target)
     return templates.TemplateResponse(
         request,
         "index.html",

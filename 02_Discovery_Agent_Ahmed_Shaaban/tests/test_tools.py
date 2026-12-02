@@ -371,3 +371,134 @@ def test_unparsed_origin_banner_retains_reachable_service_without_product(monkey
     assert inventory.services[0].product is None
     assert inventory.services[0].version is None
 
+
+def test_passive_dnsdumpster_and_spf_feed_origin_discovery(monkeypatch):
+    import app.tools.domain_discovery_tool as dom
+    import app.tools.origin_discovery_tool as origin
+    from app.tools.dns_resolve import ResolveResult
+
+    class _FakeResp:
+        def __init__(self, text: str, ok: bool = True):
+            self.text = text
+            self.ok = ok
+
+    def fake_json(url: str, *, headers=None):
+        if "api.dnsdumpster.com" in url:
+            assert headers == {"X-API-Key": "dd-test-key"}
+            return {
+                "a": [
+                    {"host": "example.test", "ips": [{"ip": "104.16.1.1", "asn": "13335", "asn_name": "Cloudflare"}]},
+                    {"host": "direct.example.test", "ips": [{"ip": "198.51.100.44", "asn": "24940", "asn_name": "Hetzner"}]},
+                ],
+                "mx": [{"host": "mail.example.test", "ips": [{"ip": "198.51.100.55", "asn": "24940", "asn_name": "Hetzner"}]}],
+            }
+        return []
+
+    def fake_req(url: str, **_kwargs):
+        if "hackertarget" in url:
+            return _FakeResp("edge.example.test,104.16.2.2\n")
+        if "rapiddns" in url:
+            return _FakeResp("<table><tr><td>legacy.example.test</td><td>203.0.113.77</td></tr></table>")
+        return _FakeResp("", ok=False)
+
+    monkeypatch.setattr(dom, "_json", fake_json)
+    monkeypatch.setattr(dom, "request_with_retries", fake_req)
+    monkeypatch.setattr(origin, "_ct_subdomains", lambda _domain: [])
+    monkeypatch.setattr(origin, "resolve_with_fallback", lambda name, _rtype: ResolveResult(["104.16.1.1"] if name == "example.test" else [], "present", "default", "default"))
+    monkeypatch.setattr(origin, "_reference_for_subdomain", lambda *_args: None)
+
+    passive_res = get("passive_subdomains").function(_ctx("https://example.test", dnsdumpster_api_key="dd-test-key"))
+    assert passive_res.data["sources"]["dnsdumpster"] == "ok"
+    assert passive_res.data["sources"]["rapiddns"] == "ok"
+    assert any(rec["ip"] == "198.51.100.44" and rec["source"] == "dnsdumpster" for rec in passive_res.data["host_ip_records"])
+
+    origin_res = get("origin_discovery_scan").function(
+        _ctx(
+            "https://example.test",
+            prior_results={
+                "passive_subdomains": passive_res.to_dict(),
+                "email_auth": {"data": {"spf": ["v=spf1 ip4:203.0.113.88 ~all"], "mx": []}},
+            },
+        )
+    )
+    by_ip = {c["ip"]: c for c in origin_res.data["origin_candidates"]}
+    assert "104.16.1.1" not in by_ip
+    assert by_ip["198.51.100.44"]["source"] == "dnsdumpster"
+    assert by_ip["198.51.100.44"]["provider"] == "Hetzner"
+    assert by_ip["203.0.113.77"]["source"] == "rapiddns"
+    assert by_ip["203.0.113.88"]["source"] == "email_spf"
+
+
+def test_web_content_follows_recursive_sitemap_index_and_robots(monkeypatch):
+    from app.net.http import HttpResult
+    import app.tools.paths_tool as pt
+
+    pages = {
+        "https://example.test/robots.txt": (200, "User-agent: *\nDisallow: /admin-secret\nSitemap: https://example.test/sitemap_index.xml\n"),
+        "https://example.test/sitemap_index.xml": (200, "<sitemapindex><sitemap><loc>https://example.test/sm-a.xml</loc></sitemap></sitemapindex>"),
+        "https://example.test/sm-a.xml": (200, "<urlset>" + "".join(f"<url><loc>https://example.test/p{i}</loc></url>" for i in range(95)) + "</urlset>"),
+    }
+
+    def fake_req(url: str, **_kwargs):
+        if url in pages:
+            st, txt = pages[url]
+            return HttpResult(url=url, final_url=url, status_code=st, body=txt.encode("utf-8"))
+        return HttpResult(url=url, final_url=url, status_code=404, body=b"")
+
+    monkeypatch.setattr(pt, "request_with_retries", fake_req)
+    res = get("web_content").function(_ctx("https://example.test"))
+    assert len(res.data["sitemap_urls"]) == 95
+    assert any(f.get("url") == "https://example.test/sm-a.xml" for f in res.data["sitemap_files"])
+    assert "recursive sitemap follow" in (res.command or "")
+
+
+def test_historical_urls_merges_cdx_otx_urlscan(monkeypatch):
+    import app.tools.domain_discovery_tool as dom
+
+    def fake_json(url: str, *, headers=None):
+        if "web.archive.org" in url and ".xml" not in url:
+            return [["original", "timestamp", "statuscode"], ["https://example.test/old-api?id=1", "20240101", "200"]]
+        if "web.archive.org" in url and ".xml" in url:
+            return [["original"], ["https://example.test/old-sitemap.xml"]]
+        if "otx.alienvault.com" in url:
+            return {"url_list": [{"url": "https://api.example.test/v1/users?page=2"}]}
+        if "urlscan.io" in url:
+            return {"results": [{"page": {"url": "https://example.test/login"}}]}
+        return []
+
+    monkeypatch.setattr(dom, "_json", fake_json)
+    res = get("historical_urls").function(_ctx("https://example.test"))
+    found_urls = {u["url"] for u in res.data["urls"]}
+    assert "https://example.test/old-api?id=" in found_urls
+    assert "https://api.example.test/v1/users?page=" in found_urls
+    assert "https://example.test/login" in found_urls
+    assert "https://example.test/old-sitemap.xml" in res.data["archived_sitemaps"]
+    assert "web.archive.org/cdx" in (res.command or "")
+
+
+def test_collect_node_streams_start_done_command_and_duration(local_http_server):
+    from app.agents.nodes import collect_node
+
+    base_url, _host, _port = local_http_server
+    events = []
+    tool_updates = []
+    state = {
+        "target": base_url,
+        "base_url": base_url,
+        "profile": "web",
+        "scan_id": "test-stream",
+        "tool_plan": ["web_content"],
+        "executed": [],
+        "results": {},
+        "services": [],
+        "progress_callback": events.append,
+        "tool_result_callback": lambda name, payload: tool_updates.append((name, payload)),
+    }
+    collect_node(state)
+    assert any(e.startswith("[TOOL_START] web_content") for e in events)
+    assert any(e.startswith("[TOOL_DONE] web_content") and "cmd=" in e for e in events)
+    assert len(tool_updates) == 1
+    assert tool_updates[0][0] == "web_content"
+    assert isinstance(tool_updates[0][1].get("duration_ms"), int)
+    assert tool_updates[0][1].get("command")
+

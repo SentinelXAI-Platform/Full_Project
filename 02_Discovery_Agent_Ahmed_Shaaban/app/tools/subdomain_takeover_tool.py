@@ -16,8 +16,16 @@ KNOWN_VULNERABLE_CNAME_FINGERPRINTS = {
     "aws-s3": (".s3.amazonaws.com", "NoSuchBucket"),
     "heroku": (".herokuapp.com", "No such app"),
     "azure-app-service": (".azurewebsites.net", "404 Web Site not found"),
+    "azure-cloud-service": (".cloudapp.net", "Web app not found"),
     "netlify": (".netlify.app", "Not Found"),
+    "netlify-legacy": (".netlify.com", "Not Found"),
     "shopify": (".myshopify.com", "Sorry, this shop is currently unavailable"),
+    "surge-sh": (".surge.sh", "project not found"),
+    "fastly": (".fastly.net", "Fastly error: unknown domain"),
+    "pantheon": (".pantheonsite.io", "The gates are closed"),
+    "wordpress": (".wordpress.com", "Do you want to register"),
+    "zendesk": (".zendesk.com", "Help Center Closed"),
+    "bitbucket": (".bitbucket.io", "Repository not found"),
 }
 
 def _hosts(ctx: ToolContext) -> list[str]:
@@ -48,6 +56,8 @@ def subdomain_takeover(ctx: ToolContext) -> ToolResult:
             if not match: continue
             service, signature = match
             response = request_with_retries("https://" + host, method="GET", retries=0, follow_redirects=False)
+            if response.status_code is None:
+                response = request_with_retries("http://" + host, method="GET", retries=0, follow_redirects=False)
             if response.status_code is None:
                 classification = "cname_dangling_unconfirmed"
             elif signature and signature.lower() in response.text.lower():

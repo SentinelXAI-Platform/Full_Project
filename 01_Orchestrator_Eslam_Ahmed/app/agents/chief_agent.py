@@ -1,3 +1,5 @@
+import asyncio
+import json
 import logging
 from datetime import datetime
 from typing import TypedDict, List, Dict, Any, Optional
@@ -281,18 +283,212 @@ class ChiefSecurityAgent:
         state["current_agent"] = "discovery"
 
         try:
+            from app.agents.discovery_agent import DiscoveryAgent
+            from app.agents.registry import ACTIVE_ASSESSMENT, AGENTS_REGISTRY
+            from app.schemas.assessment import AgentStatus
+            import threading
+
             discovery = DiscoveryAgent()
             profile = state.get("run_request", {}).get("discovery_profile", "web")
             auth_sessions = state.get("run_request", {}).get("auth_sessions")
             auth_config = state.get("run_request", {}).get("auth_config")
             runtime_headers = state.get("run_request", {}).get("runtime_headers")
 
-            # Real-time event forwarder to UI websocket
-            def on_discovery_event(event_text: str):
-                manager.broadcast_sync(f"[DISCOVERY 🔍] {event_text}")
+            live_lock = threading.Lock()
+            live_tool_runs: dict[str, dict] = {}
+            live_endpoints: list[dict] = []
+            seen_live_eps: set[tuple[str, str]] = set()
+            live_sitemaps: list[str] = []
+            seen_live_sitemaps: set[str] = set()
+            live_sitemap_files: list[dict] = []
+            live_subdomains: list[dict] = []
+            seen_live_subs: set[str] = set()
+            live_services: list[dict] = []
+            seen_live_ports: set[tuple[Any, Any]] = set()
 
-            # Run discovery with 50 tools and optional multi-role sessions
-            discovery_result = discovery.run(
+            if "discovery" in AGENTS_REGISTRY:
+                AGENTS_REGISTRY["discovery"].status = AgentStatus.RUNNING
+                AGENTS_REGISTRY["discovery"].progress = 5
+
+            def _sync_tool_runs_locked() -> None:
+                ACTIVE_ASSESSMENT["tool_runs"] = list(live_tool_runs.values())
+
+            def _add_live_ep_locked(ep: dict) -> None:
+                m = str(ep.get("method") or "GET").upper()
+                u = str(ep.get("url") or ep.get("path") or "").strip()
+                if not u or (m, u) in seen_live_eps:
+                    return
+                seen_live_eps.add((m, u))
+                live_endpoints.append({**ep, "method": m, "url": u, "path": ep.get("path") or u})
+
+            # Real-time event forwarder to UI websocket + running-tool tracker
+            def on_discovery_event(event_text: str):
+                raw = str(event_text or "")
+                if raw.startswith("[TOOL_START] "):
+                    rest = raw[len("[TOOL_START] "):]
+                    parts = [p.strip() for p in rest.split("|")]
+                    tname = parts[0] if parts else "tool"
+                    cat = next((p[9:].strip() for p in parts if p.startswith("category=")), "DISCOVERY")
+                    desc = parts[-1] if len(parts) > 2 else ""
+                    with live_lock:
+                        entry = {
+                            "tool": tname,
+                            "status": "running",
+                            "category": cat,
+                            "command": desc or f"Starting {tname}...",
+                            "summary": desc or "Executing...",
+                            "duration_ms": None,
+                            "evidence": [],
+                        }
+                        live_tool_runs[tname] = entry
+                        _sync_tool_runs_locked()
+                        if "discovery" in AGENTS_REGISTRY:
+                            AGENTS_REGISTRY["discovery"].last_action = f"Running {tname}"
+                    manager.broadcast_sync(f"[TOOL_EVENT] {json.dumps(entry)}")
+                    manager.broadcast_sync(f"[DISCOVERY 🔍] ▶ START {tname} ({cat})")
+                    return
+                if raw.startswith("[TOOL_DONE] "):
+                    # Detailed structured payload arrives via on_discovery_tool_result
+                    return
+                manager.broadcast_sync(f"[DISCOVERY 🔍] {raw}")
+
+            def on_discovery_tool_result(tool_name: str, payload: dict):
+                if not isinstance(payload, dict):
+                    return
+                data = payload.get("data") or {}
+                ev_texts = []
+                for ev in (payload.get("evidence") or [])[:8]:
+                    if isinstance(ev, dict):
+                        ev_texts.append(str(ev.get("summary") or ev.get("detail") or ev))
+                    else:
+                        ev_texts.append(str(ev))
+                entry = {
+                    "tool": tool_name,
+                    "status": str(payload.get("status") or "ok"),
+                    "category": str(payload.get("category") or ""),
+                    "command": str(payload.get("command") or tool_name),
+                    "summary": str(payload.get("summary") or ""),
+                    "duration_ms": payload.get("duration_ms"),
+                    "error": payload.get("error"),
+                    "evidence": ev_texts,
+                }
+                with live_lock:
+                    live_tool_runs[tool_name] = entry
+                    _sync_tool_runs_locked()
+
+                    # Incremental live population of Endpoints, Site Map, Subdomains, Ports
+                    for sm_u in (data.get("sitemap_urls") or []):
+                        su = str(sm_u or "").strip()
+                        if su and su not in seen_live_sitemaps:
+                            seen_live_sitemaps.add(su)
+                            live_sitemaps.append(su)
+                        _add_live_ep_locked({"method": "GET", "url": su, "source": "sitemap", "parameters": [], "status_code": "sitemap"})
+                    for sm_f in (data.get("sitemap_files") or []):
+                        if isinstance(sm_f, dict) and sm_f not in live_sitemap_files:
+                            live_sitemap_files.append(sm_f)
+                    if tool_name == "web_content":
+                        for p, fentry in (data.get("found") or {}).items():
+                            if isinstance(fentry, dict):
+                                _add_live_ep_locked({"method": "GET", "url": fentry.get("url") or p, "source": "web_content", "status_code": fentry.get("status")})
+                                for u in (fentry.get("urls") or []):
+                                    _add_live_ep_locked({"method": "GET", "url": str(u), "source": "web_content:sitemap", "status_code": "sitemap"})
+                                for d in (fentry.get("disallow") or []) + (fentry.get("allow") or []):
+                                    _add_live_ep_locked({"method": "GET", "url": str(d), "source": "web_content:robots"})
+                    for page in (data.get("pages") or []):
+                        if isinstance(page, dict):
+                            _add_live_ep_locked({"method": "GET", "url": page.get("url") or page.get("path"), "source": tool_name, "status_code": page.get("status")})
+                    for p_u in (data.get("parameterized_urls") or []):
+                        _add_live_ep_locked({"method": "GET", "url": str(p_u), "source": f"{tool_name}:param"})
+                    for r in (data.get("spa_routes") or []) + (data.get("paths") or []):
+                        if isinstance(r, dict):
+                            _add_live_ep_locked({"method": "GET", "url": r.get("path") or r.get("url"), "source": tool_name, "status_code": r.get("status")})
+                        elif isinstance(r, str):
+                            _add_live_ep_locked({"method": "GET", "url": r, "source": tool_name, "parameters": data.get("parameters") or []})
+                    for call in (data.get("calls") or []):
+                        if isinstance(call, dict):
+                            _add_live_ep_locked({"method": call.get("method") or "GET", "url": call.get("path"), "source": tool_name, "parameters": (call.get("body_shape") or {}).get("fields") or []})
+                    for surf in (data.get("surfaces") or []):
+                        if isinstance(surf, dict):
+                            for op in (surf.get("operations") or []):
+                                if isinstance(op, dict):
+                                    _add_live_ep_locked({"method": op.get("method") or "GET", "url": op.get("path"), "source": "openapi", "parameters": op.get("parameters") or []})
+                            for dp in (surf.get("documented_paths") or []):
+                                _add_live_ep_locked({"method": "GET", "url": str(dp), "source": "openapi", "parameters": data.get("parameters") or []})
+                    for form in (data.get("forms") or []):
+                        if isinstance(form, dict):
+                            inps = [str(i.get("name")) for i in (form.get("inputs") or []) if isinstance(i, dict) and i.get("name")]
+                            _add_live_ep_locked({"method": form.get("method") or "GET", "url": form.get("action") or "/", "source": f"{tool_name}:form", "parameters": inps})
+                    for hu in (data.get("urls") or []):
+                        if isinstance(hu, dict) and hu.get("url"):
+                            pvals = hu.get("parameter_values") if isinstance(hu.get("parameter_values"), dict) else {}
+                            _add_live_ep_locked({"method": "GET", "url": str(hu["url"]), "source": f"archive:{hu.get('source', 'cdx')}", "parameters": sorted(pvals.keys()), "status_code": hu.get("status")})
+                    for ar_sm in (data.get("archived_sitemaps") or []):
+                        su = str(ar_sm or "").strip()
+                        if su and su not in seen_live_sitemaps:
+                            seen_live_sitemaps.add(su)
+                            live_sitemaps.append(su)
+                    for p in (data.get("ports") or []):
+                        if isinstance(p, dict) and p.get("port") is not None:
+                            pkey = (p.get("port"), p.get("protocol", "tcp"))
+                            if pkey not in seen_live_ports:
+                                seen_live_ports.add(pkey)
+                                live_services.append({"port": p.get("port"), "protocol": p.get("protocol", "tcp"), "name": p.get("service", "unknown"), "service": p.get("service", "unknown"), "version": p.get("version") or p.get("product") or ""})
+                    sub_list = data.get("subdomains")
+                    if isinstance(sub_list, dict):
+                        for h, ips in sub_list.items():
+                            hl = str(h).lower()
+                            if hl and hl not in seen_live_subs:
+                                seen_live_subs.add(hl)
+                                live_subdomains.append({"hostname": hl, "subdomain": hl, "ips": list(ips or []), "sources": [tool_name]})
+                    elif isinstance(sub_list, list):
+                        for h in sub_list:
+                            hl = str(h.get("subdomain") or h.get("hostname") if isinstance(h, dict) else h).lower()
+                            if hl and hl not in seen_live_subs:
+                                seen_live_subs.add(hl)
+                                live_subdomains.append({"hostname": hl, "subdomain": hl, "ips": (h.get("ips") or []) if isinstance(h, dict) else [], "sources": [tool_name]})
+                    for cand in (data.get("origin_candidates") or []):
+                        if isinstance(cand, dict) and cand.get("hostname"):
+                            hl = str(cand["hostname"]).lower()
+                            if hl not in seen_live_subs:
+                                seen_live_subs.add(hl)
+                                live_subdomains.append({"hostname": hl, "subdomain": hl, "ips": [cand["ip"]] if cand.get("ip") else [], "sources": [cand.get("source") or tool_name], "origin_candidate": True})
+
+                    ACTIVE_ASSESSMENT["endpoints"] = list(live_endpoints)
+                    ACTIVE_ASSESSMENT["sitemap_urls"] = list(live_sitemaps)
+                    ACTIVE_ASSESSMENT["sitemap_files"] = list(live_sitemap_files)
+                    if live_services:
+                        ACTIVE_ASSESSMENT["services"] = list(live_services)
+                    if live_subdomains:
+                        ACTIVE_ASSESSMENT["subdomains"] = list(live_subdomains)
+                    if "discovery" in AGENTS_REGISTRY:
+                        done_cnt = sum(1 for v in live_tool_runs.values() if v.get("status") != "running")
+                        AGENTS_REGISTRY["discovery"].progress = min(92, 10 + done_cnt * 3)
+                        AGENTS_REGISTRY["discovery"].last_action = f"Finished {tool_name} ({entry['status']})"
+
+                try:
+                    from app.graph.neo4j_client import neo4j_graph
+                    kg = neo4j_graph.sync_assessment_graph(
+                        target=state["target"],
+                        domain=str(getattr(state.get("domain"), "value", state.get("domain")) or "web_app"),
+                        services=live_services,
+                        subdomains=live_subdomains,
+                        origin_candidates=data.get("origin_candidates") or [],
+                        front_end_cdn=data.get("front_end_cdn") or [],
+                        sitemap_files=live_sitemap_files,
+                        endpoints=live_endpoints,
+                    )
+                    ACTIVE_ASSESSMENT["knowledge_graph"] = kg
+                    manager.broadcast_sync(f"[GRAPH_EVENT] {json.dumps(kg)}")
+                except Exception:
+                    pass
+
+                manager.broadcast_sync(f"[TOOL_EVENT] {json.dumps(entry)}")
+                dur = f" ({entry['duration_ms']}ms)" if entry.get("duration_ms") is not None else ""
+                manager.broadcast_sync(f"[DISCOVERY 🔍] ✓ {tool_name} [{entry['status'].upper()}{dur}] | CMD: {entry['command']} | {entry['summary']}")
+
+            # Run discovery with all configured tools and optional multi-role sessions off the event loop
+            discovery_result = await asyncio.to_thread(
+                discovery.run,
                 target=state["target"],
                 domain=state["domain"],
                 profile=profile,
@@ -300,17 +496,29 @@ class ChiefSecurityAgent:
                 runtime_headers=runtime_headers,
                 auth_sessions=auth_sessions,
                 on_event=on_discovery_event,
+                on_tool_result=on_discovery_tool_result,
             )
 
             # Parse results into MVb format
             state["assets"] = [{"host": state["target"], "ip": discovery_result.get("ip")}]
+            state["open_ports"] = discovery_result.get("open_ports", [])
             state["services"] = discovery_result.get("detected_services", [])
             state["endpoints"] = discovery_result.get("endpoints", [])
             state["technologies"] = discovery_result.get("technologies", [])
             state["subdomains"] = discovery_result.get("subdomains", [])
+            state["origin_candidates"] = discovery_result.get("origin_candidates", [])
+            state["front_end_cdn"] = discovery_result.get("front_end_cdn", [])
+            state["dns_records"] = discovery_result.get("dns_records", {})
+            state["historical_urls"] = discovery_result.get("historical_urls", [])
+            state["sitemap_urls"] = discovery_result.get("sitemap_urls", [])
+            state["sitemap_files"] = discovery_result.get("sitemap_files", [])
+            state["tool_runs"] = discovery_result.get("tool_runs", list(live_tool_runs.values()))
             state["takeover_candidates"] = discovery_result.get("takeover_candidates", [])
             state["access_matrix"] = discovery_result.get("access_matrix", [])
             state["cross_role_diff"] = discovery_result.get("cross_role_diff", [])
+            state["discovery_contract"] = discovery_result.get("discovery_contract")
+            state["web_inventory"] = discovery_result.get("web_inventory")
+            state["tool_results"] = discovery_result.get("tool_results", {})
 
             state["host_observations"] = [
                 {"host": state["target"], "observation": f"Service {s.get('name', '')} running on port {s.get('port', '')}", "confidence": "HIGH"}
@@ -348,9 +556,36 @@ class ChiefSecurityAgent:
                 ACTIVE_ASSESSMENT["endpoints"] = state["endpoints"]
                 ACTIVE_ASSESSMENT["technologies"] = state["technologies"]
                 ACTIVE_ASSESSMENT["subdomains"] = state["subdomains"]
+                ACTIVE_ASSESSMENT["origin_candidates"] = state["origin_candidates"]
+                ACTIVE_ASSESSMENT["front_end_cdn"] = state["front_end_cdn"]
+                ACTIVE_ASSESSMENT["dns_records"] = state["dns_records"]
+                ACTIVE_ASSESSMENT["historical_urls"] = state["historical_urls"]
+                ACTIVE_ASSESSMENT["sitemap_urls"] = state.get("sitemap_urls", [])
+                ACTIVE_ASSESSMENT["sitemap_files"] = state.get("sitemap_files", [])
+                if state.get("tool_runs"):
+                    ACTIVE_ASSESSMENT["tool_runs"] = state["tool_runs"]
                 ACTIVE_ASSESSMENT["takeover_candidates"] = state["takeover_candidates"]
                 ACTIVE_ASSESSMENT["access_matrix"] = state["access_matrix"]
                 ACTIVE_ASSESSMENT["cross_role_diff"] = state["cross_role_diff"]
+                try:
+                    from app.graph.neo4j_client import neo4j_graph
+                    kg = neo4j_graph.sync_assessment_graph(
+                        target=state["target"],
+                        domain=str(getattr(state.get("domain"), "value", state.get("domain")) or "web_app"),
+                        services=state.get("services"),
+                        subdomains=state.get("subdomains"),
+                        origin_candidates=state.get("origin_candidates"),
+                        front_end_cdn=state.get("front_end_cdn"),
+                        technologies=state.get("technologies"),
+                        sitemap_files=state.get("sitemap_files"),
+                        endpoints=state.get("endpoints"),
+                        findings=state.get("findings"),
+                    )
+                    ACTIVE_ASSESSMENT["knowledge_graph"] = kg
+                    state["graph_context_ref"] = f"kg:{state['assessment_id']}:{len(kg.get('nodes', []))}nodes"
+                    await manager.broadcast(f"[GRAPH_EVENT] {json.dumps(kg)}")
+                except Exception as kg_err:
+                    logger.warning(f"Knowledge graph discovery sync failed: {kg_err}")
 
                 if "discovery" in AGENTS_REGISTRY:
                     AGENTS_REGISTRY["discovery"].status = AgentStatus.COMPLETED
@@ -386,15 +621,22 @@ class ChiefSecurityAgent:
 
         try:
             pentesting = PentestingAgent()
-            # Run pentesting with real NVD API and Burp/Metasploit validation
-            pentest_result = await pentesting.run(state)
+
+            def on_pentest_event(event_text: str):
+                manager.broadcast_sync(f"[PENTESTING 🔴] {event_text}")
+
+            # Run real NVD/OSV/CIRCL + Hypothesis/TestPlan + Nuclei + active probing
+            pentest_result = await pentesting.run(state, on_event=on_pentest_event)
 
             # Parse results into MVb format
             state["hypotheses"] = pentest_result.get("hypotheses", [])
             state["applicability_assessment"] = pentest_result.get("applicability_assessment", [])
             state["finding_proposals"] = pentest_result.get("finding_proposals", pentest_result.get("findings", []))
-            state["impact_assessment"] = pentest_result.get("impact_assessment", {})
-            state["test_plan"] = pentest_result.get("test_plan", {})
+            state["impact_assessment"] = pentest_result.get("impact_assessment", [])
+            state["test_plan"] = pentest_result.get("test_plan", [])
+            state["execution_results"] = pentest_result.get("execution_results", [])
+            state["attack_vectors"] = pentest_result.get("attack_vectors", [])
+            state["capability_gaps"] = pentest_result.get("capability_gaps", [])
 
             # Create evidence refs
             state["evidence_refs_updated"] = state.get("evidence_refs_updated", []) + [f"pentest_{state['assessment_id']}"]
@@ -414,7 +656,25 @@ class ChiefSecurityAgent:
                         STORED_FINDINGS.append(f)
                         existing_titles.add(t)
                 ACTIVE_ASSESSMENT["hypotheses"] = state.get("hypotheses", [])
+                ACTIVE_ASSESSMENT["applicability_assessment"] = state.get("applicability_assessment", [])
+                ACTIVE_ASSESSMENT["test_plan"] = state.get("test_plan", [])
+                ACTIVE_ASSESSMENT["attack_vectors"] = state.get("attack_vectors", [])
+                ACTIVE_ASSESSMENT["impact_assessment"] = state.get("impact_assessment", [])
+                ACTIVE_ASSESSMENT["capability_gaps"] = state.get("capability_gaps", [])
                 ACTIVE_ASSESSMENT["finding_proposals"] = state.get("finding_proposals", [])
+                try:
+                    from app.graph.neo4j_client import neo4j_graph
+                    kg = neo4j_graph.sync_assessment_graph(
+                        target=state["target"],
+                        domain=str(getattr(state.get("domain"), "value", state.get("domain")) or "web_app"),
+                        services=state.get("services"),
+                        findings=state.get("finding_proposals"),
+                        hypotheses=state.get("hypotheses"),
+                    )
+                    ACTIVE_ASSESSMENT["knowledge_graph"] = kg
+                    await manager.broadcast(f"[GRAPH_EVENT] {json.dumps(kg)}")
+                except Exception:
+                    pass
                 if "pentesting" in AGENTS_REGISTRY:
                     AGENTS_REGISTRY["pentesting"].status = AgentStatus.COMPLETED
                     AGENTS_REGISTRY["pentesting"].progress = 100
@@ -475,6 +735,17 @@ class ChiefSecurityAgent:
                 from app.agents.registry import ACTIVE_ASSESSMENT, AGENTS_REGISTRY
                 from app.schemas.assessment import AgentStatus
                 ACTIVE_ASSESSMENT["patch_proposals"] = state.get("repair_rationale")
+                try:
+                    from app.graph.neo4j_client import neo4j_graph
+                    kg = neo4j_graph.sync_assessment_graph(
+                        target=state["target"],
+                        domain=str(getattr(state.get("domain"), "value", state.get("domain")) or "web_app"),
+                        patch_proposals=state.get("repair_rationale"),
+                    )
+                    ACTIVE_ASSESSMENT["knowledge_graph"] = kg
+                    await manager.broadcast(f"[GRAPH_EVENT] {json.dumps(kg)}")
+                except Exception:
+                    pass
                 if "patch" in AGENTS_REGISTRY:
                     AGENTS_REGISTRY["patch"].status = AgentStatus.COMPLETED
                     AGENTS_REGISTRY["patch"].progress = 100
@@ -526,6 +797,17 @@ class ChiefSecurityAgent:
                 from app.agents.registry import ACTIVE_ASSESSMENT, AGENTS_REGISTRY
                 from app.schemas.assessment import AgentStatus
                 ACTIVE_ASSESSMENT["retest_verdict"] = state["verdict"]
+                try:
+                    from app.graph.neo4j_client import neo4j_graph
+                    kg = neo4j_graph.sync_assessment_graph(
+                        target=state["target"],
+                        domain=str(getattr(state.get("domain"), "value", state.get("domain")) or "web_app"),
+                        retest_verdict=state["verdict"],
+                    )
+                    ACTIVE_ASSESSMENT["knowledge_graph"] = kg
+                    await manager.broadcast(f"[GRAPH_EVENT] {json.dumps(kg)}")
+                except Exception:
+                    pass
                 if "retest" in AGENTS_REGISTRY:
                     AGENTS_REGISTRY["retest"].status = AgentStatus.COMPLETED
                     AGENTS_REGISTRY["retest"].progress = 100

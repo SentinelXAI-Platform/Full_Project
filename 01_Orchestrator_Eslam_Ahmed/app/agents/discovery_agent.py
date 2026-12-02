@@ -35,6 +35,7 @@ class DiscoveryAgent:
         runtime_headers: Optional[Dict[str, str]] = None,
         auth_sessions: Optional[List[Dict[str, Any]]] = None,
         on_event: Optional[Any] = None,
+        on_tool_result: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
         Run comprehensive discovery:
@@ -56,25 +57,30 @@ class DiscoveryAgent:
             if auth_sessions and len(auth_sessions) > 0:
                 logger.info(f"[DISCOVERY] Executing multi-role authenticated discovery ({len(auth_sessions)} roles)")
                 result_contract, details = run_multi_role_authenticated_discovery_for_platform_detailed(
-                    target=target, profile=profile, sessions=auth_sessions, on_event=on_event
+                    target=target, profile=profile, sessions=auth_sessions, on_event=on_event, on_tool_result=on_tool_result
                 )
             elif auth_config and runtime_headers:
                 logger.info(f"[DISCOVERY] Executing single-session authenticated discovery")
                 result_contract, details = run_authenticated_discovery_for_platform_detailed(
-                    target=target, profile=profile, auth_config=auth_config, runtime_headers=runtime_headers, on_event=on_event
+                    target=target, profile=profile, auth_config=auth_config, runtime_headers=runtime_headers, on_event=on_event, on_tool_result=on_tool_result
                 )
             else:
                 result_contract, details = run_discovery_for_platform_detailed(
-                    target=target, profile=profile, on_event=on_event
+                    target=target, profile=profile, on_event=on_event, on_tool_result=on_tool_result
                 )
 
             # Extract detailed outputs
             services = details.get("services", [])
             web_inv = details.get("web_inventory") or {}
-            endpoints = web_inv.get("endpoints", []) if isinstance(web_inv, dict) else []
+            endpoints = details.get("endpoints") or (web_inv.get("endpoints", []) if isinstance(web_inv, dict) else [])
             artifacts = details.get("artifacts", {})
-            subdomains = artifacts.get("subdomains", [])
-            technologies = artifacts.get("technologies", [])
+            subdomains = details.get("subdomains", [])
+            technologies = details.get("technologies", [])
+            origin_candidates = details.get("origin_candidates", [])
+            front_end_cdn = details.get("front_end_cdn", [])
+            front_end_ips = details.get("front_end_ips", [])
+            dns_records = details.get("dns_records", {})
+            historical_urls = details.get("historical_urls", [])
             takeover = artifacts.get("takeover_candidates", [])
             access_matrix = artifacts.get("access_matrix", [])
             cross_role_diff = artifacts.get("cross_role_diff", [])
@@ -82,103 +88,159 @@ class DiscoveryAgent:
             # Reconstruct open_ports list
             open_ports = []
             for s in services:
-                if isinstance(s, dict) and "port" in s:
+                if isinstance(s, dict) and s.get("port") is not None:
                     open_ports.append(s["port"])
-                elif hasattr(s, "port"):
+                elif hasattr(s, "port") and getattr(s, "port") is not None:
                     open_ports.append(s.port)
 
             # Generate security findings from discovery artifacts
-            findings = []
+            findings: List[Finding] = []
+            seen_titles: set[str] = set()
+
+            def _add_finding(finding_obj: Finding) -> None:
+                key = finding_obj.title.strip().lower()
+                if key not in seen_titles:
+                    seen_titles.add(key)
+                    findings.append(finding_obj)
 
             # 1. Takeover findings
-            for cand in takeover:
-                c_sub = cand.get("subdomain") if isinstance(cand, dict) else getattr(cand, "subdomain", str(cand))
-                c_prov = cand.get("provider") if isinstance(cand, dict) else getattr(cand, "provider", "Unknown")
-                findings.append(Finding(
-                    id=f"finding_takeover_{datetime.utcnow().timestamp()}",
+            for idx, cand in enumerate(takeover):
+                if isinstance(cand, dict):
+                    c_sub = cand.get("hostname") or cand.get("subdomain") or target
+                    c_prov = cand.get("provider") or "Unknown"
+                    c_cname = cand.get("cname_target") or ""
+                else:
+                    c_sub = getattr(cand, "hostname", None) or getattr(cand, "subdomain", None) or str(cand)
+                    c_prov = getattr(cand, "provider", "Unknown")
+                    c_cname = getattr(cand, "cname_target", "")
+                _add_finding(Finding(
+                    id=f"finding_takeover_{idx}_{int(datetime.utcnow().timestamp())}",
                     domain=SecurityDomain.NETWORK,
-                    title=f"Subdomain Takeover Vulnerability: {c_sub}",
-                    description=f"Dangling DNS record identified for {c_sub} pointing to claimable {c_prov} resource.",
+                    title=f"Subdomain Takeover Candidate: {c_sub}",
+                    description=f"Dangling CNAME record ({c_cname or 'unclaimed'}) identified for {c_sub} pointing to {c_prov}.",
                     severity=RiskLevel.CRITICAL,
-                    affected_asset=target,
-                    discovered_by="AP A02 Subdomain Takeover Engine",
-                    recommendation=f"Claim or remove dangling CNAME record for {c_sub}",
+                    affected_asset=str(c_sub),
+                    discovered_by="Discovery Subdomain Takeover Engine",
+                    recommendation=f"Claim the resource on {c_prov} or remove the dangling DNS record for {c_sub}.",
                     remediation_status=RemediationStatus.REQUIRES_IMMEDIATE_ACTION,
-                    remediation_details=f"Remove dangling DNS entry or register host in {c_prov}",
+                    remediation_details=f"Remove dangling DNS entry or claim host in {c_prov}",
                     timestamp=datetime.utcnow()
                 ))
 
             # 2. Cross-role authorization / IDOR findings
-            for diff in cross_role_diff:
+            for idx, diff in enumerate(cross_role_diff):
                 ep = diff.get("endpoint") if isinstance(diff, dict) else getattr(diff, "endpoint", "")
                 m = diff.get("method") if isinstance(diff, dict) else getattr(diff, "method", "GET")
                 lower = diff.get("lower_privilege_label") if isinstance(diff, dict) else getattr(diff, "lower_privilege_label", "user")
                 higher = diff.get("higher_privilege_label") if isinstance(diff, dict) else getattr(diff, "higher_privilege_label", "admin")
-                findings.append(Finding(
-                    id=f"finding_cross_role_{datetime.utcnow().timestamp()}",
+                _add_finding(Finding(
+                    id=f"finding_cross_role_{idx}_{int(datetime.utcnow().timestamp())}",
                     domain=SecurityDomain.WEB_APP,
-                    title=f"Broken Object Level Authorization (IDOR) on {m} {ep}",
-                    description=f"Lower-privileged role '{lower}' was able to access restricted endpoint '{m} {ep}' belonging to '{higher}'.",
+                    title=f"Cross-Role Authorization Anomaly on {m} {ep}",
+                    description=f"Lower-privileged role '{lower}' accessed or received an unexpected response for endpoint '{m} {ep}' associated with '{higher}'.",
                     severity=RiskLevel.HIGH,
                     affected_asset=target,
-                    discovered_by="AP A02 Multi-Role Access Matrix Analyzer",
-                    recommendation="Enforce server-side role-based access control (RBAC) on the endpoint.",
+                    discovered_by="Multi-Role Access Matrix Analyzer",
+                    recommendation="Enforce strict server-side role-based access control (RBAC) and object ownership checks.",
                     remediation_status=RemediationStatus.REQUIRES_IMMEDIATE_ACTION,
-                    remediation_details="Implement middleware authorization check verifying role before serving data.",
+                    remediation_details="Implement server-side authorization middleware verifying role and resource ownership.",
                     timestamp=datetime.utcnow()
                 ))
 
-            # 3. Open ports finding
+            # 3. CDN origin IP exposure candidates
+            if front_end_cdn and origin_candidates:
+                direct_hosts = [
+                    f"{c.get('hostname')} ({', '.join(c.get('ips') or [])})"
+                    for c in origin_candidates
+                    if isinstance(c, dict) and c.get("ips") and not c.get("cdn")
+                ]
+                if direct_hosts:
+                    _add_finding(Finding(
+                        id=f"finding_origin_exposure_{int(datetime.utcnow().timestamp())}",
+                        domain=SecurityDomain.NETWORK,
+                        title=f"Potential Origin IP Exposure Behind {', '.join(front_end_cdn)}",
+                        description=f"DNS/CT correlation found subdomains resolving outside CDN ranges: {'; '.join(direct_hosts[:5])}",
+                        severity=RiskLevel.MEDIUM,
+                        affected_asset=target,
+                        discovered_by="Origin Discovery Engine",
+                        recommendation="Restrict direct origin server firewall rules to allow traffic only from verified CDN IP ranges.",
+                        remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
+                        remediation_details="Restrict HTTP/HTTPS ingress on origin hosts to CDN IP allowlists.",
+                        timestamp=datetime.utcnow()
+                    ))
+
+            # 4. Real findings emitted by Discovery tools (headers, TLS, CORS, email auth)
+            sev_map = {
+                "critical": RiskLevel.CRITICAL,
+                "high": RiskLevel.HIGH,
+                "medium": RiskLevel.MEDIUM,
+                "low": RiskLevel.LOW,
+                "info": RiskLevel.INFO,
+            }
+            for idx, item in enumerate(details.get("findings", []) or []):
+                if isinstance(item, dict):
+                    raw_title = str(item.get("title") or item.get("summary") or "").strip()
+                    if not raw_title:
+                        continue
+                    raw_sev = str(item.get("severity") or "medium").strip().lower()
+                    _add_finding(Finding(
+                        id=f"finding_disc_{idx}_{int(datetime.utcnow().timestamp())}",
+                        domain=SecurityDomain.WEB_APP if any(k in raw_title.lower() for k in ("header", "cors", "cookie", "http", "graphql", "csp", "hsts", "tls")) else SecurityDomain.NETWORK,
+                        title=raw_title,
+                        description=str(item.get("description") or item.get("detail") or raw_title),
+                        severity=sev_map.get(raw_sev, RiskLevel.MEDIUM),
+                        affected_asset=str(item.get("target") or target),
+                        discovered_by=str(item.get("tool") or "Discovery Security Sensor"),
+                        recommendation=str(item.get("recommendation") or "Apply hardening configuration based on observation evidence."),
+                        remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
+                        remediation_details=str(item.get("recommendation") or "Harden detected configuration."),
+                        timestamp=datetime.utcnow(),
+                    ))
+
+            # 5. Open ports finding
             if open_ports:
-                findings.append(Finding(
-                    id=f"finding_ports_{datetime.utcnow().timestamp()}",
+                _add_finding(Finding(
+                    id=f"finding_ports_{int(datetime.utcnow().timestamp())}",
                     domain=SecurityDomain.NETWORK,
                     title=f"Open ports detected: {', '.join(map(str, sorted(set(open_ports))))}",
-                    description=f"Target {target} has {len(open_ports)} exposed network services.",
+                    description=f"Target {target} exposes {len(set(open_ports))} reachable network service port(s).",
                     severity=RiskLevel.MEDIUM,
                     affected_asset=target,
-                    discovered_by="AP A02 Network Enumeration",
-                    recommendation="Review and close unnecessary ports using firewall rules.",
+                    discovered_by="Network Port Discovery",
+                    recommendation="Review and close unnecessary public ports using host/perimeter firewall rules.",
                     remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
                     remediation_details="Use firewall rules to close unnecessary ports",
                     timestamp=datetime.utcnow()
                 ))
 
-            # 4. Correlate with NVD for service CVEs
-            try:
-                recon_dummy = {"services": [{"port": p, "name": "http" if p in [80, 443, 8080] else "ssh"} for p in open_ports[:3]], "target": target}
-                vuln_data = self._query_nvd_api(recon_dummy)
-                for item in vuln_data.get("findings", [])[:5]:
-                    findings.append(Finding(
-                        id=f"finding_nvd_{item.get('cve_id')}",
-                        domain=SecurityDomain.NETWORK,
-                        title=f"{item.get('cve_id')} - {item.get('affected_service', 'service')}",
-                        description=item.get("description", ""),
-                        severity=RiskLevel.HIGH if item.get("severity") in ["critical", "high"] else RiskLevel.MEDIUM,
-                        affected_asset=target,
-                        cve_id=item.get("cve_id"),
-                        discovered_by="AP A02 NVD Correlation",
-                        recommendation=f"Apply patch for {item.get('cve_id')}",
-                        remediation_status=RemediationStatus.REQUIRES_INVESTIGATION,
-                        remediation_details=f"Update software to fix {item.get('cve_id')}",
-                        timestamp=datetime.utcnow()
-                    ))
-            except Exception:
-                pass
-
             return {
                 "ip": target,
-                "open_ports": open_ports,
+                "open_ports": sorted(set(open_ports)),
                 "detected_services": services,
                 "services": services,
                 "endpoints": endpoints,
                 "technologies": technologies,
                 "subdomains": subdomains,
+                "origin_candidates": origin_candidates,
+                "front_end_cdn": front_end_cdn,
+                "front_end_ips": front_end_ips,
+                "dns_records": dns_records,
+                "historical_urls": historical_urls,
+                "sitemap_urls": details.get("sitemap_urls", []),
+                "sitemap_files": details.get("sitemap_files", []),
+                "tool_runs": details.get("tool_runs", []),
                 "takeover_candidates": takeover,
                 "access_matrix": access_matrix,
                 "cross_role_diff": cross_role_diff,
                 "findings": findings,
-                "target": target
+                "target": target,
+                "discovery_contract": result_contract,
+                "web_inventory": web_inv,
+                "tool_results": details.get("results", {}),
+                "executed": details.get("executed", []),
+                "events": details.get("events", []),
+                "errors": details.get("errors", []),
+                "coverage_gaps": details.get("coverage_gaps", []),
             }
 
         except Exception as e:

@@ -101,8 +101,8 @@ _ASSET_SUFFIXES = (
 _INACCESSIBLE_STATUSES = {401, 403, 429}
 _FAILED_STATUSES = {404, 500, 502, 503, 504}
 
-_MAX_ENDPOINTS = 200
-_MAX_EVIDENCE = 200
+_MAX_ENDPOINTS = 10000
+_MAX_EVIDENCE = 500
 
 
 def _prov_ref(tool: str) -> str:
@@ -422,10 +422,21 @@ def build_endpoints(state: dict, inp: DiscoveryInput, origin: str) -> list[Endpo
     for path, entry in found.items():
         if path == "/robots.txt":
             for declared in entry.get("disallow") or []:
-                add(declared, "GET", source="web_content:robots", observed=False, api_operation="robots-declared")
-        if path == "/sitemap.xml":
+                add(declared, "GET", parameters=_query_parameters(str(declared)), source="web_content:robots", observed=False, api_operation="robots-declared")
+            for declared in entry.get("allow") or []:
+                add(declared, "GET", parameters=_query_parameters(str(declared)), source="web_content:robots", observed=False, api_operation="robots-allowed")
+            for sm in entry.get("sitemaps") or []:
+                add(sm, "GET", source="web_content:sitemap-index", observed=False, api_operation="sitemap-declared")
+        if "sitemap" in path.lower():
             for declared in entry.get("urls") or []:
-                add(declared, "GET", source="web_content:sitemap", observed=False, api_operation="sitemap-declared")
+                add(declared, "GET", parameters=_query_parameters(str(declared)), source="web_content:sitemap", observed=False, api_operation="sitemap-declared")
+
+    for sm_url in content_data.get("sitemap_urls") or []:
+        add(str(sm_url), "GET", parameters=_query_parameters(str(sm_url)), source="web_content:sitemap", observed=False, api_operation="sitemap-declared", collection_method="sitemap")
+
+    for sm_file in content_data.get("sitemap_files") or []:
+        if isinstance(sm_file, dict) and sm_file.get("url"):
+            add(str(sm_file["url"]), "GET", status=sm_file.get("status"), source="web_content:sitemap-file", observed=True, collection_method="sitemap")
 
     favicon = results.get("http_favicon", {})
     if favicon.get("status") == "ok":
@@ -488,12 +499,29 @@ def build_endpoints(state: dict, inp: DiscoveryInput, origin: str) -> list[Endpo
 
     crawl = results.get("deep_web_crawl", {}).get("data", {}) or {}
     for page in crawl.get("pages") or []:
-        add(page.get("path") or "/", "GET", status=page.get("status"), source="deep_web_crawl", collection_method="bounded-crawl")
+        raw_p = str(page.get("url") or page.get("path") or "/")
+        add(raw_p, "GET", status=page.get("status"), parameters=_query_parameters(raw_p), source="deep_web_crawl", collection_method="bounded-crawl")
+    for p_url in crawl.get("parameterized_urls") or []:
+        add(str(p_url), "GET", parameters=_query_parameters(str(p_url)), source="deep_web_crawl:param", observed=False, api_operation="param-declared", collection_method="bounded-crawl")
     for form in crawl.get("forms") or []:
         fields = [str(item.get("name")) for item in form.get("inputs", []) if item.get("name")]
         add(form.get("action") or "/", form.get("method") or "GET", parameters=fields, body_shape={"content_type": "application/x-www-form-urlencoded", "fields": fields}, forms=[FormRecord(action=form.get("action") or "/", method=(form.get("method") or "GET").upper(), parameters=fields)], source="deep_web_crawl:form", observed=False, api_operation="form-declared", collection_method="bounded-crawl")
     for path in crawl.get("spa_routes") or []:
-        add(path, "GET", source="deep_web_crawl:spa", observed=False, api_operation="spa-route", collection_method="js-router")
+        add(path, "GET", parameters=_query_parameters(str(path)), source="deep_web_crawl:spa", observed=False, api_operation="spa-route", collection_method="js-router")
+
+    hist = results.get("historical_urls", {}).get("data", {}) or {}
+    origin_host = (urlparse(origin).hostname or "").lower()
+    for h_item in hist.get("urls") or []:
+        raw_u = h_item.get("url") if isinstance(h_item, dict) else str(h_item)
+        if not raw_u:
+            continue
+        hp = urlparse(str(raw_u))
+        h_host = (hp.hostname or "").lower()
+        if not origin_host or h_host == origin_host or h_host == ("www." + origin_host) or origin_host == ("www." + h_host):
+            p_vals = h_item.get("parameter_values") if isinstance(h_item, dict) else {}
+            p_names = sorted(p_vals.keys()) if isinstance(p_vals, dict) and p_vals else _query_parameters(str(raw_u))
+            src_label = f"historical:{h_item.get('source', 'archive')}" if isinstance(h_item, dict) else "historical:archive"
+            add(str(raw_u), "GET", parameters=p_names, source=src_label, observed=False, api_operation="archive-url", collection_method="archive")
 
     return endpoints
 

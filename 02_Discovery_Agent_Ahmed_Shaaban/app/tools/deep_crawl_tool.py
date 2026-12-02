@@ -30,8 +30,12 @@ class _PageParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
-        if tag == "a" and values.get("href"):
-            self.links.append(str(values["href"]))
+        if tag in {"a", "area", "link"} and values.get("href"):
+            rel = str(values.get("rel") or "").lower()
+            if tag != "link" or not any(skip in rel for skip in ("icon", "stylesheet", "manifest")):
+                self.links.append(str(values["href"]))
+        elif tag in {"iframe", "frame"} and values.get("src"):
+            self.links.append(str(values["src"]))
         elif tag in {"button", "form"} and values.get("action"):
             self.links.append(str(values["action"]))
         if tag == "form":
@@ -51,7 +55,7 @@ def _in_scope(url: str, origin: str) -> bool:
 
 @tool(
     name="deep_web_crawl",
-    description="Bounded same-origin GET crawl; captures links, SPA routes and forms without submission.",
+    description="Thorough same-origin GET crawl seeded from root, sitemap URLs & discovered paths; captures links, SPA routes, JS scripts and forms without submission.",
     category="WEB",
     effect_class=EffectClass.READ_ONLY,
     capability="deep_web_crawl",
@@ -63,15 +67,33 @@ def deep_web_crawl(ctx: ToolContext) -> ToolResult:
     base = ctx.target.base_url.rstrip("/") + "/"
     origin = safe_url_origin(base)
     limits = ctx.option("discovery_limits", {}) or {}
-    max_depth = min(5, max(0, int(limits.get("crawl_max_depth", ctx.option("crawl_max_depth", 2)))))
-    max_pages = min(500, max(1, int(limits.get("crawl_max_pages", ctx.option("crawl_max_pages", 50)))))
-    rate = float(limits.get("crawl_rate_per_second", ctx.option("crawl_rate_per_second", 2.0)))
+    max_depth = min(6, max(0, int(limits.get("crawl_max_depth", ctx.option("crawl_max_depth", 3)))))
+    max_pages = min(2000, max(1, int(limits.get("crawl_max_pages", ctx.option("crawl_max_pages", 250)))))
+    rate = float(limits.get("crawl_rate_per_second", ctx.option("crawl_rate_per_second", 8.0)))
     delay = 1 / max(rate, 0.1)
-    queue: deque[tuple[str, int]] = deque([(base, 0)])
+
+    seed_urls: list[str] = [base]
+    prior = ctx.option("prior_results", {}) or {}
+    wc_data = (prior.get("web_content") or {}).get("data") or {}
+    for sm_u in (wc_data.get("sitemap_urls") or [])[:500]:
+        absu = urljoin(base, str(sm_u))
+        if _in_scope(absu, origin) and absu not in seed_urls:
+            seed_urls.append(absu)
+    for item in ((prior.get("content_discovery") or {}).get("data") or {}).get("paths") or []:
+        p = item.get("path") if isinstance(item, dict) else str(item)
+        if p:
+            absu = urljoin(base, str(p))
+            if _in_scope(absu, origin) and absu not in seed_urls:
+                seed_urls.append(absu)
+
+    queue: deque[tuple[str, int]] = deque((u, 0) for u in seed_urls)
     seen: set[str] = set()
     pages: list[dict[str, object]] = []
     forms: list[dict[str, object]] = []
     spa_routes: set[str] = set()
+    script_urls: list[str] = []
+    seen_scripts: set[str] = set()
+    parameterized_urls: set[str] = set()
     external: list[str] = []
     last_request = 0.0
 
@@ -85,7 +107,10 @@ def deep_web_crawl(ctx: ToolContext) -> ToolResult:
             time.sleep(wait)
         response = request_with_retries(url, method="GET", retries=0, follow_redirects=False)
         last_request = time.monotonic()
-        pages.append({"url": url, "path": urlparse(url).path or "/", "status": response.status_code, "depth": depth})
+        parsed_u = urlparse(url)
+        if parsed_u.query:
+            parameterized_urls.add(url)
+        pages.append({"url": url, "path": parsed_u.path or "/", "query": parsed_u.query or "", "status": response.status_code, "depth": depth})
         if not response.ok or "html" not in (response.content_type or "").lower():
             continue
         parser = _PageParser()
@@ -94,26 +119,45 @@ def deep_web_crawl(ctx: ToolContext) -> ToolResult:
             action = urljoin(url, str(form["action"]))
             if _in_scope(action, origin):
                 forms.append({**form, "action": urlparse(action).path or "/", "source_url": url})
+                if str(form.get("method", "GET")).upper() == "GET" and form.get("inputs"):
+                    q = "&".join(f"{inp['name']}=test" for inp in form["inputs"] if inp.get("name"))
+                    if q:
+                        parameterized_urls.add(f"{action.split('?')[0]}?{q}")
         candidates = list(parser.links)
+        spa_routes.update(_ROUTE_RE.findall(response.text))
         scripts = _SCRIPT_RE.findall(response.text)
-        for src in scripts[:10]:
+        for src in scripts[:25]:
             script_url = urljoin(url, src)
             if not _in_scope(script_url, origin):
                 continue
-            script = request_with_retries(script_url, method="GET", retries=0, follow_redirects=False)
-            if script.ok:
-                spa_routes.update(_ROUTE_RE.findall(script.text))
+            if script_url not in seen_scripts and len(script_urls) < 60:
+                seen_scripts.add(script_url)
+                script_urls.append(script_url)
+                script = request_with_retries(script_url, method="GET", retries=0, follow_redirects=False)
+                if script.ok:
+                    spa_routes.update(_ROUTE_RE.findall(script.text))
         if depth < max_depth:
             for href in candidates:
                 candidate = urljoin(url, href)
                 if _in_scope(candidate, origin):
-                    queue.append((candidate.split("#", 1)[0], depth + 1))
+                    clean_cand = candidate.split("#", 1)[0]
+                    if urlparse(clean_cand).query:
+                        parameterized_urls.add(clean_cand)
+                    queue.append((clean_cand, depth + 1))
                 elif candidate.startswith(("http://", "https://")):
                     external.append(candidate)
     return ToolResult(
         tool="deep_web_crawl", status="ok" if pages else "partial",
-        summary=f"Crawled {len(pages)} same-origin page(s), captured {len(forms)} form(s) and {len(spa_routes)} SPA route(s).",
-        data={"pages": pages, "forms": forms, "spa_routes": sorted(spa_routes), "scope_adjacent": sorted(set(external))[:50], "limits": {"max_depth": max_depth, "max_pages": max_pages, "rate_per_second": rate}},
-        evidence=[evidence("deep_web_crawl", f"GET {item['path']}: HTTP {item['status']}") for item in pages[:30]],
-        command="bounded same-origin GET crawl; forms were captured only and never submitted",
+        summary=f"Crawled {len(pages)} same-origin page(s) (depth<={max_depth}), captured {len(forms)} form(s), {len(script_urls)} JS script(s), and {len(spa_routes)} SPA route(s).",
+        data={
+            "pages": pages,
+            "forms": forms,
+            "spa_routes": sorted(spa_routes),
+            "script_urls": script_urls,
+            "parameterized_urls": sorted(parameterized_urls)[:1000],
+            "scope_adjacent": sorted(set(external))[:100],
+            "limits": {"max_depth": max_depth, "max_pages": max_pages, "rate_per_second": rate},
+        },
+        evidence=[evidence("deep_web_crawl", f"GET {item['path']}: HTTP {item['status']}") for item in pages[:40]],
+        command=f"GET BFS crawl {base} (depth<={max_depth}, max_pages={max_pages}, seeds={len(seed_urls)}, rate={rate}/s)",
     )

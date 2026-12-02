@@ -14,7 +14,9 @@ from app.config import ROOT, settings
 
 app = FastAPI(title=settings.app_name, version=settings.version)
 
-app.mount("/static", StaticFiles(directory=str(ROOT / "app" / "static")), name="static")
+_static_dir = ROOT / "app" / "static"
+if _static_dir.is_dir():
+    app.mount("/static", StaticFiles(directory=str(_static_dir)), name="static")
 app.include_router(router)
 
 

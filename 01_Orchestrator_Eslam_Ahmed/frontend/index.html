@@ -317,11 +317,10 @@
         <label>
           Collection profile
           <select name="discovery_profile" id="discovery-profile">
-            <option value="web_app" selected>Web surface (HTTP / HTTPS / APIs)</option>
-            <option value="network">Network surface (Full Port Sweep)</option>
-            <option value="systems">Systems &amp; OS surface</option>
+            <option value="full" selected>Full assessment (Ports + Web + OSINT + Active)</option>
+            <option value="web">Web surface (HTTP / HTTPS / APIs / Subdomains)</option>
+            <option value="network">Network surface (Full Port Sweep &amp; Banners)</option>
             <option value="safe">Safe baseline (Non-intrusive)</option>
-            <option value="full">Full assessment (Recon + Deep Exploitation)</option>
           </select>
         </label>
 
@@ -548,9 +547,11 @@
       <!-- Tab Buttons (Comprehensive Multi-Agent Suite) -->
       <div class="tab-buttons">
         <button class="tab-active" data-panel="findings-panel">Findings &amp; Remediation</button>
+        <button data-panel="tools-panel"><i class="fa-solid fa-terminal" style="margin-right: 4px;"></i> Live Tools &amp; Commands <span id="tools-live-badge" class="result-status idle" style="font-size:9px; margin-left:4px;">0</span></button>
         <button data-panel="inventory-panel">Observed Inventory</button>
-        <button data-panel="endpoints-panel"><i class="fa-solid fa-route" style="margin-right: 4px;"></i> Endpoints &amp; Routes</button>
+        <button data-panel="endpoints-panel"><i class="fa-solid fa-route" style="margin-right: 4px;"></i> Endpoints &amp; Sitemap <span id="endpoints-live-badge" class="result-status idle" style="font-size:9px; margin-left:4px;">0</span></button>
         <button data-panel="subdomains-panel"><i class="fa-solid fa-network-wired" style="margin-right: 4px;"></i> Subdomains &amp; Origin IP</button>
+        <button data-panel="graph-panel"><i class="fa-solid fa-diagram-project" style="margin-right: 4px;"></i> Knowledge Graph <span id="graph-live-badge" class="result-status idle" style="font-size:9px; margin-left:4px;">0</span></button>
         <button data-panel="access-panel"><i class="fa-solid fa-table-cells" style="margin-right: 4px;"></i> Access Matrix &amp; Roles</button>
         <button data-panel="hypotheses-panel">Reasoning &amp; Hypotheses</button>
         <button data-panel="memory-panel">Security Memory Proposals</button>
@@ -579,6 +580,35 @@
         </div>
       </div>
 
+      <!-- Panel 1b: Live Tools & Real Commands -->
+      <div class="result-panel" id="tools-panel" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div id="tools-live-summary" style="font-size:12px; color:var(--cyan); font-family:'DM Mono';">
+            Waiting for run — every tool shows its live state, exact executed command, and output step by step.
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="tools-filter-input" type="text" placeholder="Filter tool or command..." style="background:#080f1a; border:1px solid var(--line-soft); color:#fff; border-radius:6px; padding:5px 10px; font-size:11.5px; width:210px;" oninput="renderToolsTable()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:180px;">Tool &amp; Category</th>
+                <th style="width:120px;">Live Status</th>
+                <th>Actual Executed Command</th>
+                <th>Live Output &amp; Evidence</th>
+              </tr>
+            </thead>
+            <tbody id="tools-table-body">
+              <tr>
+                <td colspan="4" class="table-empty">Launch a run to watch every tool start, its exact command, and its live output step by step.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Panel 2: Inventory -->
       <div class="result-panel" id="inventory-panel" hidden>
         <div class="table-wrap">
@@ -601,8 +631,31 @@
         </div>
       </div>
 
-      <!-- Panel 2b: Discovered Endpoints & Crawled Routes -->
+      <!-- Panel 2b: Full Site Map & Discovered Endpoints -->
       <div class="result-panel" id="endpoints-panel" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div id="endpoints-summary-bar" style="font-size:11.5px; color:var(--cyan); font-family:'DM Mono';">
+            0 Endpoints · 0 Sitemap Files · 0 Sitemap URLs
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="endpoints-filter-input" type="text" placeholder="Search URL, path, or param..." style="background:#080f1a; border:1px solid var(--line-soft); color:#fff; border-radius:6px; padding:5px 10px; font-size:11.5px; width:210px;" oninput="renderEndpointsTable()" />
+            <select id="endpoints-source-filter" style="background:#080f1a; border:1px solid var(--line-soft); color:#fff; border-radius:6px; padding:5px 8px; font-size:11.5px;" onchange="renderEndpointsTable()">
+              <option value="all">All Sources</option>
+              <option value="sitemap">Sitemap / Robots</option>
+              <option value="crawl">Deep Crawl / Forms</option>
+              <option value="js">JS / OpenAPI / SPA</option>
+              <option value="archive">Archives (CDX / OTX / URLScan)</option>
+            </select>
+            <button type="button" class="secondary-button" style="padding:5px 10px; font-size:11px;" onclick="exportAllEndpoints('txt')"><i class="fa-solid fa-download"></i> TXT</button>
+            <button type="button" class="secondary-button" style="padding:5px 10px; font-size:11px;" onclick="exportAllEndpoints('json')"><i class="fa-solid fa-file-code"></i> JSON</button>
+          </div>
+        </div>
+        <details id="sitemap-details-box" style="margin-bottom:12px; background:#080f1a; border:1px solid var(--line-soft); border-radius:8px; padding:10px;">
+          <summary style="cursor:pointer; font-size:12px; color:#fff; font-weight:600;">Site Map XML Files &amp; Recursive Tree (<span id="sitemap-count-label">0</span> URLs)</summary>
+          <div id="sitemap-files-list" style="margin-top:8px; font-size:11px; color:var(--muted); max-height:180px; overflow:auto; font-family:'DM Mono';">
+            Sitemap files and URLs will populate here during Discovery.
+          </div>
+        </details>
         <div class="table-wrap">
           <table>
             <thead>
@@ -616,7 +669,7 @@
             </thead>
             <tbody id="endpoints-table-body">
               <tr>
-                <td colspan="5" class="table-empty">Deep Crawl and JS scraper routes will appear here.</td>
+                <td colspan="5" class="table-empty">Full Site Map, Crawl, JS, OpenAPI, and Archive endpoints will appear here live.</td>
               </tr>
             </tbody>
           </table>
@@ -736,6 +789,47 @@
           </div>
         </div>
       </div>
+
+      <!-- Panel 6: Interactive Knowledge Graph -->
+      <div class="result-panel" id="graph-panel" hidden>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div id="graph-summary-bar" style="font-size:12px; color:var(--cyan); font-family:'DM Mono';">
+            0 Nodes · 0 Edges · Waiting for graph data...
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="graph-search-input" type="text" placeholder="Search node..." style="background:#080f1a; border:1px solid var(--line-soft); color:#fff; border-radius:6px; padding:5px 10px; font-size:11.5px; width:160px;" oninput="renderKnowledgeGraph()" />
+            <select id="graph-group-filter" style="background:#080f1a; border:1px solid var(--line-soft); color:#fff; border-radius:6px; padding:5px 8px; font-size:11.5px;" onchange="renderKnowledgeGraph()">
+              <option value="all">All Entities</option>
+              <option value="infra">Assets, Subdomains, CDN &amp; Origin</option>
+              <option value="surface">Services, Tech, Sitemap &amp; Endpoints</option>
+              <option value="risk">Vulnerabilities, Hypotheses &amp; Patches</option>
+            </select>
+            <button type="button" class="secondary-button" style="padding:5px 10px; font-size:11px;" onclick="refreshGraphTopology()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <button type="button" class="secondary-button" style="padding:5px 10px; font-size:11px;" onclick="exportKnowledgeGraphJson()"><i class="fa-solid fa-download"></i> JSON</button>
+          </div>
+        </div>
+        <div id="graph-legend" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; font-size:10.5px; font-family:'DM Mono';">
+          <span style="color:#3b82f6;">● Asset</span>
+          <span style="color:#38bdf8;">● Subdomain</span>
+          <span style="color:#f97316;">● OriginIP</span>
+          <span style="color:#64748b;">● CDN</span>
+          <span style="color:#8b5cf6;">● Service</span>
+          <span style="color:#a855f7;">● Technology</span>
+          <span style="color:#22c55e;">● Sitemap</span>
+          <span style="color:#10b981;">● Endpoint</span>
+          <span style="color:#ef4444;">● Vulnerability</span>
+          <span style="color:#f59e0b;">● Hypothesis</span>
+          <span style="color:#14b8a6;">● Patch</span>
+        </div>
+        <div style="display:grid; grid-template-columns:2.2fr 1fr; gap:14px;">
+          <div style="background:#060c16; border:1px solid var(--line-soft); border-radius:8px; overflow:hidden; position:relative; min-height:460px;">
+            <svg id="kg-svg" width="100%" height="460" viewBox="0 0 920 520" style="display:block; width:100%; height:460px; cursor:grab;"></svg>
+          </div>
+          <div id="kg-inspector" style="background:#080f1a; border:1px solid var(--line-soft); border-radius:8px; padding:14px; font-size:11.5px; overflow:auto; max-height:460px;">
+            <div style="color:var(--muted);">Click any node in the Knowledge Graph to inspect its entity properties, attack-surface relationships, and blast radius.</div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -753,15 +847,33 @@
     document.getElementById('assessment-target').value = val;
   }
 
+  // Live In-Memory Telemetry Cache
+  let liveToolRunsMap = {};
+  let latestEndpointsList = [];
+  let latestSitemapUrls = [];
+  let latestSitemapFiles = [];
+  let latestKnowledgeGraph = { nodes: [], edges: [], stats: {} };
+  let kgPositions = {};
+  let selectedKgNodeId = null;
+  let showAllEndpoints = false;
+
+  function activateResultPanel(panelId) {
+    document.querySelectorAll('.tab-buttons button').forEach(b => {
+      b.classList.toggle('tab-active', b.getAttribute('data-panel') === panelId);
+    });
+    document.querySelectorAll('.result-panel').forEach(p => {
+      p.hidden = (p.id !== panelId);
+    });
+    if (panelId === 'graph-panel') {
+      if ((latestKnowledgeGraph.nodes || []).length > 0) renderKnowledgeGraph();
+      else refreshGraphTopology();
+    }
+  }
+
   // Tab Switching
   document.querySelectorAll('.tab-buttons button').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-buttons button').forEach(b => b.classList.remove('tab-active'));
-      document.querySelectorAll('.result-panel').forEach(p => p.hidden = true);
-      btn.classList.add('tab-active');
-      const panelId = btn.getAttribute('data-panel');
-      const panel = document.getElementById(panelId);
-      if (panel) panel.hidden = false;
+      activateResultPanel(btn.getAttribute('data-panel'));
     });
   });
 
@@ -773,8 +885,28 @@
         document.getElementById('footer-status-text').textContent = 'Live Feed Connected';
       };
       wsClient.onmessage = (event) => {
-        appendStreamLog(event.data);
-        syncFleetProgress(event.data);
+        const msg = String(event.data || '');
+        if (msg.startsWith('[TOOL_EVENT] ')) {
+          try {
+            const evt = JSON.parse(msg.slice('[TOOL_EVENT] '.length));
+            if (evt && evt.tool) {
+              liveToolRunsMap[evt.tool] = evt;
+              renderToolsTable();
+            }
+          } catch (_) {}
+          return;
+        }
+        if (msg.startsWith('[GRAPH_EVENT] ')) {
+          try {
+            const kg = JSON.parse(msg.slice('[GRAPH_EVENT] '.length));
+            if (kg && Array.isArray(kg.nodes)) {
+              renderKnowledgeGraph(kg);
+            }
+          } catch (_) {}
+          return;
+        }
+        appendStreamLog(msg);
+        syncFleetProgress(msg);
       };
       wsClient.onclose = () => {
         document.getElementById('footer-status-text').textContent = 'Reconnecting Feed...';
@@ -819,7 +951,7 @@
   }
 
   function escapeText(str) {
-    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+    return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
   }
 
   function clearStreamLog() {
@@ -909,9 +1041,19 @@
     }
 
     isRunning = true;
+    liveToolRunsMap = {};
+    latestEndpointsList = [];
+    latestSitemapUrls = [];
+    latestSitemapFiles = [];
+    latestKnowledgeGraph = { nodes: [], edges: [], stats: {} };
+    kgPositions = {};
+    selectedKgNodeId = null;
+    showAllEndpoints = false;
     document.getElementById('btn-start-run').disabled = true;
     document.getElementById('btn-stop-run').style.display = 'inline-block';
     document.getElementById('metric-platform-status').textContent = 'Assessing';
+    activateResultPanel('tools-panel');
+    renderToolsTable();
 
     // Reset UI agent cards
     ['orchestrator', 'discovery', 'pentesting', 'patch', 'retest', 'reporting'].forEach(r => setAgentUI(r, 'idle', 0));
@@ -920,6 +1062,9 @@
     // Initial loading indicator in tables
     document.getElementById('findings-table-body').innerHTML = `
       <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running assessment on <b>${escapeText(target)}</b>... Discovering assets and services.</td></tr>
+    `;
+    document.getElementById('tools-table-body').innerHTML = `
+      <tr><td colspan="4" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Starting Discovery tools on <b>${escapeText(target)}</b>... Live commands will stream here row by row.</td></tr>
     `;
     document.getElementById('inventory-table-body').innerHTML = `
       <tr><td colspan="5" class="table-empty" style="padding: 24px;"><i class="fa-solid fa-spinner fa-spin" style="margin-right:8px; color:var(--cyan)"></i> Running 50-Tool Discovery Engine (Nmap, DNS, SSL, CT-logs)...</td></tr>
@@ -998,29 +1143,55 @@
           }
         }
 
+        // Merge & render live tool runs + commands
+        if (st.tool_runs && Array.isArray(st.tool_runs)) {
+          st.tool_runs.forEach(tr => {
+            if (tr && tr.tool) {
+              const cur = liveToolRunsMap[tr.tool];
+              if (!cur || cur.status === 'running' || tr.status !== 'running') {
+                liveToolRunsMap[tr.tool] = tr;
+              }
+            }
+          });
+          if (Object.keys(liveToolRunsMap).length > 0) {
+            renderToolsTable();
+          }
+        }
+
         // Render services into Inventory
         if (st.services && st.services.length > 0) {
           renderInventoryTable(st.services);
         }
 
-        // Render endpoints
+        // Render sitemaps & endpoints incrementally
+        if ((st.sitemap_urls && st.sitemap_urls.length > 0) || (st.sitemap_files && st.sitemap_files.length > 0)) {
+          latestSitemapUrls = st.sitemap_urls || [];
+          latestSitemapFiles = st.sitemap_files || [];
+          renderSitemapBox();
+        }
         if (st.endpoints && st.endpoints.length > 0) {
+          latestEndpointsList = st.endpoints;
           renderEndpointsTable(st.endpoints);
         }
 
-        // Render subdomains & technologies
-        if (st.subdomains && st.subdomains.length > 0) {
-          renderSubdomainsTable(st.subdomains, st.technologies, st.takeover_candidates);
+        // Render subdomains, origin IPs & technologies
+        if ((st.subdomains && st.subdomains.length > 0) || (st.technologies && st.technologies.length > 0) || (st.origin_candidates && st.origin_candidates.length > 0)) {
+          renderSubdomainsTable(st.subdomains || [], st.technologies || [], st.takeover_candidates || [], st.origin_candidates || [], st.front_end_cdn || []);
+        }
+
+        // Render Knowledge Graph live
+        if (st.knowledge_graph && Array.isArray(st.knowledge_graph.nodes) && st.knowledge_graph.nodes.length > 0) {
+          renderKnowledgeGraph(st.knowledge_graph);
         }
 
         // Render Access Matrix
-        if (st.access_matrix && st.access_matrix.length > 0) {
-          renderAccessMatrix(st.access_matrix, st.cross_role_diff);
+        if ((st.access_matrix && st.access_matrix.length > 0) || (st.cross_role_diff && st.cross_role_diff.length > 0)) {
+          renderAccessMatrix(st.access_matrix || [], st.cross_role_diff || []);
         }
 
-        // Render hypotheses
-        if (st.hypotheses && st.hypotheses.length > 0) {
-          renderHypotheses(st.hypotheses);
+        // Render hypotheses, TestPlans & Attack Vectors
+        if ((st.hypotheses && st.hypotheses.length > 0) || (st.test_plan && st.test_plan.length > 0) || (st.attack_vectors && st.attack_vectors.length > 0)) {
+          renderHypotheses(st.hypotheses || [], st.test_plan || [], st.attack_vectors || []);
         }
 
         // Check if finished
@@ -1079,49 +1250,379 @@
     invBody.innerHTML = html;
   }
 
-  function renderEndpointsTable(endpoints) {
-    const body = document.getElementById('endpoints-table-body');
-    if (!body || !endpoints || endpoints.length === 0) return;
+  function renderToolsTable() {
+    const body = document.getElementById('tools-table-body');
+    const summaryEl = document.getElementById('tools-live-summary');
+    const badgeEl = document.getElementById('tools-live-badge');
+    const filterTxt = (document.getElementById('tools-filter-input')?.value || '').trim().toLowerCase();
+    const runs = Object.values(liveToolRunsMap);
+    if (!body) return;
+
+    const runningCnt = runs.filter(r => r.status === 'running').length;
+    const doneCnt = runs.length - runningCnt;
+    if (badgeEl) {
+      badgeEl.textContent = String(runs.length);
+      badgeEl.className = `result-status ${runningCnt > 0 ? 'medium' : (runs.length > 0 ? 'ok' : 'idle')}`;
+    }
+    if (summaryEl) {
+      if (runs.length === 0) {
+        summaryEl.textContent = 'Waiting for run — every tool shows its live state, exact executed command, and output step by step.';
+      } else {
+        const activeNames = runs.filter(r => r.status === 'running').map(r => r.tool).slice(0, 4).join(', ');
+        summaryEl.innerHTML = `<span style="color:var(--green);">${doneCnt} Finished</span> · <span style="color:var(--amber);">${runningCnt} Running</span>${activeNames ? ' (' + escapeText(activeNames) + ')' : ''}`;
+      }
+    }
+
+    const filtered = runs.filter(r => {
+      if (!filterTxt) return true;
+      return (`${r.tool} ${r.category || ''} ${r.command || ''} ${r.summary || ''}`).toLowerCase().includes(filterTxt);
+    });
+    if (filtered.length === 0) return;
+
+    // Show currently running tools first, then finished tools in execution order
+    filtered.sort((a, b) => (a.status === 'running' ? -1 : 1) - (b.status === 'running' ? -1 : 1));
 
     let html = '';
-    endpoints.forEach(ep => {
-      const method = (ep.method || 'GET').toUpperCase();
-      const url = ep.url || ep.path || ep.endpoint || 'Unknown Route';
-      const source = ep.source_type || ep.source || 'crawl';
-      const params = (ep.params && ep.params.length > 0) ? ep.params.join(', ') : 'None';
-      const status = ep.status_code ? `${ep.status_code}` : 'Discovered';
+    filtered.forEach(tr => {
+      const st = String(tr.status || 'ok').toLowerCase();
+      let stCls = 'ok';
+      let stIcon = '<i class="fa-solid fa-check"></i>';
+      if (st === 'running') { stCls = 'medium'; stIcon = '<i class="fa-solid fa-spinner fa-spin"></i>'; }
+      else if (st === 'failed') { stCls = 'critical'; stIcon = '<i class="fa-solid fa-xmark"></i>'; }
+      else if (st === 'partial' || st === 'skipped' || st === 'unavailable') { stCls = 'idle'; stIcon = '<i class="fa-solid fa-circle-info"></i>'; }
+
+      const dur = tr.duration_ms !== null && tr.duration_ms !== undefined ? `${tr.duration_ms} ms` : (st === 'running' ? 'live...' : '');
+      const cmdText = tr.command || tr.tool;
+      const evArr = Array.isArray(tr.evidence) ? tr.evidence : [];
+      const evHtml = evArr.length > 0
+        ? `<details style="margin-top:4px;"><summary style="cursor:pointer; font-size:10px; color:var(--cyan);">Evidence (${evArr.length})</summary><ul style="margin:4px 0 0 14px; padding:0; font-size:10.5px; color:#cbd5e1; font-family:'DM Mono';">${evArr.slice(0, 8).map(e => `<li>${escapeText(e)}</li>`).join('')}</ul></details>`
+        : '';
 
       html += `
         <tr>
-          <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
-          <td><code style="font-size:11.5px; color:#fff;">${escapeText(url)}</code></td>
-          <td><span style="font-size:10px; color:var(--cyan); text-transform:uppercase;">${escapeText(source)}</span></td>
-          <td><span style="font-family:'DM Mono'; font-size:10.5px; color:var(--muted);">${escapeText(params)}</span></td>
-          <td><span class="result-status ok" style="font-size:10px;">${escapeText(status)}</span></td>
+          <td>
+            <b style="color:#fff; font-family:'DM Mono'; font-size:11.5px;">${escapeText(tr.tool)}</b>
+            ${tr.category ? `<div style="font-size:9.5px; color:var(--muted); margin-top:2px;">${escapeText(tr.category)}</div>` : ''}
+          </td>
+          <td>
+            <span class="result-status ${stCls}" style="font-size:9.5px;">${stIcon} ${escapeText(st.toUpperCase())}</span>
+            ${dur ? `<div style="font-size:9.5px; color:var(--muted); font-family:'DM Mono'; margin-top:3px;">${escapeText(dur)}</div>` : ''}
+          </td>
+          <td>
+            <code style="display:block; background:#080f1a; border:1px solid var(--line-soft); padding:6px 8px; border-radius:6px; font-size:10.5px; color:var(--cyan); word-break:break-all; user-select:all;">${escapeText(cmdText)}</code>
+          </td>
+          <td style="font-size:11px; color:#e2e8f0; line-height:1.45;">
+            ${escapeText(tr.summary || '')}
+            ${tr.error ? `<div style="color:var(--red); font-size:10px; margin-top:2px;">${escapeText(tr.error)}</div>` : ''}
+            ${evHtml}
+          </td>
         </tr>
       `;
     });
     body.innerHTML = html;
   }
 
-  function renderSubdomainsTable(subdomains, technologies, takeovers) {
+  function renderSitemapBox() {
+    const box = document.getElementById('sitemap-files-list');
+    const lbl = document.getElementById('sitemap-count-label');
+    if (lbl) lbl.textContent = String(latestSitemapUrls.length);
+    if (!box) return;
+    let parts = [];
+    if (latestSitemapFiles.length > 0) {
+      parts.push(`<div style="color:var(--cyan); margin-bottom:4px;">Sitemap XML Files (${latestSitemapFiles.length}):</div>`);
+      latestSitemapFiles.forEach(sf => {
+        parts.push(`<div>• [${escapeText(sf.type || 'xml')}] ${escapeText(sf.url || '')} — HTTP ${escapeText(sf.status || '?')} (${escapeText(sf.url_count ?? 0)} URLs)</div>`);
+      });
+    }
+    if (latestSitemapUrls.length > 0) {
+      parts.push(`<div style="color:var(--green); margin-top:6px; margin-bottom:4px;">Extracted Sitemap URLs (${latestSitemapUrls.length}):</div>`);
+      latestSitemapUrls.slice(0, 150).forEach(u => {
+        parts.push(`<div>${escapeText(u)}</div>`);
+      });
+      if (latestSitemapUrls.length > 150) {
+        parts.push(`<div style="color:var(--amber);">... +${latestSitemapUrls.length - 150} more (included in Endpoints table & TXT/JSON export)</div>`);
+      }
+    } else if (latestSitemapFiles.length === 0) {
+      parts.push('No sitemap.xml URLs reported yet for target.');
+    }
+    box.innerHTML = parts.join('');
+  }
+
+  async function refreshGraphTopology() {
+    try {
+      const res = await fetch('/api/graph/topology');
+      if (res.ok) {
+        const kg = await res.json();
+        renderKnowledgeGraph(kg);
+      }
+    } catch (_) {}
+  }
+
+  function exportKnowledgeGraphJson() {
+    const blob = new Blob([JSON.stringify(latestKnowledgeGraph || { nodes: [], edges: [] }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sentinelx_knowledge_graph.json';
+    a.click();
+  }
+
+  function inspectKgNode(nodeId) {
+    selectedKgNodeId = nodeId;
+    const insp = document.getElementById('kg-inspector');
+    const nodes = latestKnowledgeGraph.nodes || [];
+    const edges = latestKnowledgeGraph.edges || [];
+    const node = nodes.find(n => n.id === nodeId);
+    if (!insp || !node) return;
+    const incoming = edges.filter(e => e.to === nodeId);
+    const outgoing = edges.filter(e => e.from === nodeId);
+    const propsHtml = Object.entries(node.properties || {}).map(([k, v]) => {
+      const val = typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return `<div style="margin-bottom:4px;"><span style="color:var(--muted);">${escapeText(k)}:</span> <span style="color:#e2e8f0; word-break:break-all;">${escapeText(val)}</span></div>`;
+    }).join('') || '<div style="color:var(--muted);">No properties</div>';
+    const relHtml = [...outgoing.map(e => `→ <b>${escapeText(e.label)}</b> → ${escapeText(e.to)}`), ...incoming.map(e => `← <b>${escapeText(e.label)}</b> ← ${escapeText(e.from)}`)];
+    insp.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+        <span style="width:10px; height:10px; border-radius:50%; background:${escapeText(node.color || '#38bdf8')}; display:inline-block;"></span>
+        <b style="color:#fff; font-size:12.5px;">${escapeText(node.short_label || node.label || node.id)}</b>
+      </div>
+      <div style="font-size:10px; color:var(--cyan); margin-bottom:10px; font-family:'DM Mono';">${escapeText(node.group || 'Entity')} · ${escapeText(node.id)}</div>
+      <div style="border-top:1px solid var(--line-soft); padding-top:8px; margin-bottom:10px; font-family:'DM Mono'; font-size:10.5px;">${propsHtml}</div>
+      <div style="border-top:1px solid var(--line-soft); padding-top:8px;">
+        <div style="color:var(--amber); font-weight:700; margin-bottom:6px; font-size:11px;">Relationships (${relHtml.length})</div>
+        <div style="font-family:'DM Mono'; font-size:10px; color:#cbd5e1; line-height:1.5;">${relHtml.map(r => `<div>${r}</div>`).join('') || 'None'}</div>
+      </div>
+    `;
+    renderKnowledgeGraph();
+  }
+
+  function renderKnowledgeGraph(kgArg) {
+    if (kgArg && Array.isArray(kgArg.nodes)) {
+      latestKnowledgeGraph = kgArg;
+    }
+    const kg = latestKnowledgeGraph || { nodes: [], edges: [] };
+    const allNodes = kg.nodes || [];
+    const allEdges = kg.edges || [];
+    const badge = document.getElementById('graph-live-badge');
+    const summaryBar = document.getElementById('graph-summary-bar');
+    const svg = document.getElementById('kg-svg');
+
+    if (badge) {
+      badge.textContent = String(allNodes.length);
+      badge.className = `result-status ${allNodes.length > 0 ? 'ok' : 'idle'}`;
+    }
+    if (summaryBar) {
+      const backend = kg.neo4j_connected ? 'Neo4j + Memory' : 'In-Memory Graph Engine (Neo4j offline)';
+      summaryBar.textContent = `${allNodes.length} Nodes · ${allEdges.length} Relationships · Backend: ${backend}`;
+    }
+    if (!svg) return;
+
+    const searchQ = (document.getElementById('graph-search-input')?.value || '').trim().toLowerCase();
+    const grpFilter = document.getElementById('graph-group-filter')?.value || 'all';
+    const grpSets = {
+      infra: new Set(['Domain', 'Asset', 'Subdomain', 'OriginIP', 'CDN']),
+      surface: new Set(['Domain', 'Asset', 'Service', 'Technology', 'Sitemap', 'Endpoint']),
+      risk: new Set(['Domain', 'Asset', 'Vulnerability', 'Hypothesis', 'Patch', 'Retest']),
+    };
+
+    const nodes = allNodes.filter(n => {
+      if (grpFilter !== 'all' && grpSets[grpFilter] && !grpSets[grpFilter].has(n.group)) return false;
+      if (!searchQ) return true;
+      return (`${n.id} ${n.label} ${n.group} ${JSON.stringify(n.properties || {})}`).toLowerCase().includes(searchQ);
+    });
+    const visibleIds = new Set(nodes.map(n => n.id));
+    const edges = allEdges.filter(e => visibleIds.has(e.from) && visibleIds.has(e.to));
+
+    if (nodes.length === 0) {
+      svg.innerHTML = `<text x="460" y="255" text-anchor="middle" fill="#64748b" font-size="13" font-family="Manrope">No Knowledge Graph nodes yet — start a run to build live entity relationships.</text>`;
+      return;
+    }
+
+    // Deterministic layered radial layout around Asset / Domain center
+    const W = 920, H = 520, CX = W / 2, CY = H / 2;
+    const ringMap = {};
+    nodes.forEach(n => {
+      const g = n.group || 'Node';
+      if (!ringMap[g]) ringMap[g] = [];
+      ringMap[g].push(n);
+    });
+    const ringOrder = [
+      ['Asset', 0, 0],
+      ['Domain', 90, -0.5],
+      ['CDN', 110, 2.5],
+      ['OriginIP', 135, 1.8],
+      ['Service', 165, 0.2],
+      ['Technology', 180, -1.2],
+      ['Vulnerability', 195, 0.9],
+      ['Hypothesis', 210, 1.3],
+      ['Patch', 215, 2.2],
+      ['Retest', 215, 2.6],
+      ['Sitemap', 225, -2.0],
+      ['Subdomain', 235, -0.4],
+      ['Endpoint', 240, 2.8],
+    ];
+    const placedGroups = new Set();
+    ringOrder.forEach(([grp, radius, angleOff]) => {
+      const arr = ringMap[grp] || [];
+      placedGroups.add(grp);
+      arr.forEach((n, i) => {
+        if (!kgPositions[n.id]) {
+          if (radius === 0 && i === 0) {
+            kgPositions[n.id] = { x: CX, y: CY };
+          } else {
+            const ang = angleOff + (2 * Math.PI * i) / Math.max(arr.length, 1);
+            const r = radius + (i % 2) * 18;
+            kgPositions[n.id] = {
+              x: Math.max(46, Math.min(W - 46, CX + r * 1.45 * Math.cos(ang))),
+              y: Math.max(36, Math.min(H - 36, CY + r * 0.92 * Math.sin(ang))),
+            };
+          }
+        }
+      });
+    });
+    Object.keys(ringMap).forEach((grp, gIdx) => {
+      if (placedGroups.has(grp)) return;
+      ringMap[grp].forEach((n, i) => {
+        if (!kgPositions[n.id]) {
+          const ang = gIdx + (2 * Math.PI * i) / Math.max(ringMap[grp].length, 1);
+          kgPositions[n.id] = { x: CX + 220 * Math.cos(ang), y: CY + 160 * Math.sin(ang) };
+        }
+      });
+    });
+
+    let svgParts = [
+      `<defs><marker id="kg-arrow" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>`,
+    ];
+    edges.forEach(e => {
+      const a = kgPositions[e.from], b = kgPositions[e.to];
+      if (!a || !b) return;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const hi = selectedKgNodeId && (e.from === selectedKgNodeId || e.to === selectedKgNodeId);
+      svgParts.push(`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${hi ? '#38bdf8' : '#334155'}" stroke-width="${hi ? 2 : 1.1}" stroke-opacity="${hi ? 0.95 : 0.65}" marker-end="url(#kg-arrow)"/>`);
+      if (edges.length <= 45 || hi) {
+        svgParts.push(`<text x="${mx.toFixed(1)}" y="${(my - 3).toFixed(1)}" text-anchor="middle" fill="${hi ? '#7dd3fc' : '#64748b'}" font-size="8.5" font-family="DM Mono">${escapeText(e.label)}</text>`);
+      }
+    });
+    nodes.forEach(n => {
+      const pos = kgPositions[n.id] || { x: CX, y: CY };
+      const r = n.group === 'Asset' ? 16 : (n.group === 'Vulnerability' ? 13 : 10);
+      const isSel = selectedKgNodeId === n.id;
+      const lbl = (n.short_label || n.id).slice(0, 22);
+      svgParts.push(`
+        <g class="kg-node" data-id="${escapeText(n.id)}" style="cursor:pointer;">
+          <circle cx="${pos.x.toFixed(1)}" cy="${pos.y.toFixed(1)}" r="${r}" fill="${escapeText(n.color || '#38bdf8')}" fill-opacity="0.88" stroke="${isSel ? '#ffffff' : '#0f172a'}" stroke-width="${isSel ? 2.5 : 1.5}"/>
+          <text x="${pos.x.toFixed(1)}" y="${(pos.y + r + 11).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-family="DM Mono">${escapeText(lbl)}</text>
+        </g>
+      `);
+    });
+    svg.innerHTML = svgParts.join('');
+
+    svg.querySelectorAll('.kg-node').forEach(gEl => {
+      gEl.addEventListener('click', () => {
+        inspectKgNode(gEl.getAttribute('data-id'));
+      });
+    });
+  }
+
+  function renderEndpointsTable(endpointsArg) {
+    if (Array.isArray(endpointsArg)) {
+      latestEndpointsList = endpointsArg;
+    }
+    const endpoints = latestEndpointsList || [];
+    const body = document.getElementById('endpoints-table-body');
+    const summaryBar = document.getElementById('endpoints-summary-bar');
+    const epBadge = document.getElementById('endpoints-live-badge');
+    if (epBadge) {
+      epBadge.textContent = String(endpoints.length);
+      epBadge.className = `result-status ${endpoints.length > 0 ? 'ok' : 'idle'}`;
+    }
+    if (summaryBar) {
+      summaryBar.textContent = `${endpoints.length} Endpoints · ${latestSitemapFiles.length} Sitemap Files · ${latestSitemapUrls.length} Sitemap URLs`;
+    }
+    if (!body || endpoints.length === 0) return;
+
+    const q = (document.getElementById('endpoints-filter-input')?.value || '').trim().toLowerCase();
+    const srcFilter = document.getElementById('endpoints-source-filter')?.value || 'all';
+    const filtered = endpoints.filter(ep => {
+      const url = String(ep.url || ep.path || ep.endpoint || '');
+      const source = String(ep.source_type || ep.source || 'crawl').toLowerCase();
+      const paramsList = Array.isArray(ep.parameters) ? ep.parameters : (Array.isArray(ep.params) ? ep.params : []);
+      if (srcFilter === 'sitemap' && !source.includes('sitemap') && !source.includes('robots')) return false;
+      if (srcFilter === 'crawl' && !source.includes('crawl') && !source.includes('content_discovery')) return false;
+      if (srcFilter === 'js' && !source.includes('js') && !source.includes('openapi') && !source.includes('api_surface') && !source.includes('spa')) return false;
+      if (srcFilter === 'archive' && !source.includes('historical') && !source.includes('archive') && !source.includes('cdx') && !source.includes('otx') && !source.includes('urlscan')) return false;
+      if (!q) return true;
+      return (`${url} ${source} ${paramsList.join(' ')}`).toLowerCase().includes(q);
+    });
+
+    const limit = showAllEndpoints ? filtered.length : Math.min(filtered.length, 400);
+    let html = '';
+    for (let i = 0; i < limit; i++) {
+      const ep = filtered[i];
+      const method = (ep.method || 'GET').toUpperCase();
+      const url = ep.url || ep.path || ep.endpoint || 'Unknown Route';
+      const source = ep.source_type || ep.source || 'crawl';
+      const pList = Array.isArray(ep.parameters) ? ep.parameters : (Array.isArray(ep.params) ? ep.params : []);
+      const params = pList.length > 0 ? pList.join(', ') : 'None';
+      const rawStatus = ep.status ?? ep.status_code;
+      const status = rawStatus ? `${rawStatus}` : 'Discovered';
+
+      html += `
+        <tr>
+          <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
+          <td><code style="font-size:11.5px; color:#fff; word-break:break-all;">${escapeText(url)}</code></td>
+          <td><span style="font-size:10px; color:var(--cyan); text-transform:uppercase;">${escapeText(source)}</span></td>
+          <td><span style="font-family:'DM Mono'; font-size:10.5px; color:var(--muted);">${escapeText(params)}</span></td>
+          <td><span class="result-status ok" style="font-size:10px;">${escapeText(status)}</span></td>
+        </tr>
+      `;
+    }
+    if (!showAllEndpoints && filtered.length > limit) {
+      html += `<tr><td colspan="5" style="text-align:center; padding:12px;"><button type="button" class="secondary-button" onclick="showAllEndpoints = true; renderEndpointsTable();">Show all ${filtered.length} matching endpoints</button></td></tr>`;
+    }
+    body.innerHTML = html || `<tr><td colspan="5" class="table-empty">No endpoints match the current filter (${endpoints.length} total).</td></tr>`;
+  }
+
+  function exportAllEndpoints(fmt) {
+    const eps = latestEndpointsList || [];
+    const sm = latestSitemapUrls || [];
+    let content = '';
+    let mime = 'text/plain';
+    let ext = 'txt';
+    if (fmt === 'json') {
+      content = JSON.stringify({ endpoints: eps, sitemap_urls: sm, sitemap_files: latestSitemapFiles }, null, 2);
+      mime = 'application/json';
+      ext = 'json';
+    } else {
+      const urls = Array.from(new Set([...eps.map(e => e.url || e.path || ''), ...sm])).filter(Boolean);
+      content = urls.join('\n');
+    }
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sentinelx_endpoints_sitemap.${ext}`;
+    a.click();
+  }
+
+  function renderSubdomainsTable(subdomains, technologies, takeovers, originCandidates, frontEndCdn) {
     const body = document.getElementById('subdomains-table-body');
     const originStatus = document.getElementById('origin-ip-status');
     const techBadges = document.getElementById('tech-stack-badges');
+    const takeoverHosts = new Set((takeovers || []).map(t => String(t.hostname || t.subdomain || '').toLowerCase()));
 
     if (body && subdomains && subdomains.length > 0) {
       let html = '';
       subdomains.forEach(sub => {
-        const fqdn = sub.subdomain || sub.fqdn || (typeof sub === 'string' ? sub : 'Unknown');
-        const ip = sub.ip || sub.resolved_ip || 'Resolved';
-        const cname = sub.cname || sub.fingerprint || 'Direct A Record';
-        const isTakeover = sub.takeover_risk || sub.vulnerable || false;
+        const fqdn = sub.hostname || sub.subdomain || sub.fqdn || (typeof sub === 'string' ? sub : 'Unknown');
+        const ipList = Array.isArray(sub.ips) && sub.ips.length > 0 ? sub.ips.join(', ') : (sub.ip || sub.resolved_ip || 'Unresolved');
+        const srcText = Array.isArray(sub.sources) && sub.sources.length > 0 ? sub.sources.join(', ') : (sub.cname || sub.fingerprint || 'Passive / DNS');
+        const isTakeover = Boolean(sub.takeover_risk || sub.vulnerable || takeoverHosts.has(String(fqdn).toLowerCase()));
+        const isOrigin = Boolean(sub.origin_candidate);
 
         html += `
           <tr>
-            <td><b style="color:var(--cyan); font-family:'DM Mono'">${escapeText(fqdn)}</b></td>
-            <td><span style="font-family:'DM Mono'; font-size:11px;">${escapeText(ip)}</span></td>
-            <td><span style="font-size:11px; color:var(--muted);">${escapeText(cname)}</span></td>
+            <td><b style="color:var(--cyan); font-family:'DM Mono'">${escapeText(fqdn)}</b>${isOrigin ? ' <span class="result-status medium" style="font-size:9px;margin-left:4px;">ORIGIN CANDIDATE</span>' : ''}</td>
+            <td><span style="font-family:'DM Mono'; font-size:11px;">${escapeText(ipList)}</span></td>
+            <td><span style="font-size:11px; color:var(--muted);">${escapeText(srcText)}</span></td>
             <td>
               <span class="result-status ${isTakeover ? 'critical' : 'ok'}" style="font-size:9px;">
                 ${isTakeover ? 'VULNERABLE (TAKEOVER)' : 'SECURE'}
@@ -1133,10 +1634,24 @@
       body.innerHTML = html;
     }
 
-    // Update origin unmasking status
+    // Update origin unmasking & CDN bypass status
     if (originStatus) {
-      const originIp = subdomains.find(s => s.origin_ip)?.origin_ip || 'Origin direct scan completed';
-      originStatus.innerHTML = `<i class="fa-solid fa-shield-halved" style="color:var(--green); margin-right:6px;"></i> ${escapeText(originIp)}`;
+      const cands = originCandidates || [];
+      const cdns = frontEndCdn || [];
+      if (cands.length > 0) {
+        const candStr = cands.slice(0, 5).map(c => {
+          const host = c.subdomain || c.hostname || 'origin';
+          const ipTxt = c.ip || (Array.isArray(c.ips) ? c.ips.join(', ') : '');
+          const extra = [c.provider || c.asn, c.source, c.verification].filter(Boolean).join(' · ');
+          return `${host} [${ipTxt}]${extra ? ' (' + extra + ')' : ''}`;
+        }).join(' | ');
+        originStatus.innerHTML = `<i class="fa-solid fa-crosshairs" style="color:var(--amber); margin-right:6px;"></i> CDN: ${escapeText(cdns.join(', ') || 'None detected')} — Non-CDN Origin Server(s): ${escapeText(candStr)}`;
+      } else if (cdns.length > 0) {
+        originStatus.innerHTML = `<i class="fa-solid fa-cloud" style="color:var(--cyan); margin-right:6px;"></i> Protected by CDN (${escapeText(cdns.join(', '))}); no non-CDN origin IPs exposed across CT/HackerTarget/RapidDNS/SPF.`;
+      } else {
+        const firstIps = (subdomains || []).find(s => Array.isArray(s.ips) && s.ips.length > 0)?.ips?.join(', ') || 'Direct target resolution complete';
+        originStatus.innerHTML = `<i class="fa-solid fa-shield-halved" style="color:var(--green); margin-right:6px;"></i> Direct origin exposure: ${escapeText(firstIps)}`;
+      }
     }
 
     // Update technologies badges
@@ -1154,41 +1669,46 @@
   function renderAccessMatrix(matrix, crossRoleDiff) {
     const body = document.getElementById('access-matrix-table-body');
     const findingsDiv = document.getElementById('cross-role-findings');
-    if (!body || !matrix || matrix.length === 0) return;
+    if (body && matrix && matrix.length > 0) {
+      let html = '';
+      const flagged = new Set((crossRoleDiff || []).map(d => `${(d.method || 'GET').toUpperCase()} ${d.endpoint || d.path || ''}`));
+      matrix.forEach(row => {
+        const method = (row.method || 'GET').toUpperCase();
+        const path = row.endpoint || row.path || '/';
+        const responses = row.responses || row.role_responses || {};
+        const roleEntries = Object.entries(responses);
+        const unauthVal = responses.unauthenticated ?? responses.anon ?? row.unauthenticated_status ?? 'N/A';
+        const authEntries = roleEntries.filter(([k]) => k.toLowerCase() !== 'unauthenticated' && k.toLowerCase() !== 'anon');
+        const r1 = authEntries[0] ? `${authEntries[0][0]}: ${authEntries[0][1]}` : (row.role_responses?.Admin || 'N/A');
+        const r2 = authEntries[1] ? `${authEntries[1][0]}: ${authEntries[1][1]}` : (authEntries.slice(1).map(([k, v]) => `${k}: ${v}`).join(', ') || 'N/A');
+        const anomaly = Boolean(row.discrepancy || row.idor_risk || flagged.has(`${method} ${path}`));
 
-    let html = '';
-    matrix.forEach(row => {
-      const method = (row.method || 'GET').toUpperCase();
-      const path = row.endpoint || row.path || '/';
-      const unauthCode = row.unauthenticated_status || row.unauth_code || 401;
-      const r1 = row.role_responses ? (row.role_responses['Admin'] || row.role_responses['admin'] || '200 OK') : '200 OK';
-      const r2 = row.role_responses ? (row.role_responses['User'] || row.role_responses['user'] || '403 Forbidden') : '403 Forbidden';
-      const anomaly = row.discrepancy || row.idor_risk || false;
-
-      html += `
-        <tr>
-          <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
-          <td><code style="font-size:11.5px; color:#fff;">${escapeText(path)}</code></td>
-          <td><span class="result-status ${unauthCode === 200 ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(unauthCode))}</span></td>
-          <td><span class="result-status ok" style="font-size:10px;">${escapeText(String(r1))}</span></td>
-          <td><span class="result-status ${r2.toString().includes('200') && !path.includes('public') ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(r2))}</span></td>
-          <td>
-            <span class="result-status ${anomaly ? 'critical' : 'ok'}" style="font-size:9px;">
-              ${anomaly ? '<i class="fa-solid fa-triangle-exclamation"></i> IDOR / PRIVILEGE ESCALATION' : 'ENFORCED'}
-            </span>
-          </td>
-        </tr>
-      `;
-    });
-    body.innerHTML = html;
+        html += `
+          <tr>
+            <td><span class="result-status ${method === 'POST' ? 'medium' : 'ok'}" style="font-size:10px;">${escapeText(method)}</span></td>
+            <td><code style="font-size:11.5px; color:#fff;">${escapeText(path)}</code></td>
+            <td><span class="result-status ${String(unauthVal).startsWith('2') ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(unauthVal))}</span></td>
+            <td><span class="result-status ok" style="font-size:10px;">${escapeText(String(r1))}</span></td>
+            <td><span class="result-status ${anomaly ? 'critical' : 'idle'}" style="font-size:10px;">${escapeText(String(r2))}</span></td>
+            <td>
+              <span class="result-status ${anomaly ? 'critical' : 'ok'}" style="font-size:9px;">
+                ${anomaly ? '<i class="fa-solid fa-triangle-exclamation"></i> IDOR / PRIVILEGE ESCALATION' : 'ENFORCED'}
+              </span>
+            </td>
+          </tr>
+        `;
+      });
+      body.innerHTML = html;
+    }
 
     if (findingsDiv && crossRoleDiff && crossRoleDiff.length > 0) {
       let dHtml = `<h4 style="font-size:12px; color:var(--red); margin-bottom:8px;"><i class="fa-solid fa-shield-virus" style="margin-right:6px;"></i> Broken Access Control Discrepancies (${crossRoleDiff.length} Detected)</h4>`;
       crossRoleDiff.forEach(diff => {
+        const reason = diff.reason || diff.details || `${diff.lower_privilege_label || 'low'} (${diff.lower_privilege_status || 200}) vs ${diff.higher_privilege_label || 'high'} (${diff.higher_privilege_status || 200})`;
         dHtml += `
           <div style="background:#130b14; border:1px solid rgba(255,107,107,0.3); border-radius:6px; padding:10px; margin-bottom:8px; font-size:11.5px;">
-            <b style="color:var(--red);">${escapeText(diff.endpoint || diff.path || '')}</b>: 
-            Lower privileged role accessed restricted resource! Response: ${escapeText(String(diff.details || diff.status_code || '200 OK'))}
+            <b style="color:var(--red);">${escapeText((diff.method || 'GET') + ' ' + (diff.endpoint || diff.path || ''))}</b>: 
+            ${escapeText(String(reason))}
           </div>
         `;
       });
@@ -1196,38 +1716,58 @@
     }
   }
 
-  function renderHypotheses(hypotheses) {
+  function renderHypotheses(hypotheses, testPlans, attackVectors) {
     const hypList = document.getElementById('hypotheses-list');
     const testList = document.getElementById('testplans-list');
-    if (!hypotheses || hypotheses.length === 0) return;
+    if (hypList && hypotheses && hypotheses.length > 0) {
+      let hHtml = '';
+      hypotheses.forEach((h, idx) => {
+        const title = h.title || h.hypothesis || (typeof h === 'string' ? h : `Hypothesis H-${idx+1}`);
+        const desc = h.rationale || h.description || h.suspected_weakness || 'Hypothesis evaluated against observed inventory';
+        const badge = h.cve_id || h.status || h.technique || 'ANALYSIS';
+        const conf = h.confidence !== undefined ? `${h.confidence}%` : '';
 
-    let hHtml = '';
-    let tHtml = '';
-    hypotheses.forEach((h, idx) => {
-      const title = h.title || h.hypothesis || (typeof h === 'string' ? h : `Hypothesis H-${idx+1}`);
-      const desc = h.description || h.rationale || 'Vulnerability verified against active services';
-      const technique = h.technique || h.cve || 'ATT&CK';
-
-      hHtml += `
-        <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <b style="font-size: 12px; color: var(--violet);">${escapeText(title)}</b>
-            <span class="result-status medium" style="font-size: 9px;">${escapeText(technique)}</span>
+        hHtml += `
+          <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px;">
+              <b style="font-size: 12px; color: var(--violet);">${escapeText(title)}</b>
+              <span class="result-status medium" style="font-size: 9px; white-space:nowrap;">${escapeText(String(badge))}${conf ? ' · ' + conf : ''}</span>
+            </div>
+            <p style="margin: 0; font-size: 11px; color: var(--muted);">${escapeText(desc)}</p>
           </div>
-          <p style="margin: 0; font-size: 11px; color: var(--muted);">${escapeText(desc)}</p>
-        </div>
-      `;
+        `;
+      });
+      hypList.innerHTML = hHtml;
+    }
 
-      tHtml += `
-        <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
-          <b style="font-size: 12px; color: var(--cyan);">Check ${idx+1}: Safe Verification</b>
-          <p style="margin: 4px 0 0; font-size: 11px; color: var(--muted);">Validated against port banner and RFC specification without disruption.</p>
-        </div>
-      `;
-    });
-
-    hypList.innerHTML = hHtml;
-    testList.innerHTML = tHtml;
+    if (testList) {
+      let tHtml = '';
+      (testPlans || []).forEach((tp, idx) => {
+        const check = tp.check_name || `Verification Plan ${idx + 1}`;
+        const status = tp.status || 'registered';
+        const effects = Array.isArray(tp.allowed_effects) ? tp.allowed_effects.join(', ') : 'read-only';
+        tHtml += `
+          <div style="padding: 10px 12px; margin-bottom: 8px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+              <b style="font-size: 12px; color: var(--cyan);">${escapeText(check)}</b>
+              <span class="result-status ok" style="font-size: 9px;">${escapeText(String(status).toUpperCase())}</span>
+            </div>
+            <p style="margin: 4px 0 0; font-size: 11px; color: var(--muted);">Effects: ${escapeText(effects)}</p>
+          </div>
+        `;
+      });
+      (attackVectors || []).slice(0, 12).forEach(vec => {
+        tHtml += `
+          <div style="padding: 8px 12px; margin-bottom: 6px; background: #080f1a; border: 1px solid var(--line-soft); border-radius: 8px;">
+            <b style="font-size: 11px; color: var(--amber);">[VECTOR: ${escapeText(String(vec.category || 'probe').toUpperCase())}] param=${escapeText(String(vec.parameter || ''))}</b>
+            <p style="margin: 3px 0 0; font-size: 10.5px; color: var(--muted); word-break: break-all;">${escapeText(String(vec.url || ''))}</p>
+          </div>
+        `;
+      });
+      if (tHtml) {
+        testList.innerHTML = tHtml;
+      }
+    }
   }
 
   function updateFindingsTable(findings) {

@@ -77,25 +77,44 @@ def whois_lookup(ctx: ToolContext) -> ToolResult:
         body = _whois_query(refer, domain) if refer else referral_text
     except OSError:
         binary = which("whois")
-        if binary is None:
-            return ToolResult(
-                tool="whois_lookup",
-                status="unavailable",
-                summary="WHOIS is not reachable and no whois client is installed.",
-                command=f"whois {domain}",
-            )
-        proc = run_command([binary, domain], timeout=12)
-        if proc.returncode != 0:
-            return ToolResult(
-                tool="whois_lookup",
-                status="failed",
-                summary="WHOIS lookup failed.",
-                error=(proc.stderr or "")[-200:],
-                command=f"whois {domain}",
-            )
-        body = proc.stdout
+        body = ""
+        if binary is not None:
+            try:
+                proc = run_command([binary, domain], timeout=12)
+                if proc.returncode == 0:
+                    body = proc.stdout
+            except Exception:
+                body = ""
 
     parsed = _parse(body)
+    if not parsed:
+        # RDAP HTTPS fallback (from GR_Projectt whois_lookup approach when TCP/43 WHOIS fails or is empty)
+        try:
+            from app.net.http import request_with_retries
+            import json as _json
+            from urllib.parse import quote
+            rdap = request_with_retries(f"https://rdap.org/domain/{quote(domain)}", method="GET", retries=0, follow_redirects=True)
+            if rdap.ok:
+                rdata = _json.loads(rdap.text)
+                if isinstance(rdata, dict):
+                    if rdata.get("status"):
+                        parsed["domain status"] = [str(s) for s in rdata.get("status", [])]
+                    for ev in rdata.get("events", []) or []:
+                        act, dt = ev.get("eventAction"), ev.get("eventDate")
+                        if act and dt:
+                            parsed[f"{act} date"] = [str(dt)]
+                    for ns in rdata.get("nameservers", []) or []:
+                        if ns.get("ldhName"):
+                            parsed.setdefault("name server", []).append(str(ns["ldhName"]))
+                    for ent in rdata.get("entities", []) or []:
+                        roles = ent.get("roles") or []
+                        if "registrar" in roles:
+                            vcard = ent.get("vcardArray") or []
+                            fn = next((item[3] for item in (vcard[1] if len(vcard) > 1 else []) if isinstance(item, list) and item[0] == "fn" and len(item) > 3), None)
+                            if fn or ent.get("handle"):
+                                parsed.setdefault("registrar", []).append(str(fn or ent.get("handle")))
+        except Exception:
+            pass
     if not parsed:
         return ToolResult(
             tool="whois_lookup",
